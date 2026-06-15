@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import StructuredData from "@/components/StructuredData";
 
 import Navbar from "../components/Navbar";
-import Hero from "../components/Hero";
-import ProblemStats from "../components/ProblemStats";
-import PlatformCapabilities from "../components/PlatformCapabilities";
-import WhyConvoSatya from "../components/WhyConvoSatya";
-import WhoItsFor from "../components/WhoItsFor";
 import Footer from "../components/Footer";
 
 const organizationSchema = {
@@ -25,28 +21,6 @@ const organizationSchema = {
   ],
 };
 
-const softwareSchema = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "FAUST",
-  applicationCategory: "SecurityApplication",
-  operatingSystem: "Web",
-  url: "https://www.convosatya.com/faust-demo",
-  creator: {
-    "@type": "Organization",
-    name: "ConvoSatya",
-    url: "https://www.convosatya.com",
-  },
-  description:
-    "FAUST is ConvoSatya's AI-powered conversational scam detection product. It analyzes multi-turn conversations and verifies suspicious artifacts such as URLs, phone numbers, emails, and claimed brands.",
-  offers: {
-    "@type": "Offer",
-    availability: "https://schema.org/LimitedAvailability",
-    price: "0",
-    priceCurrency: "USD",
-  },
-};
-
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -63,23 +37,20 @@ const websiteSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "ConvoSatya - AI Scam Detection",
+  title: "ConvoSatya - AI Security for Conversations",
   description:
-    "ConvoSatya builds FAUST, an AI-powered conversational scam detection product that helps identify phishing, impersonation, and social engineering attacks across multi-turn conversations.",
+    "ConvoSatya is a cybersecurity startup building AI-powered products that detect scams and protect people in real time.",
   keywords: [
     "ConvoSatya",
     "FAUST",
     "scam detection",
     "AI fraud detection",
-    "phishing protection",
-    "conversational scam detection",
     "conversational AI security",
-    "social engineering detection",
   ],
   openGraph: {
-    title: "ConvoSatya - AI Scam Detection",
+    title: "ConvoSatya - AI Security for Conversations",
     description:
-      "FAUST by ConvoSatya helps detect conversational scams, phishing, impersonation, and fraud using AI-powered multi-turn analysis.",
+      "ConvoSatya builds AI-powered products that detect scams and protect people in real time.",
     url: "https://www.convosatya.com",
     siteName: "ConvoSatya",
     type: "website",
@@ -90,15 +61,31 @@ export default function Home() {
   return (
     <>
       <StructuredData data={organizationSchema} />
-      <StructuredData data={softwareSchema} />
       <StructuredData data={websiteSchema} />
 
       <Navbar />
-      <Hero />
-      <ProblemStats />
-      <PlatformCapabilities />
-      <WhyConvoSatya />
-      <WhoItsFor />
+
+      <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-black px-6 text-center">
+        <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.2em] text-teal-400">
+          ConvoSatya
+        </p>
+        <h1 className="max-w-3xl text-[34px] font-bold leading-[1.1] tracking-tight text-white sm:text-[48px] md:text-[60px]">
+          AI security for the conversations that matter.
+        </h1>
+        <p className="mt-6 max-w-xl text-[16px] leading-7 text-white/60 sm:text-[18px]">
+          We build AI-powered products that detect scams and protect people in
+          real time.
+        </p>
+        <div className="mt-10">
+          <Link
+            href="/product/faust"
+            className="inline-flex items-center justify-center rounded-full bg-[#29B0A4] px-6 py-3 text-sm font-semibold text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] no-underline transition-all duration-200 hover:bg-[#2EC4B6] hover:-translate-y-0.5 active:scale-95"
+          >
+            Explore FAUST →
+          </Link>
+        </div>
+      </main>
+
       <Footer />
     </>
   );
