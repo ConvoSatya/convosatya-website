@@ -7,10 +7,7 @@ export async function POST(request: NextRequest) {
   try {
     if (!BACKEND_URL || !FRONTEND_SHARED_SECRET) {
       return NextResponse.json(
-        {
-          ok: false,
-          message: "Registration service is not configured.",
-        },
+        { ok: false, message: "Registration service is not configured." },
         { status: 500 }
       );
     }
@@ -23,7 +20,6 @@ export async function POST(request: NextRequest) {
     const displayName = body.display_name
       ? String(body.display_name).trim()
       : undefined;
-
     const firstName = body.first_name
       ? String(body.first_name).trim()
       : undefined;
@@ -34,21 +30,16 @@ export async function POST(request: NextRequest) {
 
     if (!username || !password) {
       return NextResponse.json(
-        {
-          ok: false,
-          message: "Username and password are required.",
-        },
+        { ok: false, message: "Username and password are required." },
         { status: 400 }
       );
     }
-
     if (username.length < 3) {
       return NextResponse.json(
         { ok: false, message: "Username must be at least 3 characters." },
         { status: 400 }
       );
     }
-
     if (password.length < 8) {
       return NextResponse.json(
         { ok: false, message: "Password must be at least 8 characters." },
@@ -88,13 +79,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Auto sign-in the new user by setting the same session cookie login uses.
     const response = NextResponse.json({
       ok: true,
       username,
       account: backendData.account,
     });
-
     response.cookies.set("demo_username", username, {
       httpOnly: true,
       sameSite: "lax",
@@ -102,7 +91,6 @@ export async function POST(request: NextRequest) {
       path: "/",
       maxAge: 60 * 60 * 6,
     });
-
     return response;
   } catch (error) {
     return NextResponse.json(
