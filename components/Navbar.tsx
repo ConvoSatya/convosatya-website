@@ -68,6 +68,12 @@ export default function Navbar() {
             Demo
           </Link>
           <Link
+            href="/osm"
+            className="text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 active:scale-95 active:opacity-80 hover:text-white no-underline"
+          >
+            OSM
+          </Link>
+          <Link
             href="/faq"
             className="text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 active:scale-95 active:opacity-80 hover:text-white hover:drop-shadow-[0_0_6px_rgba(255,255,255,0.25)] no-underline"
             style={{ color: "rgba(255,255,255,0.85)" }}

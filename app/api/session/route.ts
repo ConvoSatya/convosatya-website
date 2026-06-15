@@ -75,6 +75,7 @@ export async function GET() {
     return NextResponse.json({
       loggedIn: true,
       username,
+      faust_access: Boolean(account.faust_access),
       usage: {
         messages_used: account.messages_used,
         messages_limit: account.messages_limit,

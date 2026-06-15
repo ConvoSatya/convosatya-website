@@ -1,12 +1,14 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 export default function DemoLoginForm() {
   const searchParams = useSearchParams();
 
-  const nextPath = searchParams.get("next") || "/faust-demo";
+  const nextPath = searchParams.get("next") || "/osm";
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -47,16 +49,24 @@ export default function DemoLoginForm() {
     <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/30 backdrop-blur">
       <div className="mb-6">
         <div className="mb-4 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-4 py-2 text-sm font-medium text-[#2EC4B6]">
-          Demo Access
+          Welcome back
         </div>
 
         <h1 className="text-3xl font-bold tracking-tight text-white">
-          Sign in to FAUST Demo
+          Sign in to ConvoSatya
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-slate-400">
-          Use the username and password provided by the ConvoSatya team.
+          Sign in to your account to use OSM and the FAUST demo.
         </p>
+      </div>
+
+      <GoogleSignInButton next={nextPath} label="Continue with Google" />
+
+      <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-slate-500">
+        <span className="h-px flex-1 bg-white/10" />
+        or
+        <span className="h-px flex-1 bg-white/10" />
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -106,8 +116,14 @@ export default function DemoLoginForm() {
         </button>
       </form>
 
-      <p className="mt-5 text-center text-xs leading-5 text-slate-500">
-        Access is currently limited.
+      <p className="mt-5 text-center text-sm leading-5 text-slate-400">
+        Need an account?{" "}
+        <Link
+          href={`/register?next=${encodeURIComponent(nextPath)}`}
+          className="font-semibold text-[#2EC4B6] hover:text-[#5bd8cd]"
+        >
+          Create one
+        </Link>
       </p>
     </div>
   );
