@@ -160,6 +160,9 @@ export default function RegisterForm() {
             required
             minLength={3}
           />
+          <p className="mt-1.5 text-xs text-slate-500">
+            Lowercase letters, numbers, and underscores.
+          </p>
         </div>
 
         <div>

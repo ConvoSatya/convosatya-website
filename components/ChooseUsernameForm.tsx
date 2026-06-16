@@ -73,6 +73,9 @@ export default function ChooseUsernameForm({
             minLength={3}
             autoFocus
           />
+          <p className="mt-1.5 text-xs text-slate-500">
+            Lowercase letters, numbers, and underscores.
+          </p>
         </div>
 
         {error && (

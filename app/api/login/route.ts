@@ -57,13 +57,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Always use the backend's canonical (lowercased) username for the session.
+    const canonicalUsername = backendData.account?.username || username;
+
     const response = NextResponse.json({
       ok: true,
-      username,
+      username: canonicalUsername,
       account: backendData.account,
     });
 
-    response.cookies.set("demo_username", username, {
+    response.cookies.set("demo_username", canonicalUsername, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
