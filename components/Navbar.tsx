@@ -50,38 +50,53 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Right: Nav Links */}
+        {/* Right: Nav */}
         <div className="flex items-center gap-4 sm:gap-6 md:gap-8">
-          <Link
-            href="/product"
-            className="text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 active:scale-95 active:opacity-80 hover:text-white no-underline"
-          >
-            Product
-          </Link>
-          <Link
-            href="/faust-demo"
-            className="text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 active:scale-95 active:opacity-80 hover:text-white no-underline"
-          >
-            Demo
-          </Link>
-          <Link
-            href="/osm"
-            className="text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 active:scale-95 active:opacity-80 hover:text-white no-underline"
-          >
-            OSM
-          </Link>
-          <Link
-            href="/faq"
-            className="text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 active:scale-95 active:opacity-80 hover:text-white no-underline"
-          >
-            FAQ
-          </Link>
-          <Link
-            href="/contact"
-            className="text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 active:scale-95 active:opacity-80 hover:text-white no-underline"
-          >
-            Contact
-          </Link>
+          {/* Product dropdown (hover reveals FAUST + OSM) */}
+          <div className="group relative">
+            <Link
+              href="/product"
+              className="inline-flex items-center gap-1 text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 hover:text-white no-underline"
+            >
+              Product
+              <svg
+                className="h-4 w-4 transition-transform duration-200 group-hover:rotate-180"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </Link>
+
+            {/* pt-3 keeps a hover bridge between the trigger and the menu */}
+            <div className="invisible absolute right-0 top-full z-50 pt-3 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              <div className="min-w-[220px] overflow-hidden rounded-2xl border border-white/10 bg-black/80 p-2 shadow-2xl shadow-black/40 backdrop-blur-md">
+                <Link
+                  href="/products/faust"
+                  className="block rounded-xl px-4 py-2.5 transition hover:bg-white/10 no-underline"
+                >
+                  <span className="block text-sm font-medium text-white">FAUST</span>
+                  <span className="block text-xs text-slate-400">
+                    Conversational scam detection demo
+                  </span>
+                </Link>
+                <Link
+                  href="/products/osm"
+                  className="block rounded-xl px-4 py-2.5 transition hover:bg-white/10 no-underline"
+                >
+                  <span className="block text-sm font-medium text-white">OSM</span>
+                  <span className="block text-xs text-slate-400">
+                    Your private AI discussion feed
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </nav>
