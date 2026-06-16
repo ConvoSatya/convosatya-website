@@ -15,6 +15,15 @@ export default function Navbar() {
     }
   };
 
+  async function handleLogout() {
+    try {
+      await fetch("/api/logout", { method: "POST" });
+    } catch {
+      // ignore network errors; still send the user home
+    }
+    window.location.href = "/";
+  }
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
@@ -112,14 +121,54 @@ export default function Navbar() {
             </div>
           </div>
 
-          {loggedIn && (
-            <Link
-              href="/account"
-              className="text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 hover:text-white no-underline"
+          {/* User menu (hover reveals auth actions) */}
+          <div className="group relative">
+            <button
+              type="button"
+              aria-label="Account menu"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-[rgba(255,255,255,0.85)] transition hover:border-white/30 hover:text-white"
             >
-              Account
-            </Link>
-          )}
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 4-6 8-6s8 2 8 6" strokeLinecap="round" />
+              </svg>
+            </button>
+
+            <div className="invisible absolute right-0 top-full z-50 pt-3 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              <div className="min-w-[180px] overflow-hidden rounded-2xl border border-white/10 bg-black/80 p-2 shadow-2xl shadow-black/40 backdrop-blur-md">
+                {loggedIn ? (
+                  <>
+                    <Link href="/account" className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
+                      Account
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline"
+                    >
+                      Log out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/login" className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
+                      Login
+                    </Link>
+                    <Link href="/register" className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
+                      Create account
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </nav>

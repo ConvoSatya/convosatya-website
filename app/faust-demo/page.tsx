@@ -51,7 +51,7 @@ export default async function FaustDemoPage() {
                 FAUST demo access not yet enabled
               </h2>
               <p className="mt-3 text-sm leading-7 text-slate-300">
-                Your account is active and you can use{" "}
+                Your account is active and you cannot use{" "}
                 <Link
                   href="/osm"
                   className="font-medium text-[#2EC4B6] hover:text-[#5bd8cd]"

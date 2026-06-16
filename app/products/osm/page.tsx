@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { getSessionUsername } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "OSM — ConvoSatya",
@@ -28,7 +29,24 @@ const features = [
   },
 ];
 
-export default function OsmProductPage() {
+const primaryButtonClass =
+  "inline-flex items-center justify-center rounded-xl bg-[#2EC4B6] px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd]";
+
+function PrimaryCta({ loggedIn }: { loggedIn: boolean }) {
+  return loggedIn ? (
+    <Link href="/osm" className={primaryButtonClass}>
+      Open OSM
+    </Link>
+  ) : (
+    <Link href="/register?next=/osm" className={primaryButtonClass}>
+      Create a free account
+    </Link>
+  );
+}
+
+export default async function OsmProductPage() {
+  const loggedIn = Boolean(await getSessionUsername());
+
   return (
     <>
       <Navbar />
@@ -48,19 +66,8 @@ export default function OsmProductPage() {
               documents, notes, and ideas into private posts, comments, and
               replies — all kept in your own Google Drive.
             </p>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-              <Link
-                href="/osm"
-                className="inline-flex items-center justify-center rounded-xl bg-[#2EC4B6] px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd]"
-              >
-                Open OSM
-              </Link>
-              <Link
-                href="/register?next=/osm"
-                className="inline-flex items-center justify-center rounded-xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/5"
-              >
-                Create a free account
-              </Link>
+            <div className="mt-9 flex items-center justify-center">
+              <PrimaryCta loggedIn={loggedIn} />
             </div>
             <p className="mt-3 text-xs text-white/40">
               Free while in preview — you&apos;ll connect your Google Drive on first use.
@@ -97,12 +104,9 @@ export default function OsmProductPage() {
               Sign in, connect your Drive, and let your documents start a
               conversation.
             </p>
-            <Link
-              href="/osm"
-              className="mt-7 inline-flex items-center justify-center rounded-xl bg-[#2EC4B6] px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd]"
-            >
-              Open OSM
-            </Link>
+            <div className="mt-7 flex items-center justify-center">
+              <PrimaryCta loggedIn={loggedIn} />
+            </div>
           </div>
         </section>
       </main>
