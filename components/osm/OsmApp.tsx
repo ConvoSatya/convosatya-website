@@ -126,6 +126,42 @@ type PostLength = "short" | "long" | "detailed";
 
 const API_BASE_URL = "/api/osm";
 
+function getUsernameError(username: string) {
+  if (!username.trim()) {
+    return "Username is required.";
+  }
+
+  if (username.length < 3) {
+    return "Username must be at least 3 characters.";
+  }
+
+  if (username.length > 24) {
+    return "Username must be 24 characters or fewer.";
+  }
+
+  if (username !== username.toLowerCase()) {
+    return "Username must use lowercase letters only.";
+  }
+
+  if (username.includes(" ")) {
+    return "Username cannot contain spaces.";
+  }
+
+  if (username.startsWith("@")) {
+    return "Do not include @. OSM will display it automatically.";
+  }
+
+  if (username.startsWith("_") || username.endsWith("_")) {
+    return "Username cannot start or end with an underscore.";
+  }
+
+  if (!/^[a-z0-9_]+$/.test(username)) {
+    return "Username can only contain lowercase letters, numbers, and underscores.";
+  }
+
+  return "";
+}
+
 function wait(milliseconds: number) {
   return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 }
@@ -452,42 +488,6 @@ function getRangeWarning(range: PageRange) {
 
   if (start > end) {
     return `This range will be treated as ${end}-${start}.`;
-  }
-
-  return "";
-}
-
-function getUsernameError(username: string) {
-  if (!username.trim()) {
-    return "Username is required.";
-  }
-
-  if (username.length < 3) {
-    return "Username must be at least 3 characters.";
-  }
-
-  if (username.length > 24) {
-    return "Username must be 24 characters or fewer.";
-  }
-
-  if (username !== username.toLowerCase()) {
-    return "Username must use lowercase letters only.";
-  }
-
-  if (username.includes(" ")) {
-    return "Username cannot contain spaces.";
-  }
-
-  if (username.startsWith("@")) {
-    return "Do not include @. OSM will display it automatically.";
-  }
-
-  if (username.startsWith("_") || username.endsWith("_")) {
-    return "Username cannot start or end with an underscore.";
-  }
-
-  if (!/^[a-z0-9_]+$/.test(username)) {
-    return "Username can only contain lowercase letters, numbers, and underscores.";
   }
 
   return "";
@@ -1063,13 +1063,6 @@ function App() {
 
   async function saveSettings(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    const userUsernameError = getUsernameError(settings.user_username);
-
-    if (userUsernameError) {
-      setError(userUsernameError);
-      return;
-    }
 
     setIsSavingSettings(true);
     setError("");
@@ -2263,41 +2256,6 @@ function SettingsPage({
       </p>
 
       <form className="form" onSubmit={saveSettings}>
-        <div className="row">
-          <label htmlFor="userUsername">Your Username</label>
-          <div>
-            <input
-              id="userUsername"
-              value={settings.user_username}
-              onChange={(event) => {
-                const value = event.target.value;
-                const blockedCharactersRemoved = value.replace(
-                  /[^a-z0-9_]/g,
-                  ""
-                );
-
-                setSettings((current) => ({
-                  ...current,
-                  user_username: blockedCharactersRemoved,
-                }));
-              }}
-              placeholder="you"
-              maxLength={24}
-            />
-
-            <p className="field-help">
-              Use 3–24 characters: lowercase letters, numbers, and underscores
-              only. Do not include @.
-            </p>
-
-            {settings.user_username && getUsernameError(settings.user_username) && (
-              <p className="field-warning">
-                {getUsernameError(settings.user_username)}
-              </p>
-            )}
-          </div>
-        </div>
-
         <div className="row">
           <label htmlFor="generationMode">Generation Mode</label>
           <select

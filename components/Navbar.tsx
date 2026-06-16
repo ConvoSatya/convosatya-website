@@ -6,6 +6,7 @@ import Link from "next/link";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
 
   const scrollToTop = (e: React.MouseEvent) => {
     if (window.location.pathname === "/") {
@@ -20,6 +21,19 @@ export default function Navbar() {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/session", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setLoggedIn(Boolean(data.loggedIn));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -97,6 +111,15 @@ export default function Navbar() {
               </div>
             </div>
           </div>
+
+          {loggedIn && (
+            <Link
+              href="/account"
+              className="text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 hover:text-white no-underline"
+            >
+              Account
+            </Link>
+          )}
         </div>
       </div>
     </nav>
