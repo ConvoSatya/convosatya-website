@@ -1,101 +1,53 @@
 import type { Metadata } from "next";
-import StructuredData from "@/components/StructuredData";
-
-import Navbar from "../components/Navbar";
-import Hero from "../components/Hero";
-import ProblemStats from "../components/ProblemStats";
-import PlatformCapabilities from "../components/PlatformCapabilities";
-import Footer from "../components/Footer";
-
-const organizationSchema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "ConvoSatya",
-  alternateName: ["Convo Satya", "convosatya", "convo satya"],
-  url: "https://www.convosatya.com",
-  logo: "https://www.convosatya.com/ConvoSatya.png",
-  description:
-    "ConvoSatya is a cybersecurity startup building AI-powered tools for scam detection, scam prevention, and post-scam reporting.",
-  email: "support@convosatya.com",
-  sameAs: [
-    "https://www.linkedin.com/company/convosatya/",
-    "https://github.com/ConvoSatya",
-  ],
-};
-
-const softwareSchema = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "FAUST",
-  applicationCategory: "SecurityApplication",
-  operatingSystem: "Web",
-  url: "https://www.convosatya.com/faust-demo",
-  creator: {
-    "@type": "Organization",
-    name: "ConvoSatya",
-    url: "https://www.convosatya.com",
-  },
-  description:
-    "FAUST is ConvoSatya's AI-powered conversational scam detection product. It analyzes multi-turn conversations and verifies suspicious artifacts such as URLs, phone numbers, emails, and claimed brands.",
-  offers: {
-    "@type": "Offer",
-    availability: "https://schema.org/LimitedAvailability",
-    price: "0",
-    priceCurrency: "USD",
-  },
-};
-
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "ConvoSatya",
-  alternateName: ["Convo Satya", "convosatya", "convo satya"],
-  url: "https://www.convosatya.com",
-  description:
-    "ConvoSatya is a cybersecurity startup building FAUST, an AI-powered conversational scam detection product.",
-  publisher: {
-    "@type": "Organization",
-    name: "ConvoSatya",
-    url: "https://www.convosatya.com",
-  },
-};
+import Link from "next/link";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "ConvoSatya - AI Scam Detection",
+  title: "ConvoSatya",
   description:
-    "ConvoSatya builds FAUST, an AI-powered conversational scam detection product that helps identify phishing, impersonation, and social engineering attacks across multi-turn conversations.",
-  keywords: [
-    "ConvoSatya",
-    "FAUST",
-    "scam detection",
-    "AI fraud detection",
-    "phishing protection",
-    "conversational scam detection",
-    "conversational AI security",
-    "social engineering detection",
-  ],
-  openGraph: {
-    title: "ConvoSatya - AI Scam Detection",
-    description:
-      "FAUST by ConvoSatya helps detect conversational scams, phishing, impersonation, and fraud using AI-powered multi-turn analysis.",
-    url: "https://www.convosatya.com",
-    siteName: "ConvoSatya",
-    type: "website",
-  },
+    "ConvoSatya is a cybersecurity startup building FAUST (AI-powered conversational scam detection) and OSM (a private AI discussion feed).",
 };
 
+// Placeholder landing page. The previous landing content now lives at
+// /products/faust; a new landing page will be designed here soon.
 export default function Home() {
   return (
-    <>
-      <StructuredData data={organizationSchema} />
-      <StructuredData data={softwareSchema} />
-      <StructuredData data={websiteSchema} />
-
+    <main className="flex min-h-screen flex-col bg-[#020617] text-white">
       <Navbar />
-      <Hero />
-      <ProblemStats />
-      <PlatformCapabilities />
+      <section className="relative flex flex-1 items-center justify-center overflow-hidden px-6 py-32 text-center">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(46,196,182,0.16),transparent_42%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.12),transparent_40%)]" />
+        <div className="mx-auto max-w-2xl">
+          <span className="inline-flex items-center text-2xl tracking-tight">
+            <span className="font-semibold text-white">Convo</span>
+            <span className="font-bold bg-gradient-to-r from-green-500 to-teal-400 bg-clip-text text-transparent">
+              Satya
+            </span>
+          </span>
+          <h1 className="mt-6 text-4xl font-bold tracking-tight text-white sm:text-5xl">
+            A new home is on the way
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-white/60">
+            We&apos;re redesigning our homepage. In the meantime, explore our
+            products.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/products/faust"
+              className="inline-flex items-center justify-center rounded-xl bg-[#2EC4B6] px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd]"
+            >
+              Explore FAUST
+            </Link>
+            <Link
+              href="/products/osm"
+              className="inline-flex items-center justify-center rounded-xl border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/5"
+            >
+              Explore OSM
+            </Link>
+          </div>
+        </div>
+      </section>
       <Footer />
-    </>
+    </main>
   );
 }
