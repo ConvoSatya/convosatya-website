@@ -15,8 +15,8 @@ export async function POST(request: NextRequest) {
 
     const cookieStore = await cookies();
     const pendingToken = cookieStore.get("g_pending")?.value;
-    const nextPath = cookieStore.get("g_oauth_next")?.value || "/osm";
-    const dest = nextPath.startsWith("/") ? nextPath : "/osm";
+    const nextPath = cookieStore.get("g_oauth_next")?.value || "/";
+    const dest = nextPath.startsWith("/") ? nextPath : "/";
 
     if (!pendingToken) {
       return NextResponse.json(

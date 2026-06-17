@@ -3,10 +3,30 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
+
+  const pathname = usePathname();
+  // Send users back to the area they signed in from: OSM, FAUST, or
+  // wherever they were (landing for "/"). Falls back to landing on auth pages.
+  const authNext = (() => {
+    const p = pathname || "/";
+    if (p.startsWith("/osm") || p.startsWith("/products/osm")) return "/osm";
+    if (p.startsWith("/faust") || p.startsWith("/products/faust")) return "/faust-demo";
+    if (
+      p.startsWith("/login") ||
+      p.startsWith("/register") ||
+      p.startsWith("/choose-username") ||
+      p.startsWith("/admin")
+    )
+      return "/";
+    return p;
+  })();
+  const loginHref = `/login?next=${encodeURIComponent(authNext)}`;
+  const registerHref = `/register?next=${encodeURIComponent(authNext)}`;
 
   const scrollToTop = (e: React.MouseEvent) => {
     if (window.location.pathname === "/") {
@@ -158,10 +178,10 @@ export default function Navbar() {
                   </>
                 ) : (
                   <>
-                    <Link href="/login" className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
+                    <Link href={loginHref} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
                       Login
                     </Link>
-                    <Link href="/register" className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
+                    <Link href={registerHref} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
                       Create account
                     </Link>
                   </>

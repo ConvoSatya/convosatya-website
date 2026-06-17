@@ -46,8 +46,8 @@ export async function GET(request: NextRequest) {
 
     const cookieStore = await cookies();
     const expectedState = cookieStore.get("g_oauth_state")?.value;
-    const nextPath = cookieStore.get("g_oauth_next")?.value || "/osm";
-    const dest = nextPath.startsWith("/") ? nextPath : "/osm";
+    const nextPath = cookieStore.get("g_oauth_next")?.value || "/";
+    const dest = nextPath.startsWith("/") ? nextPath : "/";
 
     if (!expectedState || expectedState !== state) {
       return NextResponse.redirect(

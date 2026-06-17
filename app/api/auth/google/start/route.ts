@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const nextParam = request.nextUrl.searchParams.get("next") || "/osm";
+    const nextParam = request.nextUrl.searchParams.get("next") || "/";
     const state = crypto.randomUUID();
 
     const backendResponse = await fetch(`${BACKEND_URL}/auth/google/start`, {
@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
     response.cookies.set("g_oauth_state", state, opts);
     response.cookies.set(
       "g_oauth_next",
-      nextParam.startsWith("/") ? nextParam : "/osm",
+      nextParam.startsWith("/") ? nextParam : "/",
       opts
     );
     return response;

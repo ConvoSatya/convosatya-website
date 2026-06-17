@@ -8,7 +8,7 @@ import GoogleSignInButton from "@/components/GoogleSignInButton";
 export default function RegisterForm() {
   const searchParams = useSearchParams();
 
-  const nextPath = searchParams.get("next") || "/osm";
+  const nextPath = searchParams.get("next") || "/";
 
   const [step, setStep] = useState<"details" | "verify">("details");
 

@@ -32,7 +32,7 @@ export default function ChooseUsernameForm({
       if (!response.ok || !data.ok) {
         throw new Error(data?.message || "Could not create your account.");
       }
-      window.location.href = data.next || "/osm";
+      window.location.href = data.next || "/";
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong. Try again."
