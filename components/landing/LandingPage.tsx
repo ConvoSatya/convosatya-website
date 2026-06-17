@@ -30,7 +30,7 @@ const line = {
     opacity: 1,
     y: 0,
     filter: "blur(0px)",
-    transition: { duration: 0.9, delay: 0.12 * i, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.9, delay: 0.12 * i, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
   }),
 };
 
@@ -307,7 +307,7 @@ export default function LandingPage() {
           initial={reduce ? false : { opacity: 0, y: 32 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-120px" }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
           className="relative mx-auto max-w-5xl text-center"
         >
           <p className="mb-4 bg-gradient-to-r from-green-500 to-teal-400 bg-clip-text text-xs uppercase tracking-[0.4em] text-transparent">
