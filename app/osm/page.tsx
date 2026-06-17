@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import Navbar from "@/components/Navbar";
 import OsmApp from "@/components/osm/OsmApp";
 import { getSessionUsername, getDriveStatus } from "@/lib/auth";
 import "./osm-scoped.css";
@@ -19,9 +18,7 @@ export default async function OsmPage() {
   const connected = Boolean(drive?.connected);
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#020617] pt-20 text-white">
-      <Navbar />
-
+    <main className="flex min-h-screen flex-col bg-[#020617] text-white">
       {connected ? (
         <div
           className="osm-scope"

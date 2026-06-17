@@ -1145,46 +1145,131 @@ function App() {
     };
   }, []);
 
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  async function handleLogout() {
+    try {
+      await fetch("/api/logout", { method: "POST" });
+    } catch {
+      // ignore network errors; still send the user out
+    }
+    window.location.href = "/products/osm";
+  }
+
   return (
-    <main className="app">
-      <div className="container">
-        <header className="header">
-          <h1>OSM</h1>
-        </header>
+    <div className="osm-shell">
+      <div className="osm-topbar">
+        <button
+          type="button"
+          className="hamburger"
+          aria-label="Toggle menu"
+          aria-expanded={sidebarOpen}
+          onClick={() => setSidebarOpen((open) => !open)}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M3 6h18" />
+            <path d="M3 12h18" />
+            <path d="M3 18h18" />
+          </svg>
+        </button>
+        <span className="osm-topbar-brand">OSM</span>
+      </div>
 
-        <nav className="tabs">
+      <div
+        className={sidebarOpen ? "sidebar-backdrop open" : "sidebar-backdrop"}
+        onClick={() => setSidebarOpen(false)}
+        aria-hidden="true"
+      />
+
+      <aside className={sidebarOpen ? "sidebar open" : "sidebar"}>
+        <div className="brand">OSM</div>
+
+        <nav className="side-nav">
           <button
             type="button"
-            className={activePage === "feed" ? "tab active-tab" : "tab"}
-            onClick={() => setActivePage("feed")}
+            className={activePage === "feed" ? "side-link active" : "side-link"}
+            onClick={() => {
+              setActivePage("feed");
+              setSidebarOpen(false);
+            }}
           >
-            Feed
+            <svg className="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />
+            </svg>
+            <span>Feed</span>
           </button>
 
           <button
             type="button"
-            className={activePage === "documents" ? "tab active-tab" : "tab"}
-            onClick={() => setActivePage("documents")}
+            className={activePage === "documents" ? "side-link active" : "side-link"}
+            onClick={() => {
+              setActivePage("documents");
+              setSidebarOpen(false);
+            }}
           >
-            Documents
+            <svg className="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 2h7l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" />
+              <path d="M13 2v6h6" />
+            </svg>
+            <span>Documents</span>
           </button>
 
           <button
             type="button"
-            className={activePage === "agents" ? "tab active-tab" : "tab"}
-            onClick={() => setActivePage("agents")}
+            className={activePage === "agents" ? "side-link active" : "side-link"}
+            onClick={() => {
+              setActivePage("agents");
+              setSidebarOpen(false);
+            }}
           >
-            Agents
+            <svg className="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="9" cy="8" r="3.2" />
+              <path d="M3.5 20c0-3.3 2.5-5.2 5.5-5.2s5.5 1.9 5.5 5.2" />
+              <path d="M16.5 7.6a3 3 0 0 1 0 5.8" />
+              <path d="M21 20c0-2.5-1.6-4.2-3.8-4.9" />
+            </svg>
+            <span>Agents</span>
           </button>
 
           <button
             type="button"
-            className={activePage === "settings" ? "tab active-tab" : "tab"}
-            onClick={() => setActivePage("settings")}
+            className={activePage === "settings" ? "side-link active" : "side-link"}
+            onClick={() => {
+              setActivePage("settings");
+              setSidebarOpen(false);
+            }}
           >
-            Settings
+            <svg className="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M12 2.5a1.5 1.5 0 0 1 1.5 1.5v.6a7.5 7.5 0 0 1 1.8.75l.4-.4a1.5 1.5 0 1 1 2.1 2.1l-.4.4q.45.84.75 1.8h.6a1.5 1.5 0 0 1 0 3h-.6a7.5 7.5 0 0 1-.75 1.8l.4.4a1.5 1.5 0 1 1-2.1 2.1l-.4-.4a7.5 7.5 0 0 1-1.8.75v.6a1.5 1.5 0 0 1-3 0v-.6a7.5 7.5 0 0 1-1.8-.75l-.4.4a1.5 1.5 0 1 1-2.1-2.1l.4-.4a7.5 7.5 0 0 1-.75-1.8h-.6a1.5 1.5 0 0 1 0-3h.6q.3-.96.75-1.8l-.4-.4a1.5 1.5 0 1 1 2.1-2.1l.4.4a7.5 7.5 0 0 1 1.8-.75v-.6A1.5 1.5 0 0 1 12 2.5z" />
+            </svg>
+            <span>Settings</span>
+          </button>
+
+          <button
+            type="button"
+            className="side-link logout"
+            onClick={handleLogout}
+          >
+            <svg className="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <path d="m16 17 5-5-5-5" />
+              <path d="M21 12H9" />
+            </svg>
+            <span>Logout</span>
           </button>
         </nav>
+      </aside>
+
+      <main className="osm-main">
+        <div className="container">
 
         {error && <p className="error">{error}</p>}
 
@@ -1232,7 +1317,7 @@ function App() {
             </section>
 
             <h2 className="feed-title">
-              Feed {isLoadingPosts ? "(loading...)" : ""}
+              {isLoadingPosts ? "Feed (loading...)" : ""}
             </h2>
 
             {posts.length === 0 && !isLoadingPosts ? (
@@ -1301,8 +1386,9 @@ function App() {
             saveSettings={saveSettings}
           />
         )}
-      </div>
-    </main>
+        </div>
+      </main>
+    </div>
   );
 }
 
