@@ -1,0 +1,459 @@
+/* OSM styles, scoped under .osm-scope so they cannot leak into the
+   ConvoSatya site. Generated from OSM/frontend/src/index.css. */
+
+.osm-scope * {
+  box-sizing: border-box;
+}
+.osm-scope {
+  margin: 0;
+  background: #0f172a;
+  color: #e5e7eb;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.osm-scope button, .osm-scope input, .osm-scope textarea, .osm-scope select {
+  font: inherit;
+}
+.osm-scope .app {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px;
+}
+.osm-scope .container {
+  width: 100%;
+  max-width: 760px;
+}
+.osm-scope .header {
+  margin-bottom: 24px;
+}
+.osm-scope .header h1 {
+  margin: 0;
+  font-size: 36px;
+}
+.osm-scope .header p {
+  color: #94a3b8;
+  margin-top: 8px;
+}
+.osm-scope .card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.osm-scope .form {
+  display: grid;
+  gap: 12px;
+}
+.osm-scope .row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+}
+.osm-scope input, .osm-scope textarea, .osm-scope select {
+  width: 100%;
+  border: 1px solid #334155;
+  background: #020617;
+  color: #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.osm-scope textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.osm-scope button {
+  border: 0;
+  background: #38bdf8;
+  color: #082f49;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.osm-scope button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.osm-scope .feed-title {
+  margin: 28px 0 12px;
+  color: #cbd5e1;
+}
+.osm-scope .post-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.osm-scope .post-body {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  color: #d1d5db;
+}
+.osm-scope .meta {
+  color: #94a3b8;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.osm-scope .badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  margin-right: 8px;
+  background: #1e293b;
+  color: #bae6fd;
+}
+.osm-scope .error {
+  color: #fca5a5;
+  background: #450a0a;
+  border: 1px solid #7f1d1d;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.osm-scope .empty {
+  color: #94a3b8;
+}
+.osm-scope .tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.osm-scope .tab {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+.osm-scope .active-tab {
+  background: #38bdf8;
+  color: #082f49;
+}
+.osm-scope .settings-note {
+  color: #94a3b8;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+.osm-scope .mode-help {
+  color: #cbd5e1;
+  background: #020617;
+  border: 1px solid #334155;
+  padding: 12px;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+.osm-scope .document-path {
+  color: #64748b;
+  font-size: 13px;
+  word-break: break-all;
+}
+.osm-scope .document-context {
+  color: #cbd5e1;
+  font-size: 14px;
+  margin: 8px 0;
+}
+.osm-scope .context-panel {
+  margin-top: 16px;
+  border: 1px solid #334155;
+  background: #020617;
+  border-radius: 14px;
+  padding: 14px;
+}
+.osm-scope .context-title {
+  margin: 0 0 12px;
+  font-size: 17px;
+  color: #e5e7eb;
+}
+.osm-scope .radio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.osm-scope .radio-row input {
+  width: auto;
+}
+.osm-scope .range-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.osm-scope .range-row {
+  display: grid;
+  grid-template-columns: 90px 80px 30px 80px auto;
+  gap: 10px;
+  align-items: center;
+}
+.osm-scope .range-label {
+  color: #94a3b8;
+  font-size: 14px;
+}
+.osm-scope .range-input {
+  text-align: center;
+}
+.osm-scope .range-to {
+  color: #94a3b8;
+  text-align: center;
+}
+.osm-scope .secondary-button {
+  background: #1e293b;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+.osm-scope .context-preview {
+  color: #cbd5e1;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.osm-scope .range-block {
+  display: grid;
+  gap: 6px;
+}
+.osm-scope .range-warning {
+  margin: -2px 0 4px 100px;
+  color: #fbbf24;
+  font-size: 13px;
+}
+.osm-scope .agent-personality {
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+.osm-scope .danger-button {
+  background: #7f1d1d;
+  color: #fecaca;
+  font-weight: 700;
+  margin-top: 12px;
+}
+.osm-scope .danger-button:hover {
+  background: #991b1b;
+}
+.osm-scope .field-help {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 6px 0 0;
+  line-height: 1.4;
+}
+.osm-scope .field-warning {
+  color: #fbbf24;
+  font-size: 13px;
+  margin: 6px 0 0;
+  line-height: 1.4;
+}
+.osm-scope .post-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.osm-scope .save-button {
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 13px;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.osm-scope .save-button.saved {
+  background: #14532d;
+  color: #bbf7d0;
+}
+.osm-scope .expiry-note {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+.osm-scope .saved-note {
+  color: #86efac;
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+.osm-scope .agent-action-panel {
+  margin-top: 16px;
+  border: 1px solid #334155;
+  background: #020617;
+  border-radius: 14px;
+  padding: 14px;
+}
+.osm-scope .source-note {
+  color: #93c5fd;
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+.osm-scope .model-info {
+  color: #cbd5e1;
+  background: #020617;
+  border: 1px solid #334155;
+  padding: 12px;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+.osm-scope .model-info p {
+  margin: 6px 0;
+}
+.osm-scope .cloud-warning {
+  color: #fbbf24;
+  border-top: 1px solid #334155;
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.osm-scope .local-note {
+  color: #86efac;
+  border-top: 1px solid #334155;
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.osm-scope .api-key-panel {
+  margin-top: 16px;
+  border: 1px solid #334155;
+  background: #020617;
+  border-radius: 14px;
+  padding: 14px;
+}
+.osm-scope .post-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.osm-scope .delete-post-button {
+  background: #7f1d1d;
+  color: #fecaca;
+  font-size: 13px;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.osm-scope .delete-post-button:hover {
+  background: #991b1b;
+}
+.osm-scope .comments-panel {
+  margin-top: 16px;
+  border-top: 1px solid #334155;
+  padding-top: 12px;
+  display: grid;
+  gap: 14px;
+}
+.osm-scope .comments-content {
+  display: grid;
+  gap: 12px;
+}
+.osm-scope .comment-form {
+  display: grid;
+  gap: 10px;
+}
+.osm-scope .comment-input-wrap {
+  position: relative;
+}
+.osm-scope .comment-card {
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px;
+}
+.osm-scope .comment-body {
+  color: #e5e7eb;
+  line-height: 1.5;
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+.osm-scope .mention-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 6px;
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 20;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.osm-scope .mention-suggestion {
+  display: block;
+  width: 100%;
+  background: transparent;
+  color: #cbd5e1;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 0;
+}
+.osm-scope .mention-suggestion:hover {
+  background: #1e293b;
+}
+.osm-scope .replying-status {
+  color: #93c5fd;
+  font-size: 13px;
+  margin: 0;
+}
+.osm-scope .replying-status button {
+  width: auto;
+  background: transparent;
+  color: #fca5a5;
+  padding: 0 4px;
+  font-size: 15px;
+}
+.osm-scope .comment-reply-button {
+  background: transparent;
+  color: #93c5fd;
+  font-size: 13px;
+  padding: 4px 0;
+  margin-top: 8px;
+  width: auto;
+}
+.osm-scope .comment-reply-button:hover {
+  color: #bfdbfe;
+  background: transparent;
+}
+.osm-scope .reply-mention {
+  color: #38bdf8;
+  font-weight: 700;
+}
+.osm-scope .comment-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+.osm-scope .comment-delete-button {
+  background: transparent;
+  color: #fca5a5;
+  font-size: 13px;
+  padding: 0;
+  width: auto;
+}
+.osm-scope .comment-delete-button:hover {
+  background: transparent;
+  color: #fecaca;
+}
+.osm-scope .comment-delete-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.osm-scope .agent-thinking-note {
+  color: #fbbf24;
+  background: #422006;
+  border: 1px solid #92400e;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0;
+}
+.osm-scope .agent-thinking-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.osm-scope .comment-form textarea:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.osm-scope .setting-check-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px;
+  background: #020617;
+}
+.osm-scope .setting-check-row input {
+  width: auto;
+  margin-top: 4px;
+}

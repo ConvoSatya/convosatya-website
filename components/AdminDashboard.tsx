@@ -8,6 +8,7 @@ type DemoAccount = {
   display_name: string | null;
   email: string | null;
   active: boolean;
+  faust_access: boolean;
 
   messages_limit: number;
   messages_used: number;
@@ -180,6 +181,10 @@ export default function AdminDashboard() {
           body: JSON.stringify({
             active:
               typeof draft.active === "boolean" ? draft.active : current.active,
+            faust_access:
+              typeof draft.faust_access === "boolean"
+                ? draft.faust_access
+                : current.faust_access,
             messages_limit: Number(
               draft.messages_limit ?? current.messages_limit
             ),
@@ -635,6 +640,20 @@ function AccountEditor({
             className="h-4 w-4 accent-[#2EC4B6]"
           />
           Active
+        </label>
+
+        <label className="flex items-center gap-2 text-sm text-slate-300">
+          <input
+            type="checkbox"
+            checked={Boolean(getDraftValue(account, "faust_access"))}
+            onChange={(event) =>
+              updateDraft(account.username, {
+                faust_access: event.target.checked,
+              })
+            }
+            className="h-4 w-4 accent-[#2EC4B6]"
+          />
+          FAUST access
         </label>
       </div>
 

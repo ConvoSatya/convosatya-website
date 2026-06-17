@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 const BACKEND_URL = process.env.FAUST_BACKEND_URL;
@@ -47,7 +48,16 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return NextResponse.redirect(new URL("/faust-demo?drive=connected", SITE_URL));
+    const cookieStore = await cookies();
+    const driveReturn = cookieStore.get("drive_return")?.value;
+    const dest = driveReturn && driveReturn.startsWith("/") ? driveReturn : "/faust-demo";
+    const successResponse = NextResponse.redirect(
+      new URL(`${dest}?drive=connected`, SITE_URL)
+    );
+    if (driveReturn) {
+      successResponse.cookies.set("drive_return", "", { path: "/", maxAge: 0 });
+    }
+    return successResponse;
   } catch {
     return NextResponse.redirect(
       new URL("/faust-demo?drive_error=callback_exception", SITE_URL)

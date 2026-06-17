@@ -1,0 +1,2570 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+type AuthorType = "user" | "agent";
+type GenerationMode = "local" | "api";
+
+type Provider =
+  | "ollama"
+  | "ollama_cloud"
+  | "openai"
+  | "anthropic"
+  | "google"
+  | "deepseek";
+
+type AgentGender = "male" | "female" | "neutral" | "other";
+type AgentDisposition = "agreeable" | "neutral" | "skeptical";
+
+type Post = {
+  id: string;
+  author_type: AuthorType;
+  author_name: string;
+  author_username: string | null;
+  agent_id: string | null;
+  source_document_id: string | null;
+  source_context_pages: string | null;
+  body: string;
+  is_saved: boolean;
+  expires_at: string;
+  created_at: string;
+};
+
+type Comment = {
+  id: string;
+  post_id: string;
+  author_type: AuthorType;
+  author_name: string;
+  author_username: string | null;
+  agent_id: string | null;
+  replying_to: string | null;
+  replying_to_comment_id: string | null;
+  mentions: string[];
+  body: string;
+  created_at: string;
+};
+
+type CommentQueueJob = {
+  id: string;
+  status: "pending" | "processing" | "completed" | "failed";
+  priority: number;
+  agent_id: string;
+  agent_name: string;
+  agent_username: string;
+};
+
+type CommentQueueStatus = {
+  post_id: string;
+  pending_count: number;
+  processing_count: number;
+  failed_count: number;
+  is_locked: boolean;
+  active_jobs: CommentQueueJob[];
+};
+
+type CreatePostPayload = {
+  author_type: AuthorType;
+  author_name: string;
+  author_username?: string;
+  body: string;
+  document_id?: string;
+};
+
+type AppSettings = {
+  generation_mode: GenerationMode;
+  provider: Provider;
+  model_name: string;
+  user_username: string;
+  post_expiry_minutes: number;
+  enable_agent_emotion: boolean;
+  enable_document_grounding: boolean;
+  max_parallel_agent_generations: number;
+  max_local_context: number;
+  ollama_api_key: string;
+  openai_api_key: string;
+  anthropic_api_key: string;
+  google_api_key: string;
+  deepseek_api_key: string;
+};
+
+type UploadedDocument = {
+  id: string;
+  filename: string;
+  file_type: string;
+  saved_path: string;
+  context_pages: string;
+  created_at: string;
+};
+
+type PageRange = {
+  id: string;
+  start: string;
+  end: string;
+};
+
+type Agent = {
+  id: string;
+  name: string;
+  username: string;
+  role_tag: string;
+  personality: string;
+  gender: AgentGender;
+  disposition: AgentDisposition;
+  created_at: string;
+};
+
+type ModelOption = {
+  label: string;
+  value: string;
+  provider: Provider;
+  mode: GenerationMode;
+  description: string;
+  isCloud: boolean;
+};
+
+type PostLength = "short" | "long" | "detailed";
+
+const API_BASE_URL = "/api/osm";
+
+function getUsernameError(username: string) {
+  if (!username.trim()) {
+    return "Username is required.";
+  }
+
+  if (username.length < 3) {
+    return "Username must be at least 3 characters.";
+  }
+
+  if (username.length > 24) {
+    return "Username must be 24 characters or fewer.";
+  }
+
+  if (username !== username.toLowerCase()) {
+    return "Username must use lowercase letters only.";
+  }
+
+  if (username.includes(" ")) {
+    return "Username cannot contain spaces.";
+  }
+
+  if (username.startsWith("@")) {
+    return "Do not include @. OSM will display it automatically.";
+  }
+
+  if (username.startsWith("_") || username.endsWith("_")) {
+    return "Username cannot start or end with an underscore.";
+  }
+
+  if (!/^[a-z0-9_]+$/.test(username)) {
+    return "Username can only contain lowercase letters, numbers, and underscores.";
+  }
+
+  return "";
+}
+
+function wait(milliseconds: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
+const MODEL_OPTIONS: ModelOption[] = [
+  {
+    label: "Qwen 3 8B",
+    value: "qwen3:8b",
+    provider: "ollama",
+    mode: "local",
+    description: "Balanced local model. Good default for development.",
+    isCloud: false,
+  },
+  {
+    label: "Mistral Small 3.2 24B",
+    value: "mistral-small3.2:24b",
+    provider: "ollama",
+    mode: "local",
+    description:
+      "Larger local Ollama model with stronger conversation quality. Recommended for users with better systems.",
+    isCloud: false,
+  },
+  {
+    label: "Qwen3 14B",
+    value: "qwen3:14b",
+    provider: "ollama",
+    mode: "local",
+    description:
+      "Stronger local Qwen model for users who want better reasoning and richer comments than smaller models.",
+    isCloud: false,
+  },
+  {
+    label: "DeepSeek R1 7B",
+    value: "deepseek-r1:7b",
+    provider: "ollama",
+    mode: "local",
+    description: "Local reasoning-style model. May be slower but more analytical.",
+    isCloud: false,
+  },
+  {
+    label: "DeepSeek R1 14B",
+    value: "deepseek-r1:14b",
+    provider: "ollama",
+    mode: "local",
+    description:
+      "Larger local DeepSeek reasoning model. Better quality, heavier hardware needs.",
+    isCloud: false,
+  },
+  {
+    label: "Llama 3.1 8B",
+    value: "llama3.1:8b",
+    provider: "ollama",
+    mode: "local",
+    description: "Strong general local model for writing and reasoning.",
+    isCloud: false,
+  },
+  {
+    label: "Llama 3.1 70B",
+    value: "llama3.1:70b",
+    provider: "ollama",
+    mode: "local",
+    description:
+      "Large local model for high-end machines. Stronger output, much heavier.",
+    isCloud: false,
+  },
+  {
+    label: "Mistral 7B",
+    value: "mistral:7b",
+    provider: "ollama",
+    mode: "local",
+    description: "Fast local model with decent writing quality.",
+    isCloud: false,
+  },
+  {
+    label: "Mixtral 8x7B",
+    value: "mixtral:8x7b",
+    provider: "ollama",
+    mode: "local",
+    description:
+      "Heavier local mixture-of-experts model. Better quality if hardware can handle it.",
+    isCloud: false,
+  },
+  {
+    label: "Gemma 3 4B",
+    value: "gemma3:4b",
+    provider: "ollama",
+    mode: "local",
+    description: "Smaller local model for weaker machines.",
+    isCloud: false,
+  },
+  {
+    label: "DeepSeek V3.1 671B",
+    value: "deepseek-v3.1:671b-cloud",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Cloud-backed Ollama model. If an Ollama Cloud API key is saved, OSM calls the Ollama Cloud API directly. If no key is saved, OSM falls back to local Ollama, which can still access this model for signed-in Ollama users.",
+    isCloud: true,
+  },
+  {
+    label: "Ollama Cloud GPT-OSS 120B",
+    value: "gpt-oss:120b-cloud",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Ollama-hosted cloud model. Useful when the user wants larger models without local GPU requirements.",
+    isCloud: true,
+  },
+
+  {
+    label: "OpenAI GPT-5.4",
+    value: "gpt-5.4",
+    provider: "openai",
+    mode: "api",
+    description:
+      "Cloud model. Balanced premium option for professional-quality posts.",
+    isCloud: true,
+  },
+  {
+    label: "OpenAI GPT-5.5 Pro",
+    value: "gpt-5.5-pro",
+    provider: "openai",
+    mode: "api",
+    description:
+      "Premium cloud model. Best for users who want stronger post quality and deeper reasoning.",
+    isCloud: true,
+  },
+  {
+    label: "OpenAI GPT-5.5",
+    value: "gpt-5.5",
+    provider: "openai",
+    mode: "api",
+    description:
+      "Premium cloud model. Strong choice for high-quality writing and document-heavy posts.",
+    isCloud: true,
+  },
+  {
+    label: "OpenAI GPT-5.4 Pro",
+    value: "gpt-5.4-pro",
+    provider: "openai",
+    mode: "api",
+    description:
+      "Premium cloud model. More precise version of GPT-5.4 for stronger output quality.",
+    isCloud: true,
+  },
+  {
+    label: "OpenAI GPT-5.4 Mini",
+    value: "gpt-5.4-mini",
+    provider: "openai",
+    mode: "api",
+    description:
+      "Cloud model. Faster and cheaper GPT-5.4-class option for frequent post generation.",
+    isCloud: true,
+  },
+  {
+    label: "OpenAI GPT-5.4 Nano",
+    value: "gpt-5.4-nano",
+    provider: "openai",
+    mode: "api",
+    description:
+      "Cloud model. Lowest-cost GPT-5.4-class option for simple, high-volume generation.",
+    isCloud: true,
+  },
+
+  {
+    label: "Claude Opus 4.5",
+    value: "claude-opus-4-5",
+    provider: "anthropic",
+    mode: "api",
+    description:
+      "Premium cloud model. Strong for nuanced writing, analysis, and long-context reasoning.",
+    isCloud: true,
+  },
+  {
+    label: "Claude Sonnet 4.5",
+    value: "claude-sonnet-4-5",
+    provider: "anthropic",
+    mode: "api",
+    description:
+      "Cloud model. Strong balanced option for writing, analysis, and document-grounded generation.",
+    isCloud: true,
+  },
+  {
+    label: "Claude Haiku 4.5",
+    value: "claude-haiku-4-5",
+    provider: "anthropic",
+    mode: "api",
+    description: "Cloud model. Faster, lighter Anthropic option for frequent generation.",
+    isCloud: true,
+  },
+
+  {
+    label: "Gemini 3 Pro Preview",
+    value: "gemini-3-pro-preview",
+    provider: "google",
+    mode: "api",
+    description: "Premium cloud model. Stronger Gemini option for higher-quality generation.",
+    isCloud: true,
+  },
+  {
+    label: "Gemini 3 Flash Preview",
+    value: "gemini-3-flash-preview",
+    provider: "google",
+    mode: "api",
+    description: "Cloud model. Faster Gemini option for cheaper, frequent post generation.",
+    isCloud: true,
+  },
+
+  {
+    label: "DeepSeek Reasoner",
+    value: "deepseek-reasoner",
+    provider: "deepseek",
+    mode: "api",
+    description: "Cloud model. DeepSeek reasoning model for more analytical posts.",
+    isCloud: true,
+  },
+  {
+    label: "DeepSeek Chat",
+    value: "deepseek-chat",
+    provider: "deepseek",
+    mode: "api",
+    description: "Cloud model. DeepSeek-hosted chat model for general post generation.",
+    isCloud: true,
+  },
+];
+
+function createRangeId() {
+  return crypto.randomUUID();
+}
+
+function formatDocumentPages(contextPages: string): string {
+  const trimmed = (contextPages || "").trim();
+  if (!trimmed || trimmed.toLowerCase() === "all") {
+    return "all pages";
+  }
+  return /[-,]/.test(trimmed) ? `pages ${trimmed}` : `page ${trimmed}`;
+}
+
+function parseContextPagesToRanges(contextPages: string): PageRange[] {
+  if (!contextPages || contextPages.trim().toLowerCase() === "all") {
+    return [{ id: createRangeId(), start: "1", end: "1" }];
+  }
+
+  return contextPages
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const [start, end] = part.split("-").map((value) => value.trim());
+
+      return {
+        id: createRangeId(),
+        start: start || "1",
+        end: end || start || "1",
+      };
+    });
+}
+
+function rangesToContextPages(ranges: PageRange[]) {
+  const parsedRanges = ranges
+    .map((range) => {
+      const rawStart = Number.parseInt(range.start.trim(), 10);
+      const rawEnd = Number.parseInt(range.end.trim(), 10);
+
+      if (Number.isNaN(rawStart) || Number.isNaN(rawEnd)) {
+        return null;
+      }
+
+      const start = Math.min(rawStart, rawEnd);
+      const end = Math.max(rawStart, rawEnd);
+
+      if (start < 1 || end < 1) {
+        return null;
+      }
+
+      return { start, end };
+    })
+    .filter((range): range is { start: number; end: number } => range !== null)
+    .sort((a, b) => a.start - b.start);
+
+  if (parsedRanges.length === 0) {
+    return "all";
+  }
+
+  const mergedRanges: { start: number; end: number }[] = [];
+
+  for (const range of parsedRanges) {
+    const lastRange = mergedRanges[mergedRanges.length - 1];
+
+    if (!lastRange) {
+      mergedRanges.push(range);
+      continue;
+    }
+
+    if (range.start <= lastRange.end + 1) {
+      lastRange.end = Math.max(lastRange.end, range.end);
+    } else {
+      mergedRanges.push(range);
+    }
+  }
+
+  return mergedRanges
+    .map((range) =>
+      range.start === range.end ? `${range.start}` : `${range.start}-${range.end}`
+    )
+    .join(", ");
+}
+
+function getRangeWarning(range: PageRange) {
+  const start = Number.parseInt(range.start.trim(), 10);
+  const end = Number.parseInt(range.end.trim(), 10);
+
+  if (!range.start.trim() || !range.end.trim()) {
+    return "Incomplete range. This range will be ignored until both boxes are filled.";
+  }
+
+  if (Number.isNaN(start) || Number.isNaN(end)) {
+    return "Invalid range. Use page numbers only.";
+  }
+
+  if (start < 1 || end < 1) {
+    return "Page numbers should start from 1.";
+  }
+
+  if (start > end) {
+    return `This range will be treated as ${end}-${start}.`;
+  }
+
+  return "";
+}
+
+function App() {
+  const [activePage, setActivePage] = useState<
+    "feed" | "documents" | "agents" | "settings"
+  >("feed");
+
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [body, setBody] = useState("");
+  const [postDocumentId, setPostDocumentId] = useState("");
+
+  const [commentsByPostId, setCommentsByPostId] = useState<
+    Record<string, Comment[]>
+  >({});
+
+  const [queueStatusByPostId, setQueueStatusByPostId] = useState<
+    Record<string, CommentQueueStatus>
+  >({});
+
+  const [processingQueuePostIds, setProcessingQueuePostIds] = useState<
+    Record<string, boolean>
+  >({});
+
+  const [documents, setDocuments] = useState<UploadedDocument[]>([]);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isUploadingDocument, setIsUploadingDocument] = useState(false);
+
+  const [agents, setAgents] = useState<Agent[]>([]);
+  const [agentName, setAgentName] = useState("");
+  const [agentUsername, setAgentUsername] = useState("");
+  const [agentRoleTag, setAgentRoleTag] = useState("");
+  const [agentPersonality, setAgentPersonality] = useState("");
+  const [agentGender, setAgentGender] = useState<AgentGender>("neutral");
+  const [agentDisposition, setAgentDisposition] =
+    useState<AgentDisposition>("neutral");
+  const [isCreatingAgent, setIsCreatingAgent] = useState(false);
+
+  const [settings, setSettings] = useState<AppSettings>({
+    generation_mode: "local",
+    provider: "ollama",
+    model_name: "qwen3:8b",
+    user_username: "you",
+    post_expiry_minutes: 120,
+    enable_agent_emotion: false,
+    enable_document_grounding: true,
+    max_parallel_agent_generations: 1,
+    max_local_context: 8192,
+    ollama_api_key: "",
+    openai_api_key: "",
+    anthropic_api_key: "",
+    google_api_key: "",
+    deepseek_api_key: "",
+  });
+
+  const [isLoadingPosts, setIsLoadingPosts] = useState(true);
+  const [isCreatingPost, setIsCreatingPost] = useState(false);
+  const [isSavingSettings, setIsSavingSettings] = useState(false);
+  const [error, setError] = useState("");
+
+  async function createPost(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!body.trim()) {
+      setError("Post body is required.");
+      return;
+    }
+
+    const payload: CreatePostPayload = {
+      author_type: "user",
+      author_name: "You",
+      body: body.trim(),
+    };
+
+    if (postDocumentId) {
+      payload.document_id = postDocumentId;
+    }
+
+    setIsCreatingPost(true);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/posts`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to create post.");
+      }
+
+      const newPost = await response.json();
+
+      setPosts((currentPosts) => [newPost, ...currentPosts]);
+      setCommentsByPostId((current) => ({
+        ...current,
+        [newPost.id]: [],
+      }));
+
+      setBody("");
+      setPostDocumentId("");
+
+      await loadQueueStatus(newPost.id);
+      await processQueueForPost(newPost.id);
+
+
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setIsCreatingPost(false);
+    }
+  }
+
+  async function togglePostSaved(postId: string, isSaved: boolean) {
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/posts/${postId}/saved`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          is_saved: isSaved,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update post save status.");
+      }
+
+      const updatedPost = await response.json();
+
+      setPosts((currentPosts) =>
+        currentPosts.map((post) =>
+          post.id === updatedPost.id ? updatedPost : post
+        )
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
+  async function deletePost(postId: string) {
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/posts/${postId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail ?? "Failed to delete post.");
+      }
+
+      setPosts((currentPosts) =>
+        currentPosts.filter((post) => post.id !== postId)
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
+  const loadComments = useCallback(async (postId: string) => {
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/posts/${postId}/comments`);
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail ?? "Failed to load comments.");
+      }
+
+      const data = await response.json();
+
+      setCommentsByPostId((current) => ({
+        ...current,
+        [postId]: data.comments,
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }, []);
+
+  const loadQueueStatus = useCallback(async (postId: string) => {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/posts/${postId}/comment-queue/status`
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail ?? "Failed to load queue status.");
+      }
+
+      const status = await response.json();
+
+      setQueueStatusByPostId((current) => ({
+        ...current,
+        [postId]: status,
+      }));
+
+      return status as CommentQueueStatus;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      return null;
+    }
+  }, []);
+
+  async function processQueueForPost(postId: string) {
+    setProcessingQueuePostIds((current) => ({
+      ...current,
+      [postId]: true,
+    }));
+
+    try {
+      // Cap the number of loop iterations as a safety net. This needs enough
+      // headroom to cover several queued agents plus their retries and any
+      // "busy"/"retry" waits, so it is much larger than the per-post agent count.
+      let safetyCounter = 0;
+
+      while (safetyCounter < 60) {
+        safetyCounter += 1;
+
+        const statusBefore = await loadQueueStatus(postId);
+
+        if (!statusBefore || !statusBefore.is_locked) {
+          break;
+        }
+
+        const response = await fetch(`${API_BASE_URL}/posts/${postId}/comment-queue/process-next`, {
+          method: "POST",
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.detail ?? "Failed to process comment queue.");
+        }
+
+        const data = await response.json();
+
+        if (data.status === "busy") {
+          await wait(1500);
+          continue;
+        }
+
+        if (data.status === "empty") {
+          break;
+        }
+
+        if (data.status === "retry") {
+          // The job hit a transient error (e.g. a slow local model timed out) and
+          // was requeued on the server. Wait briefly, then keep going so this and
+          // the other agents still get their turn.
+          await loadQueueStatus(postId);
+          await wait(1500);
+          continue;
+        }
+
+        if (data.status === "failed") {
+          // This single agent exhausted its retries. Do NOT abort the whole loop:
+          // the remaining agents should still post their comments. Surface the
+          // error but continue draining the queue.
+          setError(data.message ?? "An agent comment failed after several retries.");
+          await loadQueueStatus(postId);
+          continue;
+        }
+
+        // Important: refresh comments immediately after each processed queue job.
+        await loadComments(postId);
+
+        // Important: refresh status so the "commenting..." names update.
+        await loadQueueStatus(postId);
+
+        // Important: give the browser time to paint the newly added comment
+        // before starting the next agent generation.
+        await wait(700);
+      }
+
+      await loadComments(postId);
+      await loadQueueStatus(postId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setProcessingQueuePostIds((current) => ({
+        ...current,
+        [postId]: false,
+      }));
+    }
+  }
+
+  async function createUserComment(
+    postId: string,
+    body: string,
+    replyingTo: string | null,
+    replyingToCommentId: string | null
+  ) {
+    if (!body.trim()) {
+      setError("Comment body is required.");
+      return;
+    }
+
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/posts/${postId}/comments`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          body: body.trim(),
+          replying_to: replyingTo,
+          replying_to_comment_id: replyingToCommentId,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail ?? "Failed to create comment.");
+      }
+
+      const createdComment = await response.json();
+
+      setCommentsByPostId((current) => ({
+        ...current,
+        [postId]: [...(current[postId] ?? []), createdComment],
+      }));
+
+      await loadQueueStatus(postId);
+      await processQueueForPost(postId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
+  async function deleteComment(postId: string, commentId: string) {
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/comments/${commentId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail ?? "Failed to delete comment.");
+      }
+
+      setCommentsByPostId((current) => ({
+        ...current,
+        [postId]: (current[postId] ?? []).filter(
+          (comment) => comment.id !== commentId
+        ),
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
+  async function uploadDocument(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!selectedFile) {
+      setError("Please select a PDF document first.");
+      return;
+    }
+
+    if (!selectedFile.name.toLowerCase().endsWith(".pdf")) {
+      setError("OSM currently accepts PDF files only.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    setIsUploadingDocument(true);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/documents/upload`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail ?? "Failed to upload document.");
+      }
+
+      const uploadedDocument = await response.json();
+
+      setDocuments((currentDocuments) => [uploadedDocument, ...currentDocuments]);
+      setSelectedFile(null);
+
+      const fileInput = document.getElementById(
+        "documentFile"
+      ) as HTMLInputElement | null;
+
+      if (fileInput) {
+        fileInput.value = "";
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setIsUploadingDocument(false);
+    }
+  }
+
+  async function updateDocumentContextPages(
+    documentId: string,
+    contextPages: string
+  ) {
+    setError("");
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/documents/${documentId}/context-pages`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            context_pages: contextPages.trim() || "all",
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to update document context pages.");
+      }
+
+      const updatedDocument = await response.json();
+
+      setDocuments((currentDocuments) =>
+        currentDocuments.map((document) =>
+          document.id === updatedDocument.id ? updatedDocument : document
+        )
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
+  async function createAgent(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const agentUsernameError = getUsernameError(agentUsername);
+
+    if (agentUsernameError) {
+      setError(agentUsernameError);
+      return;
+    }
+
+    if (!agentName.trim() || !agentRoleTag.trim() || !agentPersonality.trim()) {
+      setError("Agent name, role/tag, and personality are required.");
+      return;
+    }
+
+    setIsCreatingAgent(true);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/agents`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: agentName.trim(),
+          username: agentUsername.trim(),
+          role_tag: agentRoleTag.trim(),
+          personality: agentPersonality.trim(),
+          gender: agentGender,
+          disposition: agentDisposition,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail ?? "Failed to create agent.");
+      }
+
+      const createdAgent = await response.json();
+
+      setAgents((currentAgents) => [...currentAgents, createdAgent]);
+      setAgentName("");
+      setAgentUsername("");
+      setAgentRoleTag("");
+      setAgentPersonality("");
+      setAgentGender("neutral");
+      setAgentDisposition("neutral");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setIsCreatingAgent(false);
+    }
+  }
+
+  async function deleteAgent(agentId: string) {
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/agents/${agentId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete agent.");
+      }
+
+      setAgents((currentAgents) =>
+        currentAgents.filter((agent) => agent.id !== agentId)
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
+  async function createAgentPost(
+    agentId: string,
+    documentId: string,
+    postLength: PostLength
+  ) {
+    if (!documentId) {
+      setError("Please select a document first.");
+      return;
+    }
+
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/agents/${agentId}/posts`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          document_id: documentId,
+          post_length: postLength,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail ?? "Failed to create agent post.");
+      }
+
+      const createdPost = await response.json();
+
+      setPosts((currentPosts) => [createdPost, ...currentPosts]);
+      setCommentsByPostId((current) => ({
+        ...current,
+        [createdPost.id]: [],
+      }));
+
+      setActivePage("feed");
+
+      await loadQueueStatus(createdPost.id);
+      await processQueueForPost(createdPost.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
+  async function saveSettings(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setIsSavingSettings(true);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/settings`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(settings),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail ?? "Failed to save settings.");
+      }
+
+      const updatedSettings = await response.json();
+      setSettings(updatedSettings);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setIsSavingSettings(false);
+    }
+  }
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function loadInitialData() {
+      try {
+        const postsResponse = await fetch(`${API_BASE_URL}/posts`);
+        const settingsResponse = await fetch(`${API_BASE_URL}/settings`);
+        const documentsResponse = await fetch(`${API_BASE_URL}/documents`);
+        const agentsResponse = await fetch(`${API_BASE_URL}/agents`);
+
+        if (!postsResponse.ok) {
+          throw new Error("Failed to fetch posts.");
+        }
+
+        if (!settingsResponse.ok) {
+          throw new Error("Failed to fetch settings.");
+        }
+
+        if (!documentsResponse.ok) {
+          throw new Error("Failed to fetch documents.");
+        }
+
+        if (!agentsResponse.ok) {
+          throw new Error("Failed to fetch agents.");
+        }
+
+        const postsData = await postsResponse.json();
+        const settingsData = await settingsResponse.json();
+        const documentsData = await documentsResponse.json();
+        const agentsData = await agentsResponse.json();
+
+        if (!isCancelled) {
+          setPosts(postsData.posts);
+          setSettings(settingsData);
+          setDocuments(documentsData.documents);
+          setAgents(agentsData.agents);
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          setError(err instanceof Error ? err.message : "Something went wrong.");
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoadingPosts(false);
+        }
+      }
+    }
+
+    void loadInitialData();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  return (
+    <main className="app">
+      <div className="container">
+        <header className="header">
+          <h1>OSM</h1>
+          <p>One-man Social Media — a private feed for your ideas.</p>
+        </header>
+
+        <nav className="tabs">
+          <button
+            type="button"
+            className={activePage === "feed" ? "tab active-tab" : "tab"}
+            onClick={() => setActivePage("feed")}
+          >
+            Feed
+          </button>
+
+          <button
+            type="button"
+            className={activePage === "documents" ? "tab active-tab" : "tab"}
+            onClick={() => setActivePage("documents")}
+          >
+            Documents
+          </button>
+
+          <button
+            type="button"
+            className={activePage === "agents" ? "tab active-tab" : "tab"}
+            onClick={() => setActivePage("agents")}
+          >
+            Agents
+          </button>
+
+          <button
+            type="button"
+            className={activePage === "settings" ? "tab active-tab" : "tab"}
+            onClick={() => setActivePage("settings")}
+          >
+            Settings
+          </button>
+        </nav>
+
+        {error && <p className="error">{error}</p>}
+
+        {activePage === "feed" && (
+          <>
+            <section className="card">
+              <h2>Create Post</h2>
+
+              <form className="form" onSubmit={createPost}>
+                <div>
+                  <label htmlFor="body">Body</label>
+                  <textarea
+                    id="body"
+                    value={body}
+                    onChange={(event) => setBody(event.target.value)}
+                    placeholder="What's on your mind?"
+                  />
+                </div>
+
+                <div className="row">
+                  <label htmlFor="postDocument">Ground in document</label>
+                  <select
+                    id="postDocument"
+                    value={postDocumentId}
+                    onChange={(event) => setPostDocumentId(event.target.value)}
+                  >
+                    <option value="">None — freeform post</option>
+                    {documents.map((document) => (
+                      <option key={document.id} value={document.id}>
+                        {document.filename} —{" "}
+                        {formatDocumentPages(document.context_pages)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <p className="field-help">
+                  Optional. Link a document so agents commenting on your post stay
+                  grounded in it (and skeptical agents can correct inaccurate
+                  claims). Uses the document's configured pages.
+                </p>
+
+                <button type="submit" disabled={isCreatingPost}>
+                  {isCreatingPost ? "Creating..." : "Create Post"}
+                </button>
+              </form>
+            </section>
+
+            <h2 className="feed-title">
+              Feed {isLoadingPosts ? "(loading...)" : ""}
+            </h2>
+
+            {posts.length === 0 && !isLoadingPosts ? (
+              <p className="empty">No posts yet. Create the first one.</p>
+            ) : (
+              posts.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  agents={agents}
+                  userUsername={settings.user_username}
+                  comments={commentsByPostId[post.id] ?? []}
+                  queueStatus={queueStatusByPostId[post.id]}
+                  isProcessingQueue={Boolean(processingQueuePostIds[post.id])}
+                  loadComments={loadComments}
+                  loadQueueStatus={loadQueueStatus}
+                  createUserComment={createUserComment}
+                  deleteComment={deleteComment}
+                  togglePostSaved={togglePostSaved}
+                  deletePost={deletePost}
+                />
+              ))
+            )}
+          </>
+        )}
+
+        {activePage === "documents" && (
+          <DocumentsPage
+            documents={documents}
+            selectedFile={selectedFile}
+            setSelectedFile={setSelectedFile}
+            isUploadingDocument={isUploadingDocument}
+            uploadDocument={uploadDocument}
+            updateDocumentContextPages={updateDocumentContextPages}
+          />
+        )}
+
+        {activePage === "agents" && (
+          <AgentsPage
+            agents={agents}
+            documents={documents}
+            agentName={agentName}
+            setAgentName={setAgentName}
+            agentUsername={agentUsername}
+            setAgentUsername={setAgentUsername}
+            agentRoleTag={agentRoleTag}
+            setAgentRoleTag={setAgentRoleTag}
+            agentPersonality={agentPersonality}
+            setAgentPersonality={setAgentPersonality}
+            agentGender={agentGender}
+            setAgentGender={setAgentGender}
+            agentDisposition={agentDisposition}
+            setAgentDisposition={setAgentDisposition}
+            isCreatingAgent={isCreatingAgent}
+            createAgent={createAgent}
+            deleteAgent={deleteAgent}
+            createAgentPost={createAgentPost}
+          />
+        )}
+
+        {activePage === "settings" && (
+          <SettingsPage
+            settings={settings}
+            setSettings={setSettings}
+            isSavingSettings={isSavingSettings}
+            saveSettings={saveSettings}
+          />
+        )}
+      </div>
+    </main>
+  );
+}
+
+function formatAgentThinkingNames(names: string[]) {
+  const uniqueNames = names.filter(
+    (name, index, list) => name && list.indexOf(name) === index
+  );
+
+  if (uniqueNames.length === 0) {
+    return "Agents";
+  }
+
+  if (uniqueNames.length === 1) {
+    return uniqueNames[0];
+  }
+
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]}`;
+  }
+
+  return `${uniqueNames.slice(0, -1).join(", ")}, and ${
+    uniqueNames[uniqueNames.length - 1]
+  }`;
+}
+
+function PostCard({
+  post,
+  agents,
+  userUsername,
+  comments,
+  queueStatus,
+  isProcessingQueue,
+  loadComments,
+  loadQueueStatus,
+  createUserComment,
+  deleteComment,
+  togglePostSaved,
+  deletePost,
+}: {
+  post: Post;
+  agents: Agent[];
+  userUsername: string;
+  comments: Comment[];
+  queueStatus: CommentQueueStatus | undefined;
+  isProcessingQueue: boolean;
+  loadComments: (postId: string) => Promise<void>;
+  loadQueueStatus: (postId: string) => Promise<CommentQueueStatus | null>;
+  createUserComment: (
+    postId: string,
+    body: string,
+    replyingTo: string | null,
+    replyingToCommentId: string | null
+  ) => Promise<void>;
+  deleteComment: (postId: string, commentId: string) => Promise<void>;
+  togglePostSaved: (postId: string, isSaved: boolean) => Promise<void>;
+  deletePost: (postId: string) => Promise<void>;
+}) {
+  const [commentBody, setCommentBody] = useState("");
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(
+    null
+  );
+  const [showMentionSuggestions, setShowMentionSuggestions] = useState(false);
+  const [mentionQuery, setMentionQuery] = useState("");
+  const [mentionStartIndex, setMentionStartIndex] = useState<number | null>(null);
+  const [mentionEndIndex, setMentionEndIndex] = useState<number | null>(null);
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+
+  useEffect(() => {
+    void loadComments(post.id);
+    void loadQueueStatus(post.id);
+  }, [post.id, loadComments, loadQueueStatus]);
+
+  const availableReplyTargets = [
+    userUsername,
+    post.author_username,
+    ...agents.map((agent) => agent.username),
+    ...comments
+      .map((comment) => comment.author_username)
+      .filter((username): username is string => Boolean(username)),
+  ].filter((username, index, list): username is string => {
+    return Boolean(username) && list.indexOf(username) === index;
+  });
+
+  function startReply(username: string | null, commentId: string | null) {
+    if (!username || !commentId) {
+      return;
+    }
+
+    setReplyingTo(username);
+    setReplyingToCommentId(commentId);
+  }
+
+  const filteredMentionSuggestions = availableReplyTargets.filter((username) =>
+    username.toLowerCase().includes(mentionQuery.toLowerCase())
+  );
+
+  function handleCommentBodyChange(value: string, cursorPosition: number) {
+    setCommentBody(value);
+
+    const textBeforeCursor = value.slice(0, cursorPosition);
+    const lastAtIndex = textBeforeCursor.lastIndexOf("@");
+
+    if (lastAtIndex === -1) {
+      setShowMentionSuggestions(false);
+      setMentionQuery("");
+      setMentionStartIndex(null);
+      setMentionEndIndex(null);
+      return;
+    }
+
+    const characterBeforeAt =
+      lastAtIndex > 0 ? textBeforeCursor[lastAtIndex - 1] : "";
+
+    const atIsAtStartOrAfterSpace =
+      lastAtIndex === 0 || /\s/.test(characterBeforeAt);
+
+    if (!atIsAtStartOrAfterSpace) {
+      setShowMentionSuggestions(false);
+      setMentionQuery("");
+      setMentionStartIndex(null);
+      setMentionEndIndex(null);
+      return;
+    }
+
+    const query = textBeforeCursor.slice(lastAtIndex + 1);
+
+    if (/\s/.test(query)) {
+      setShowMentionSuggestions(false);
+      setMentionQuery("");
+      setMentionStartIndex(null);
+      setMentionEndIndex(null);
+      return;
+    }
+
+    setMentionQuery(query);
+    setMentionStartIndex(lastAtIndex);
+    setMentionEndIndex(cursorPosition);
+    setShowMentionSuggestions(true);
+  }
+
+  function selectMention(username: string) {
+    if (mentionStartIndex === null || mentionEndIndex === null) {
+      setCommentBody((currentBody) => `${currentBody}@${username} `);
+    } else {
+      const beforeMention = commentBody.slice(0, mentionStartIndex);
+      const afterMention = commentBody.slice(mentionEndIndex);
+
+      setCommentBody(`${beforeMention}@${username} ${afterMention}`);
+    }
+
+    setShowMentionSuggestions(false);
+    setMentionQuery("");
+    setMentionStartIndex(null);
+    setMentionEndIndex(null);
+  }
+
+  function clearReplyingTo() {
+    setReplyingTo(null);
+    setReplyingToCommentId(null);
+  }
+
+  async function submitComment(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setIsSubmittingComment(true);
+
+    try {
+      await createUserComment(
+        post.id,
+        commentBody,
+        replyingTo,
+        replyingToCommentId
+      );
+      setCommentBody("");
+      setReplyingTo(null);
+      setReplyingToCommentId(null);
+      setShowMentionSuggestions(false);
+      setMentionQuery("");
+    } finally {
+      setIsSubmittingComment(false);
+    }
+  }
+
+  const isCommentLocked =
+    Boolean(queueStatus?.is_locked) || isProcessingQueue;
+
+  return (
+    <article className="card">
+      <div className="post-header">
+        <div className="meta">
+          <span>{post.author_name}</span>
+          {post.author_username && (
+            <span className="username">@{post.author_username}</span>
+          )}
+          <span> · </span>
+          <span>{new Date(post.created_at).toLocaleString()}</span>
+        </div>
+
+        <div className="post-actions">
+          <button
+            type="button"
+            className={post.is_saved ? "save-button saved" : "save-button"}
+            onClick={() => togglePostSaved(post.id, !post.is_saved)}
+            title={
+              post.is_saved
+                ? "Saved posts will not disappear"
+                : "Save this post to keep it"
+            }
+          >
+            {post.is_saved ? "🔖 Saved" : "🔖 Save"}
+          </button>
+
+          <button
+            type="button"
+            className="delete-post-button"
+            onClick={() => deletePost(post.id)}
+            title="Delete this post"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <p className="post-body">{post.body}</p>
+
+      {!post.is_saved && (
+        <p className="expiry-note">
+          Expires at: {new Date(post.expires_at).toLocaleString()}
+        </p>
+      )}
+
+      {post.is_saved && (
+        <p className="saved-note">Saved — this post will stay in your feed.</p>
+      )}
+
+      <div className="comments-content">
+          {comments.length === 0 ? (
+            <p className="empty">No comments yet.</p>
+          ) : (
+            comments.map((comment) => (
+              <CommentCard
+                key={comment.id}
+                comment={comment}
+                startReply={startReply}
+                deleteComment={(commentId) => deleteComment(post.id, commentId)}
+              />
+            ))
+          )}
+      </div>
+
+      <div className="comments-panel">
+        <form className="comment-form" onSubmit={submitComment}>
+          {isCommentLocked && (
+            <div className="agent-thinking-note">
+              {queueStatus?.active_jobs?.length ? (
+                <p className="agent-thinking-title">
+                  {formatAgentThinkingNames(
+                    queueStatus.active_jobs.map((job) => job.agent_name)
+                  )}{" "}
+                  {queueStatus.active_jobs.length === 1
+                    ? "is commenting..."
+                    : "are commenting..."}
+                </p>
+              ) : (
+                <p className="agent-thinking-title">Agents are commenting...</p>
+              )}
+            </div>
+          )}
+          <div className="comment-input-wrap">
+            <textarea
+              value={commentBody}
+              disabled={isCommentLocked}
+              onChange={(event) =>
+                handleCommentBodyChange(
+                  event.target.value,
+                  event.target.selectionStart
+                )
+              }
+              placeholder={
+                isCommentLocked
+                  ? "Agents are replying. Please wait..."
+                  : "Write a comment... Type @ to mention someone."
+              }
+            />
+
+            {showMentionSuggestions && filteredMentionSuggestions.length > 0 && (
+              <div className="mention-suggestions">
+                {filteredMentionSuggestions.map((username) => (
+                  <button
+                    key={username}
+                    type="button"
+                    className="mention-suggestion"
+                    onClick={() => selectMention(username)}
+                  >
+                    @{username}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {replyingTo && (
+            <p className="replying-status">
+              Replying to <strong>@{replyingTo}</strong>{" "}
+              <button type="button" onClick={clearReplyingTo}>
+                ×
+              </button>
+            </p>
+          )}
+
+          <button type="submit" disabled={isSubmittingComment || isCommentLocked}>
+            {isSubmittingComment ? "Commenting..." : "Comment"}
+          </button>
+        </form>
+
+      </div>
+    </article>
+  );
+}
+
+function CommentCard({
+  comment,
+  startReply,
+  deleteComment,
+}: {
+  comment: Comment;
+  startReply: (username: string | null, commentId: string | null) => void;
+  deleteComment: (commentId: string) => Promise<void>;
+}) {
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  async function handleDeleteComment() {
+    setIsDeleting(true);
+
+    try {
+      await deleteComment(comment.id);
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
+  return (
+    <article className="comment-card">
+      <div className="comment-header">
+        <div className="meta">
+          <span>{comment.author_name}</span>
+          {comment.author_username && (
+            <span className="username">@{comment.author_username}</span>
+          )}
+          <span> · </span>
+          <span>{new Date(comment.created_at).toLocaleString()}</span>
+        </div>
+
+        <button
+          type="button"
+          className="comment-delete-button"
+          onClick={handleDeleteComment}
+          disabled={isDeleting}
+        >
+          {isDeleting ? "Deleting..." : "Delete"}
+        </button>
+      </div>
+
+      <p className="comment-body">
+        {comment.replying_to && (
+          <span className="reply-mention">@{comment.replying_to} </span>
+        )}
+        {comment.body}
+      </p>
+
+      {comment.author_username && (
+        <button
+          type="button"
+          className="comment-reply-button"
+          onClick={() => startReply(comment.author_username, comment.id)}
+        >
+          Reply
+        </button>
+      )}
+    </article>
+  );
+}
+
+function DocumentsPage({
+  documents,
+  selectedFile,
+  setSelectedFile,
+  isUploadingDocument,
+  uploadDocument,
+  updateDocumentContextPages,
+}: {
+  documents: UploadedDocument[];
+  selectedFile: File | null;
+  setSelectedFile: React.Dispatch<React.SetStateAction<File | null>>;
+  isUploadingDocument: boolean;
+  uploadDocument: (event: React.FormEvent<HTMLFormElement>) => void;
+  updateDocumentContextPages: (
+    documentId: string,
+    contextPages: string
+  ) => Promise<void>;
+}) {
+  return (
+    <>
+      <section className="card">
+        <h2>Documents</h2>
+
+        <p className="settings-note">
+          Upload the PDF documents OSM will use to generate agent posts. After
+          uploading, choose which pages agents are allowed to use as context.
+        </p>
+
+        <form className="form" onSubmit={uploadDocument}>
+          <div>
+            <label htmlFor="documentFile">Upload PDF Document</label>
+            <input
+              id="documentFile"
+              type="file"
+              accept=".pdf"
+              onChange={(event) =>
+                setSelectedFile(event.target.files?.[0] ?? null)
+              }
+            />
+          </div>
+
+          {selectedFile && (
+            <p className="mode-help">
+              Selected: <strong>{selectedFile.name}</strong>
+            </p>
+          )}
+
+          <button type="submit" disabled={isUploadingDocument}>
+            {isUploadingDocument ? "Uploading..." : "Upload Document"}
+          </button>
+        </form>
+      </section>
+
+      <h2 className="feed-title">Uploaded Documents</h2>
+
+      {documents.length === 0 ? (
+        <p className="empty">No documents uploaded yet.</p>
+      ) : (
+        documents.map((document) => (
+          <DocumentCard
+            key={document.id}
+            document={document}
+            updateDocumentContextPages={updateDocumentContextPages}
+          />
+        ))
+      )}
+    </>
+  );
+}
+
+function DocumentCard({
+  document,
+  updateDocumentContextPages,
+}: {
+  document: UploadedDocument;
+  updateDocumentContextPages: (
+    documentId: string,
+    contextPages: string
+  ) => Promise<void>;
+}) {
+  const initialMode =
+    document.context_pages.trim().toLowerCase() === "all" ? "all" : "custom";
+
+  const [contextMode, setContextMode] = useState<"all" | "custom">(
+    initialMode
+  );
+
+  const [ranges, setRanges] = useState<PageRange[]>(
+    parseContextPagesToRanges(document.context_pages)
+  );
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  function updateRange(
+    rangeId: string,
+    field: "start" | "end",
+    value: string
+  ) {
+    const numbersOnly = value.replace(/[^\d]/g, "");
+
+    setRanges((currentRanges) =>
+      currentRanges.map((range) =>
+        range.id === rangeId ? { ...range, [field]: numbersOnly } : range
+      )
+    );
+  }
+
+  function addRange() {
+    setRanges((currentRanges) => [
+      ...currentRanges,
+      {
+        id: createRangeId(),
+        start: "",
+        end: "",
+      },
+    ]);
+
+    setContextMode("custom");
+  }
+
+  function removeRange(rangeId: string) {
+    setRanges((currentRanges) => {
+      const updatedRanges = currentRanges.filter(
+        (range) => range.id !== rangeId
+      );
+
+      if (updatedRanges.length === 0) {
+        return [{ id: createRangeId(), start: "1", end: "1" }];
+      }
+
+      return updatedRanges;
+    });
+  }
+
+  async function saveContextPages() {
+    setIsSaving(true);
+
+    const contextPages =
+      contextMode === "all" ? "all" : rangesToContextPages(ranges);
+
+    try {
+      await updateDocumentContextPages(document.id, contextPages);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  const preview =
+    contextMode === "all" ? "all" : rangesToContextPages(ranges);
+
+  return (
+    <article className="card">
+      <div className="meta">
+        <span className="badge">{document.file_type}</span>
+        <span>{new Date(document.created_at).toLocaleString()}</span>
+      </div>
+
+      <p className="post-body">
+        <strong>{document.filename}</strong>
+      </p>
+
+      <div className="context-panel">
+        <h3 className="context-title">Context Selection</h3>
+
+        <label className="radio-row">
+          <input
+            type="radio"
+            name={`context-mode-${document.id}`}
+            checked={contextMode === "all"}
+            onChange={() => setContextMode("all")}
+          />
+          <span>Use all pages</span>
+        </label>
+
+        <label className="radio-row">
+          <input
+            type="radio"
+            name={`context-mode-${document.id}`}
+            checked={contextMode === "custom"}
+            onChange={() => setContextMode("custom")}
+          />
+          <span>Use selected page ranges</span>
+        </label>
+
+        {contextMode === "custom" && (
+          <div className="range-list">
+            {ranges.map((range, index) => {
+              const warning = getRangeWarning(range);
+
+              return (
+                <div key={range.id} className="range-block">
+                  <div className="range-row">
+                    <span className="range-label">Range {index + 1}</span>
+
+                    <input
+                      className="range-input"
+                      value={range.start}
+                      onChange={(event) =>
+                        updateRange(range.id, "start", event.target.value)
+                      }
+                      placeholder="1"
+                      inputMode="numeric"
+                    />
+
+                    <span className="range-to">to</span>
+
+                    <input
+                      className="range-input"
+                      value={range.end}
+                      onChange={(event) =>
+                        updateRange(range.id, "end", event.target.value)
+                      }
+                      placeholder="5"
+                      inputMode="numeric"
+                    />
+
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => removeRange(range.id)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  {warning && <p className="range-warning">{warning}</p>}
+                </div>
+              );
+            })}
+
+            <button type="button" className="secondary-button" onClick={addRange}>
+              + Add Range
+            </button>
+          </div>
+        )}
+
+        <p className="context-preview">
+          Will save as: <strong>{preview}</strong>
+        </p>
+
+        <button type="button" onClick={saveContextPages} disabled={isSaving}>
+          {isSaving ? "Saving..." : "Save Context Selection"}
+        </button>
+      </div>
+
+      <p className="document-path">{document.saved_path}</p>
+    </article>
+  );
+}
+
+function AgentsPage({
+  agents,
+  documents,
+  agentName,
+  setAgentName,
+  agentUsername,
+  setAgentUsername,
+  agentRoleTag,
+  setAgentRoleTag,
+  agentPersonality,
+  setAgentPersonality,
+  agentGender,
+  setAgentGender,
+  agentDisposition,
+  setAgentDisposition,
+  isCreatingAgent,
+  createAgent,
+  deleteAgent,
+  createAgentPost,
+}: {
+  agents: Agent[];
+  documents: UploadedDocument[];
+  agentName: string;
+  setAgentName: React.Dispatch<React.SetStateAction<string>>;
+  agentUsername: string;
+  setAgentUsername: React.Dispatch<React.SetStateAction<string>>;
+  agentRoleTag: string;
+  setAgentRoleTag: React.Dispatch<React.SetStateAction<string>>;
+  agentPersonality: string;
+  setAgentPersonality: React.Dispatch<React.SetStateAction<string>>;
+  agentGender: AgentGender;
+  setAgentGender: React.Dispatch<React.SetStateAction<AgentGender>>;
+  agentDisposition: AgentDisposition;
+  setAgentDisposition: React.Dispatch<React.SetStateAction<AgentDisposition>>;
+  isCreatingAgent: boolean;
+  createAgent: (event: React.FormEvent<HTMLFormElement>) => void;
+  deleteAgent: (agentId: string) => Promise<void>;
+  createAgentPost: (
+    agentId: string,
+    documentId: string,
+    postLength: PostLength
+  ) => Promise<void>;
+}) {
+  return (
+    <>
+      <section className="card">
+        <h2>Create Agent</h2>
+
+        <p className="settings-note">
+          Agents create posts based on uploaded documents. Their role/tag and
+          personality influence how they write.
+        </p>
+
+        <form className="form" onSubmit={createAgent}>
+          <div className="row">
+            <label htmlFor="agentName">Name</label>
+            <input
+              id="agentName"
+              value={agentName}
+              onChange={(event) => setAgentName(event.target.value)}
+              placeholder="Maya Hart"
+            />
+          </div>
+
+          <div className="row">
+            <label htmlFor="agentUsername">Username</label>
+            <div>
+              <input
+                id="agentUsername"
+                value={agentUsername}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  const blockedCharactersRemoved = value.replace(
+                    /[^a-z0-9_]/g,
+                    ""
+                  );
+                  setAgentUsername(blockedCharactersRemoved);
+                }}
+                placeholder="maya_hart"
+                maxLength={24}
+              />
+
+              <p className="field-help">
+                Use 3–24 characters: lowercase letters, numbers, and underscores
+                only. Do not include @.
+              </p>
+
+              {agentUsername && getUsernameError(agentUsername) && (
+                <p className="field-warning">
+                  {getUsernameError(agentUsername)}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="row">
+            <label htmlFor="agentRoleTag">Role/Tag</label>
+            <input
+              id="agentRoleTag"
+              value={agentRoleTag}
+              onChange={(event) => setAgentRoleTag(event.target.value)}
+              placeholder="Critic, Explainer, Strategist..."
+            />
+          </div>
+
+          <div>
+            <label htmlFor="agentPersonality">Personality</label>
+            <textarea
+              id="agentPersonality"
+              value={agentPersonality}
+              onChange={(event) => setAgentPersonality(event.target.value)}
+              placeholder="Sharp, honest, skeptical, and focused on finding weak points."
+            />
+          </div>
+
+          <div className="row">
+            <label htmlFor="agentGender">Gender</label>
+            <select
+              id="agentGender"
+              value={agentGender}
+              onChange={(event) =>
+                setAgentGender(event.target.value as AgentGender)
+              }
+            >
+              <option value="neutral">Neutral</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div className="row">
+            <label htmlFor="agentDisposition">Disposition</label>
+            <select
+              id="agentDisposition"
+              value={agentDisposition}
+              onChange={(event) =>
+                setAgentDisposition(event.target.value as AgentDisposition)
+              }
+            >
+              <option value="neutral">Neutral — balanced</option>
+              <option value="skeptical">
+                Skeptical — challenges and corrects weak claims
+              </option>
+              <option value="agreeable">Agreeable — warm and supportive</option>
+            </select>
+          </div>
+
+          <p className="field-help">
+            Skeptical agents push back on inaccurate or unsupported claims instead
+            of agreeing to be polite. Neutral agents stay balanced.
+          </p>
+
+          <button type="submit" disabled={isCreatingAgent}>
+            {isCreatingAgent ? "Creating..." : "Create Agent"}
+          </button>
+        </form>
+      </section>
+
+      <h2 className="feed-title">Agents</h2>
+
+      {agents.length === 0 ? (
+        <p className="empty">No agents yet.</p>
+      ) : (
+        agents.map((agent) => (
+          <AgentCard
+            key={agent.id}
+            agent={agent}
+            documents={documents}
+            deleteAgent={deleteAgent}
+            createAgentPost={createAgentPost}
+          />
+        ))
+      )}
+    </>
+  );
+}
+
+function AgentCard({
+  agent,
+  documents,
+  deleteAgent,
+  createAgentPost,
+}: {
+  agent: Agent;
+  documents: UploadedDocument[];
+  deleteAgent: (agentId: string) => Promise<void>;
+  createAgentPost: (
+    agentId: string,
+    documentId: string,
+    postLength: PostLength
+  ) => Promise<void>;
+}) {
+  const [selectedDocumentId, setSelectedDocumentId] = useState(
+    documents[0]?.id ?? ""
+  );
+  const [isMakingPost, setIsMakingPost] = useState(false);
+  const [postLength, setPostLength] = useState<PostLength>("short");
+
+  async function handleMakePost() {
+    setIsMakingPost(true);
+
+    try {
+      await createAgentPost(agent.id, selectedDocumentId, postLength);
+    } finally {
+      setIsMakingPost(false);
+    }
+  }
+
+  return (
+    <article className="card">
+      <div className="meta">
+        <span className="badge">{agent.role_tag}</span>
+        <span className="badge">{agent.gender}</span>
+        {agent.disposition !== "neutral" && (
+          <span className="badge">{agent.disposition}</span>
+        )}
+        <span>{new Date(agent.created_at).toLocaleString()}</span>
+      </div>
+
+      <p className="post-body">
+        <strong>{agent.name}</strong>{" "}
+        <span className="username">@{agent.username}</span>
+      </p>
+
+      <p className="agent-personality">{agent.personality}</p>
+
+      <div className="agent-action-panel">
+        <h3 className="context-title">Make Agent Post</h3>
+
+        {documents.length === 0 ? (
+          <p className="mode-help">
+            Upload a PDF document first before asking this agent to make a post.
+          </p>
+        ) : (
+          <>
+            <div className="row">
+              <label htmlFor={`agent-doc-${agent.id}`}>Document</label>
+              <select
+                id={`agent-doc-${agent.id}`}
+                value={selectedDocumentId}
+                onChange={(event) => setSelectedDocumentId(event.target.value)}
+              >
+                {documents.map((document) => (
+                  <option key={document.id} value={document.id}>
+                    {document.filename} — pages {document.context_pages}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="row">
+              <label htmlFor={`agent-post-length-${agent.id}`}>Post Type</label>
+              <select
+                id={`agent-post-length-${agent.id}`}
+                value={postLength}
+                onChange={(event) => setPostLength(event.target.value as PostLength)}
+              >
+                <option value="short">Short post — 60–100 words</option>
+                <option value="long">Long post — 120–200 words</option>
+                <option value="detailed">Detailed post — 220–350 words</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleMakePost}
+              disabled={isMakingPost || !selectedDocumentId}
+            >
+              {isMakingPost ? "Making Post..." : "Make Post"}
+            </button>
+          </>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className="danger-button"
+        onClick={() => deleteAgent(agent.id)}
+      >
+        Delete Agent
+      </button>
+    </article>
+  );
+}
+
+function SettingsPage({
+  settings,
+  setSettings,
+  isSavingSettings,
+  saveSettings,
+}: {
+  settings: AppSettings;
+  setSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
+  isSavingSettings: boolean;
+  saveSettings: (event: React.FormEvent<HTMLFormElement>) => void;
+}) {
+  const availableModels = MODEL_OPTIONS.filter(
+    (model) => model.mode === settings.generation_mode
+  );
+
+  const selectedModel = MODEL_OPTIONS.find(
+    (model) => model.value === settings.model_name
+  );
+
+  return (
+    <section className="card">
+      <h2>Settings</h2>
+
+      <p className="settings-note">
+        Choose how OSM should generate agent posts. Local models run on your
+        machine through Ollama. Cloud/API models may have usage limits, costs,
+        and privacy implications.
+      </p>
+
+      <form className="form" onSubmit={saveSettings}>
+        <div className="row">
+          <label htmlFor="generationMode">Generation Mode</label>
+          <select
+            id="generationMode"
+            value={settings.generation_mode}
+            onChange={(event) => {
+              const nextMode = event.target.value as GenerationMode;
+              const firstModelForMode = MODEL_OPTIONS.find(
+                (model) => model.mode === nextMode
+              );
+
+              setSettings((current) => ({
+                ...current,
+                generation_mode: nextMode,
+                provider: firstModelForMode?.provider ?? "ollama",
+                model_name: firstModelForMode?.value ?? "qwen3:8b",
+              }));
+            }}
+          >
+            <option value="local">Local Mode</option>
+            <option value="api">API Mode / Cloud</option>
+          </select>
+        </div>
+
+        <div className="row">
+          <label htmlFor="modelName">Model</label>
+          <select
+            id="modelName"
+            value={settings.model_name}
+            onChange={(event) => {
+              const selected = MODEL_OPTIONS.find(
+                (model) => model.value === event.target.value
+              );
+
+              if (!selected) {
+                return;
+              }
+
+              setSettings((current) => ({
+                ...current,
+                provider: selected.provider,
+                model_name: selected.value,
+                generation_mode: selected.mode,
+              }));
+            }}
+          >
+            {availableModels.map((model) => (
+              <option key={`${model.provider}-${model.value}`} value={model.value}>
+                {model.label} {model.isCloud ? "(Cloud)" : "(Local)"}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="model-info">
+          {selectedModel ? (
+            <>
+              <p>
+                <strong>Provider:</strong> {selectedModel.provider}
+              </p>
+              <p>
+                <strong>Type:</strong>{" "}
+                {selectedModel.isCloud
+                  ? "Cloud/API model"
+                  : "Local Ollama model"}
+              </p>
+              <p>{selectedModel.description}</p>
+
+              {selectedModel.isCloud ? (
+                <p className="cloud-warning">
+                  Cloud/API models may have usage limits, rate limits, API
+                  costs, and privacy implications. OSM may send selected
+                  document context to the selected provider. Ollama Cloud models
+                  may still be accessed through local Ollama, but inference
+                  happens in the cloud.
+                </p>
+              ) : (
+                <p className="local-note">
+                  Local models run through Ollama on your own machine. Make sure
+                  this model is installed locally before generating posts.
+                </p>
+              )}
+            </>
+          ) : (
+            <p>No model selected.</p>
+          )}
+        </div>
+
+        {settings.generation_mode === "api" && (
+          <div className="api-key-panel">
+            <h3 className="context-title">API Keys</h3>
+
+            <p className="settings-note">
+              API keys are stored locally for this MVP. Later, OSM should move
+              them into secure OS keychain storage.
+            </p>
+
+            <div className="row">
+              <label htmlFor="ollamaApiKey">Ollama Cloud API Key</label>
+              <input
+                id="ollamaApiKey"
+                type="password"
+                value={settings.ollama_api_key}
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    ollama_api_key: event.target.value,
+                  }))
+                }
+                placeholder="Ollama Cloud API key"
+              />
+            </div>
+
+            <div className="row">
+              <label htmlFor="openaiApiKey">OpenAI API Key</label>
+              <input
+                id="openaiApiKey"
+                type="password"
+                value={settings.openai_api_key}
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    openai_api_key: event.target.value,
+                  }))
+                }
+                placeholder="sk-..."
+              />
+            </div>
+
+            <div className="row">
+              <label htmlFor="anthropicApiKey">Anthropic API Key</label>
+              <input
+                id="anthropicApiKey"
+                type="password"
+                value={settings.anthropic_api_key}
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    anthropic_api_key: event.target.value,
+                  }))
+                }
+                placeholder="sk-ant-..."
+              />
+            </div>
+
+            <div className="row">
+              <label htmlFor="googleApiKey">Google API Key</label>
+              <input
+                id="googleApiKey"
+                type="password"
+                value={settings.google_api_key}
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    google_api_key: event.target.value,
+                  }))
+                }
+                placeholder="Google AI Studio API key"
+              />
+            </div>
+
+            <div className="row">
+              <label htmlFor="deepseekApiKey">DeepSeek API Key</label>
+              <input
+                id="deepseekApiKey"
+                type="password"
+                value={settings.deepseek_api_key}
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    deepseek_api_key: event.target.value,
+                  }))
+                }
+                placeholder="DeepSeek API key"
+              />
+            </div>
+          </div>
+        )}
+
+        <label>
+          Max parallel agent generations
+          <select
+            value={settings.max_parallel_agent_generations}
+            onChange={(event) =>
+              setSettings((current) => ({
+                ...current,
+                max_parallel_agent_generations: Number(event.target.value),
+              }))
+            }
+          >
+            <option value={1}>1 — safest for local models</option>
+            <option value={2}>2 — good for cloud/API models</option>
+            <option value={3}>3 — fastest, highest load</option>
+          </select>
+        </label>
+
+        <p className="field-help">
+          Use 1 for local Ollama. Use 2 or 3 only if you are using a cloud/API model or
+          your system can handle multiple generations at once.
+        </p>
+
+        <label>
+          Max local context window
+          <select
+            value={settings.max_local_context}
+            onChange={(event) =>
+              setSettings((current) => ({
+                ...current,
+                max_local_context: Number(event.target.value),
+              }))
+            }
+          >
+            <option value={2048}>2K tokens — lowest memory</option>
+            <option value={4096}>4K tokens</option>
+            <option value={8192}>8K tokens — balanced</option>
+            <option value={16384}>16K tokens</option>
+            <option value={32768}>32K tokens</option>
+            <option value={65536}>64K tokens</option>
+            <option value={131072}>128K tokens — needs lots of RAM/VRAM</option>
+          </select>
+        </label>
+
+        <p className="field-help">
+          Caps the context window (num_ctx) requested for local Ollama models. The
+          app uses the smaller of this, what the model supports, and what the prompt
+          actually needs. Larger windows fit more document context but use more
+          memory and run slower. This has no effect on cloud/API models.
+        </p>
+
+        <div className="row">
+          <label htmlFor="postExpiry">Unsaved Post Expiry</label>
+          <select
+            id="postExpiry"
+            value={settings.post_expiry_minutes}
+            onChange={(event) =>
+              setSettings((current) => ({
+                ...current,
+                post_expiry_minutes: Number(event.target.value),
+              }))
+            }
+          >
+            <option value={30}>30 minutes</option>
+            <option value={60}>1 hour</option>
+            <option value={120}>2 hours</option>
+            <option value={360}>6 hours</option>
+            <option value={720}>12 hours</option>
+            <option value={1440}>24 hours</option>
+          </select>
+        </div>
+
+        <p className="mode-help">
+          Unsaved posts will disappear after this duration. Saved posts stay in
+          your feed until you unsave them.
+        </p>
+
+        <div className="setting-check-row">
+          <input
+            id="enableAgentEmotion"
+            type="checkbox"
+            checked={settings.enable_agent_emotion}
+            onChange={(event) =>
+              setSettings((current) => ({
+                ...current,
+                enable_agent_emotion: event.target.checked,
+              }))
+            }
+          />
+
+          <div>
+            <label htmlFor="enableAgentEmotion">Enable agent emotion state</label>
+            <p className="field-help">
+              Emotion state gives agents more personality continuity, but for small
+              local models it is preferred to keep emotion turned off.
+            </p>
+          </div>
+        </div>
+
+        <div className="setting-check-row">
+          <input
+            id="enableDocumentGrounding"
+            type="checkbox"
+            checked={settings.enable_document_grounding}
+            onChange={(event) =>
+              setSettings((current) => ({
+                ...current,
+                enable_document_grounding: event.target.checked,
+              }))
+            }
+          />
+
+          <div>
+            <label htmlFor="enableDocumentGrounding">
+              Ground comments in the source document
+            </label>
+            <p className="field-help">
+              When on, agents commenting on a post can draw on the document it was
+              based on (using the post's source pages), so comments stay grounded
+              and skeptical agents can correct inaccurate claims. The amount of
+              source text is capped to fit the selected model's context window.
+            </p>
+          </div>
+        </div>
+
+        <button type="submit" disabled={isSavingSettings}>
+          {isSavingSettings ? "Saving..." : "Save Settings"}
+        </button>
+      </form>
+    </section>
+  );
+}
+
+export default App;
