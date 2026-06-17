@@ -97,9 +97,10 @@ export default function Navbar() {
         <div className="flex items-center gap-4 sm:gap-6 md:gap-8">
           {/* Product dropdown (hover reveals FAUST + OSM) */}
           <div className="group relative">
-            <Link
-              href="/product"
-              className="inline-flex items-center gap-1 text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 hover:text-white no-underline"
+            <button
+              type="button"
+              aria-haspopup="true"
+              className="inline-flex cursor-pointer items-center gap-1 bg-transparent text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 hover:text-white no-underline"
             >
               Product
               <svg
@@ -114,7 +115,7 @@ export default function Navbar() {
                   clipRule="evenodd"
                 />
               </svg>
-            </Link>
+            </button>
 
             {/* pt-3 keeps a hover bridge between the trigger and the menu */}
             <div className="invisible absolute right-0 top-full z-50 pt-3 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">

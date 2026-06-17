@@ -131,9 +131,6 @@ export default function Footer() {
           </h4>
 
           <div className="grid max-w-[260px] grid-cols-2 gap-x-6 gap-y-2.5">
-            <Link href="/product" className={navLinkClasses}>
-              Product
-            </Link>
             <Link href="/team" className={navLinkClasses}>
               Team
             </Link>
