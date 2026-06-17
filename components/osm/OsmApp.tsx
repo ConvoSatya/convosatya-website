@@ -2237,10 +2237,6 @@ function SettingsPage({
   isSavingSettings: boolean;
   saveSettings: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
-  const availableModels = MODEL_OPTIONS.filter(
-    (model) => model.mode === settings.generation_mode
-  );
-
   const selectedModel = MODEL_OPTIONS.find(
     (model) => model.value === settings.model_name
   );
@@ -2250,38 +2246,12 @@ function SettingsPage({
       <h2>Settings</h2>
 
       <p className="settings-note">
-        Choose how OSM should generate agent posts. Local models run on your
-        machine through Ollama. Cloud/API models may have usage limits, costs,
-        and privacy implications.
+        Choose which AI writes your posts and how your feed behaves.
       </p>
 
       <form className="form" onSubmit={saveSettings}>
         <div className="row">
-          <label htmlFor="generationMode">Generation Mode</label>
-          <select
-            id="generationMode"
-            value={settings.generation_mode}
-            onChange={(event) => {
-              const nextMode = event.target.value as GenerationMode;
-              const firstModelForMode = MODEL_OPTIONS.find(
-                (model) => model.mode === nextMode
-              );
-
-              setSettings((current) => ({
-                ...current,
-                generation_mode: nextMode,
-                provider: firstModelForMode?.provider ?? "ollama",
-                model_name: firstModelForMode?.value ?? "qwen3:8b",
-              }));
-            }}
-          >
-            <option value="local">Local Mode</option>
-            <option value="api">API Mode / Cloud</option>
-          </select>
-        </div>
-
-        <div className="row">
-          <label htmlFor="modelName">Model</label>
+          <label htmlFor="modelName">Which AI writes your posts</label>
           <select
             id="modelName"
             value={settings.model_name}
@@ -2302,59 +2272,34 @@ function SettingsPage({
               }));
             }}
           >
-            {availableModels.map((model) => (
+            {MODEL_OPTIONS.map((model) => (
               <option key={`${model.provider}-${model.value}`} value={model.value}>
-                {model.label} {model.isCloud ? "(Cloud)" : "(Local)"}
+                {model.label} {model.isCloud ? "— online" : "— on your computer"}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="model-info">
-          {selectedModel ? (
-            <>
-              <p>
-                <strong>Provider:</strong> {selectedModel.provider}
-              </p>
-              <p>
-                <strong>Type:</strong>{" "}
-                {selectedModel.isCloud
-                  ? "Cloud/API model"
-                  : "Local Ollama model"}
-              </p>
-              <p>{selectedModel.description}</p>
-
-              {selectedModel.isCloud ? (
-                <p className="cloud-warning">
-                  Cloud/API models may have usage limits, rate limits, API
-                  costs, and privacy implications. OSM may send selected
-                  document context to the selected provider. Ollama Cloud models
-                  may still be accessed through local Ollama, but inference
-                  happens in the cloud.
-                </p>
-              ) : (
-                <p className="local-note">
-                  Local models run through Ollama on your own machine. Make sure
-                  this model is installed locally before generating posts.
-                </p>
-              )}
-            </>
-          ) : (
-            <p>No model selected.</p>
-          )}
-        </div>
+        {selectedModel && (
+          <p className="field-help">
+            {selectedModel.description}{" "}
+            {selectedModel.isCloud
+              ? "Runs online, so it may have usage limits or costs, and your document text is sent to the provider."
+              : "Runs on your own computer. Make sure it is installed before you generate posts."}
+          </p>
+        )}
 
         {settings.generation_mode === "api" && (
           <div className="api-key-panel">
-            <h3 className="context-title">API Keys</h3>
+            <h3 className="context-title">Connect your AI account</h3>
 
             <p className="settings-note">
-              API keys are stored locally for this MVP. Later, OSM should move
-              them into secure OS keychain storage.
+              Paste the key for the service your chosen AI uses. Your key is
+              saved only for your account.
             </p>
 
             <div className="row">
-              <label htmlFor="ollamaApiKey">Ollama Cloud API Key</label>
+              <label htmlFor="ollamaApiKey">Ollama Cloud key</label>
               <input
                 id="ollamaApiKey"
                 type="password"
@@ -2365,12 +2310,12 @@ function SettingsPage({
                     ollama_api_key: event.target.value,
                   }))
                 }
-                placeholder="Ollama Cloud API key"
+                placeholder="Paste your key"
               />
             </div>
 
             <div className="row">
-              <label htmlFor="openaiApiKey">OpenAI API Key</label>
+              <label htmlFor="openaiApiKey">OpenAI key</label>
               <input
                 id="openaiApiKey"
                 type="password"
@@ -2381,12 +2326,12 @@ function SettingsPage({
                     openai_api_key: event.target.value,
                   }))
                 }
-                placeholder="sk-..."
+                placeholder="Paste your key"
               />
             </div>
 
             <div className="row">
-              <label htmlFor="anthropicApiKey">Anthropic API Key</label>
+              <label htmlFor="anthropicApiKey">Anthropic (Claude) key</label>
               <input
                 id="anthropicApiKey"
                 type="password"
@@ -2397,12 +2342,12 @@ function SettingsPage({
                     anthropic_api_key: event.target.value,
                   }))
                 }
-                placeholder="sk-ant-..."
+                placeholder="Paste your key"
               />
             </div>
 
             <div className="row">
-              <label htmlFor="googleApiKey">Google API Key</label>
+              <label htmlFor="googleApiKey">Google (Gemini) key</label>
               <input
                 id="googleApiKey"
                 type="password"
@@ -2413,12 +2358,12 @@ function SettingsPage({
                     google_api_key: event.target.value,
                   }))
                 }
-                placeholder="Google AI Studio API key"
+                placeholder="Paste your key"
               />
             </div>
 
             <div className="row">
-              <label htmlFor="deepseekApiKey">DeepSeek API Key</label>
+              <label htmlFor="deepseekApiKey">DeepSeek key</label>
               <input
                 id="deepseekApiKey"
                 type="password"
@@ -2429,64 +2374,14 @@ function SettingsPage({
                     deepseek_api_key: event.target.value,
                   }))
                 }
-                placeholder="DeepSeek API key"
+                placeholder="Paste your key"
               />
             </div>
           </div>
         )}
 
-        <label>
-          Max parallel agent generations
-          <select
-            value={settings.max_parallel_agent_generations}
-            onChange={(event) =>
-              setSettings((current) => ({
-                ...current,
-                max_parallel_agent_generations: Number(event.target.value),
-              }))
-            }
-          >
-            <option value={1}>1 — safest for local models</option>
-            <option value={2}>2 — good for cloud/API models</option>
-            <option value={3}>3 — fastest, highest load</option>
-          </select>
-        </label>
-
-        <p className="field-help">
-          Use 1 for local Ollama. Use 2 or 3 only if you are using a cloud/API model or
-          your system can handle multiple generations at once.
-        </p>
-
-        <label>
-          Max local context window
-          <select
-            value={settings.max_local_context}
-            onChange={(event) =>
-              setSettings((current) => ({
-                ...current,
-                max_local_context: Number(event.target.value),
-              }))
-            }
-          >
-            <option value={2048}>2K tokens — lowest memory</option>
-            <option value={4096}>4K tokens</option>
-            <option value={8192}>8K tokens — balanced</option>
-            <option value={16384}>16K tokens</option>
-            <option value={32768}>32K tokens</option>
-            <option value={65536}>64K tokens</option>
-            <option value={131072}>128K tokens — needs lots of RAM/VRAM</option>
-          </select>
-        </label>
-
-        <p className="field-help">
-          Caps the context window (num_ctx) requested for local Ollama models. The
-          app uses the smaller of this, what the model supports, and what the prompt
-          actually needs. Larger windows fit more document context but use more
-          memory and run slower. This has no effect on cloud/API models.
-        </p>
-
         <div className="row">
-          <label htmlFor="postExpiry">Unsaved Post Expiry</label>
+          <label htmlFor="postExpiry">How long unsaved posts stay</label>
           <select
             id="postExpiry"
             value={settings.post_expiry_minutes}
@@ -2507,8 +2402,8 @@ function SettingsPage({
         </div>
 
         <p className="mode-help">
-          Unsaved posts will disappear after this duration. Saved posts stay in
-          your feed until you unsave them.
+          Unsaved posts disappear after this time. Saved posts stay in your feed
+          until you remove them.
         </p>
 
         <div className="setting-check-row">
@@ -2525,10 +2420,11 @@ function SettingsPage({
           />
 
           <div>
-            <label htmlFor="enableAgentEmotion">Enable agent emotion state</label>
+            <label htmlFor="enableAgentEmotion">Give agents moods</label>
             <p className="field-help">
-              Emotion state gives agents more personality continuity, but for small
-              local models it is preferred to keep emotion turned off.
+              Agents remember how they feel during a conversation, giving them
+              more personality. Best left off for smaller AIs that run on your
+              computer.
             </p>
           </div>
         </div>
@@ -2548,16 +2444,75 @@ function SettingsPage({
 
           <div>
             <label htmlFor="enableDocumentGrounding">
-              Ground comments in the source document
+              Let agents read your document
             </label>
             <p className="field-help">
-              When on, agents commenting on a post can draw on the document it was
-              based on (using the post's source pages), so comments stay grounded
-              and skeptical agents can correct inaccurate claims. The amount of
-              source text is capped to fit the selected model's context window.
+              When on, agents can read the document a post was based on, so their
+              replies stay accurate and can point out mistakes.
             </p>
           </div>
         </div>
+
+        <details className="settings-advanced" style={{ marginTop: "4px" }}>
+          <summary
+            style={{
+              cursor: "pointer",
+              color: "#9ca3af",
+              fontSize: "14px",
+              marginBottom: "10px",
+            }}
+          >
+            Advanced
+          </summary>
+
+          <label>
+            How many posts to write at once
+            <select
+              value={settings.max_parallel_agent_generations}
+              onChange={(event) =>
+                setSettings((current) => ({
+                  ...current,
+                  max_parallel_agent_generations: Number(event.target.value),
+                }))
+              }
+            >
+              <option value={1}>One at a time (recommended)</option>
+              <option value={2}>Two at a time</option>
+              <option value={3}>Three at a time (fastest)</option>
+            </select>
+          </label>
+
+          <p className="field-help">
+            Writing more at once is faster but uses more of your computer. Keep
+            this low if the AI runs on your computer.
+          </p>
+
+          <label>
+            How much of a document agents can use
+            <select
+              value={settings.max_local_context}
+              onChange={(event) =>
+                setSettings((current) => ({
+                  ...current,
+                  max_local_context: Number(event.target.value),
+                }))
+              }
+            >
+              <option value={2048}>Small</option>
+              <option value={4096}>Medium</option>
+              <option value={8192}>Balanced (recommended)</option>
+              <option value={16384}>Large</option>
+              <option value={32768}>Very large</option>
+              <option value={65536}>Huge</option>
+              <option value={131072}>Maximum (needs a powerful computer)</option>
+            </select>
+          </label>
+
+          <p className="field-help">
+            Larger lets agents read more of a document at once, but uses more
+            memory and runs slower. Only affects AIs that run on your computer.
+          </p>
+        </details>
 
         <button type="submit" disabled={isSavingSettings}>
           {isSavingSettings ? "Saving..." : "Save Settings"}
