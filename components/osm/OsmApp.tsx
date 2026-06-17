@@ -546,6 +546,7 @@ function App() {
   });
 
   const [isLoadingPosts, setIsLoadingPosts] = useState(true);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isCreatingPost, setIsCreatingPost] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [error, setError] = useState("");
@@ -1134,6 +1135,7 @@ function App() {
       } finally {
         if (!isCancelled) {
           setIsLoadingPosts(false);
+          setIsInitialLoading(false);
         }
       }
     }
@@ -1154,6 +1156,18 @@ function App() {
       // ignore network errors; still send the user out
     }
     window.location.href = "/products/osm";
+  }
+
+  if (isInitialLoading) {
+    return (
+      <div className="osm-loading">
+        <div className="osm-loading-card">
+          <div className="osm-spinner" aria-hidden="true" />
+          <div className="osm-loading-brand">OSM</div>
+          <p className="osm-loading-text">Loading your feed…</p>
+        </div>
+      </div>
+    );
   }
 
   return (
