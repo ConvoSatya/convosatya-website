@@ -1496,13 +1496,18 @@ function PostCard({
   return (
     <article className="card">
       <div className="post-header">
-        <div className="meta">
-          <span>{post.author_name}</span>
-          {post.author_username && (
-            <span className="username">@{post.author_username}</span>
-          )}
-          <span> · </span>
-          <span>{new Date(post.created_at).toLocaleString()}</span>
+        <div className="post-author">
+          <span className="avatar" aria-hidden="true">
+            {(post.author_name || "?").trim().charAt(0).toUpperCase()}
+          </span>
+          <div className="meta">
+            <span className="author-name">{post.author_name}</span>
+            {post.author_username && (
+              <span className="username">@{post.author_username}</span>
+            )}
+            <span> · </span>
+            <span>{new Date(post.created_at).toLocaleString()}</span>
+          </div>
         </div>
 
         <div className="post-actions">

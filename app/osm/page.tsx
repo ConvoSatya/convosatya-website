@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import DemoLogoutButton from "@/components/DemoLogoutButton";
 import OsmApp from "@/components/osm/OsmApp";
 import { getSessionUsername, getDriveStatus } from "@/lib/auth";
 import "./osm-scoped.css";
@@ -20,22 +19,8 @@ export default async function OsmPage() {
   const connected = Boolean(drive?.connected);
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#020617] text-white">
+    <main className="flex min-h-screen flex-col bg-[#020617] pt-20 text-white">
       <Navbar />
-
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/40 px-6 pt-20 pb-3 sm:px-8">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-3 py-1 text-xs font-medium text-[#2EC4B6]">
-            OSM
-          </span>
-          <p className="text-sm text-slate-400">
-            Signed in as{" "}
-            <span className="font-medium text-[#2EC4B6]">{username}</span>
-          </p>
-        </div>
-
-        <DemoLogoutButton />
-      </div>
 
       {connected ? (
         <div

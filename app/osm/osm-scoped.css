@@ -1,46 +1,101 @@
 /* OSM styles, scoped under .osm-scope so they cannot leak into the
-   ConvoSatya site. Generated from OSM/frontend/src/index.css. */
+   ConvoSatya site. Warm, soft, card-based "GenZ" redesign.
+   Only existing features are styled (text posts, comments, save, agents,
+   documents, settings) — no likes/reactions, no photo/video posts. */
 
 .osm-scope * {
   box-sizing: border-box;
 }
+
 .osm-scope {
+  --paper: #f8f0e8;
+  --paper-2: #fcf6f0;
+  --paper-3: #fffdfb;
+  --ink: #2f2723;
+  --ink-soft: #8b7d73;
+  --line: #ece0d4;
+  --amber: #ef9f3e;
+  --amber-deep: #e08e2a;
+  --coral: #e8806b;
+  --lav: #b79ce0;
+  --rose: #d98aa0;
+  --danger: #d4674f;
+  --ok: #4caf7d;
+
   margin: 0;
-  background: #0f172a;
-  color: #e5e7eb;
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  font-family: -apple-system, "Segoe UI", system-ui, Roboto, Helvetica, Arial,
+    sans-serif;
+  background-color: #d8a78f;
+  background-image: radial-gradient(
+      1100px 620px at 12% -5%,
+      rgba(244, 196, 142, 0.95),
+      transparent 60%
+    ),
+    radial-gradient(
+      1000px 720px at 105% 108%,
+      rgba(168, 120, 143, 0.95),
+      transparent 58%
+    ),
+    linear-gradient(150deg, #e6b794 0%, #d49a86 50%, #b9849a 100%);
+  background-attachment: fixed;
 }
-.osm-scope button, .osm-scope input, .osm-scope textarea, .osm-scope select {
+
+.osm-scope h1,
+.osm-scope h2,
+.osm-scope h3 {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  letter-spacing: -0.01em;
+}
+
+.osm-scope button,
+.osm-scope input,
+.osm-scope textarea,
+.osm-scope select {
   font: inherit;
 }
+
 .osm-scope .app {
-  min-height: 100vh;
+  min-height: 100%;
   display: flex;
   justify-content: center;
-  padding: 32px 16px;
+  padding: 26px 16px 120px;
 }
+
 .osm-scope .container {
   width: 100%;
-  max-width: 760px;
+  max-width: 680px;
 }
+
+/* ---- Header ---- */
 .osm-scope .header {
-  margin-bottom: 24px;
+  margin-bottom: 18px;
+  text-align: center;
 }
 .osm-scope .header h1 {
   margin: 0;
-  font-size: 36px;
+  font-size: 40px;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(60, 30, 30, 0.28);
 }
 .osm-scope .header p {
-  color: #94a3b8;
-  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 6px;
+  font-size: 15px;
 }
+
+/* ---- Cards ---- */
 .osm-scope .card {
-  background: #111827;
-  border: 1px solid #1f2937;
-  border-radius: 16px;
-  padding: 18px;
+  background: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 24px;
+  padding: 20px;
   margin-bottom: 16px;
+  box-shadow: 0 14px 34px rgba(120, 72, 60, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
+
+/* ---- Forms ---- */
 .osm-scope .form {
   display: grid;
   gap: 12px;
@@ -49,122 +104,286 @@
   display: grid;
   grid-template-columns: 150px 1fr;
   gap: 12px;
+  align-items: center;
 }
-.osm-scope input, .osm-scope textarea, .osm-scope select {
+.osm-scope input,
+.osm-scope textarea,
+.osm-scope select {
   width: 100%;
-  border: 1px solid #334155;
-  background: #020617;
-  color: #e5e7eb;
-  border-radius: 10px;
-  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-3);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 12px 14px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.osm-scope input::placeholder,
+.osm-scope textarea::placeholder {
+  color: #b6a89d;
+}
+.osm-scope input:focus,
+.osm-scope textarea:focus,
+.osm-scope select:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 4px rgba(239, 159, 62, 0.18);
 }
 .osm-scope textarea {
-  min-height: 110px;
+  min-height: 116px;
   resize: vertical;
+  line-height: 1.55;
 }
+
+/* ---- Buttons ---- */
 .osm-scope button {
   border: 0;
-  background: #38bdf8;
-  color: #082f49;
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  color: #44290a;
   font-weight: 700;
-  padding: 10px 14px;
-  border-radius: 10px;
+  padding: 12px 18px;
+  border-radius: 999px;
   cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  box-shadow: 0 8px 18px rgba(224, 142, 42, 0.32);
+}
+.osm-scope button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+.osm-scope button:active {
+  transform: translateY(0);
 }
 .osm-scope button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
+.osm-scope .secondary-button {
+  background: var(--paper-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.osm-scope .secondary-button:hover {
+  background: #fff;
+}
+
+/* ---- Tabs: floating pill bar ---- */
+.osm-scope .tabs {
+  position: sticky;
+  top: 8px;
+  z-index: 30;
+  display: flex;
+  gap: 6px;
+  margin: 0 auto 20px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 253, 251, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 12px 30px rgba(120, 72, 60, 0.2);
+  overflow-x: auto;
+}
+.osm-scope .tab {
+  background: transparent;
+  color: #7d6f64;
+  box-shadow: none;
+  padding: 9px 18px;
+  font-weight: 600;
+}
+.osm-scope .tab:hover {
+  background: rgba(239, 159, 62, 0.12);
+  color: var(--ink);
+  transform: none;
+}
+.osm-scope .active-tab {
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  color: #44290a;
+  box-shadow: 0 6px 14px rgba(224, 142, 42, 0.34);
+}
+
+/* ---- Feed / posts ---- */
 .osm-scope .feed-title {
-  margin: 28px 0 12px;
-  color: #cbd5e1;
+  margin: 26px 4px 12px;
+  color: #fff;
+  font-size: 22px;
+  text-shadow: 0 2px 14px rgba(60, 30, 30, 0.25);
 }
 .osm-scope .post-title {
   margin: 0 0 8px;
-  font-size: 22px;
+  font-size: 23px;
+  line-height: 1.25;
+  color: var(--ink);
 }
 .osm-scope .post-body {
   white-space: pre-wrap;
-  line-height: 1.55;
-  color: #d1d5db;
+  line-height: 1.6;
+  color: #4a3f38;
+  font-size: 15.5px;
 }
 .osm-scope .meta {
-  color: #94a3b8;
-  font-size: 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
   margin-bottom: 10px;
 }
+.osm-scope .post-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+/* Pills / badges */
 .osm-scope .badge {
   display: inline-block;
-  padding: 3px 8px;
+  padding: 4px 11px;
   border-radius: 999px;
   font-size: 12px;
+  font-weight: 600;
   margin-right: 8px;
-  background: #1e293b;
-  color: #bae6fd;
+  background: rgba(183, 156, 224, 0.22);
+  color: #6f55a3;
 }
+
+/* Status / helper text */
 .osm-scope .error {
-  color: #fca5a5;
-  background: #450a0a;
-  border: 1px solid #7f1d1d;
-  padding: 10px 12px;
-  border-radius: 10px;
+  color: #9c3b2c;
+  background: #fbe6df;
+  border: 1px solid #f1c3b6;
+  padding: 12px 14px;
+  border-radius: 14px;
 }
 .osm-scope .empty {
-  color: #94a3b8;
-}
-.osm-scope .tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.osm-scope .tab {
-  background: #1e293b;
-  color: #cbd5e1;
-}
-.osm-scope .active-tab {
-  background: #38bdf8;
-  color: #082f49;
+  color: rgba(255, 255, 255, 0.9);
+  text-align: center;
+  padding: 8px 0;
 }
 .osm-scope .settings-note {
-  color: #94a3b8;
-  line-height: 1.5;
-  margin-bottom: 18px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  margin-bottom: 16px;
 }
-.osm-scope .mode-help {
-  color: #cbd5e1;
-  background: #020617;
-  border: 1px solid #334155;
-  padding: 12px;
-  border-radius: 10px;
-  line-height: 1.5;
-}
-.osm-scope .document-path {
-  color: #64748b;
+.osm-scope .field-help {
+  color: var(--ink-soft);
   font-size: 13px;
-  word-break: break-all;
+  margin: 6px 0 0;
+  line-height: 1.45;
 }
-.osm-scope .document-context {
-  color: #cbd5e1;
-  font-size: 14px;
-  margin: 8px 0;
+.osm-scope .field-warning {
+  color: #b9772a;
+  font-size: 13px;
+  margin: 6px 0 0;
+  line-height: 1.45;
 }
-.osm-scope .context-panel {
+.osm-scope .expiry-note {
+  color: var(--ink-soft);
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+.osm-scope .saved-note {
+  color: #2f8f5e;
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+.osm-scope .source-note {
+  color: #6f55a3;
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+
+/* ---- Post actions: save / delete ---- */
+.osm-scope .post-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.osm-scope .save-button {
+  background: var(--paper-2);
+  color: #7d6f64;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.osm-scope .save-button:hover {
+  background: #fff;
+}
+.osm-scope .save-button.saved {
+  background: rgba(232, 128, 107, 0.16);
+  color: #c2553c;
+  border-color: rgba(232, 128, 107, 0.4);
+}
+.osm-scope .delete-post-button,
+.osm-scope .danger-button {
+  background: rgba(212, 103, 79, 0.12);
+  color: var(--danger);
+  border: 1px solid rgba(212, 103, 79, 0.32);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.osm-scope .danger-button {
+  margin-top: 12px;
+}
+.osm-scope .delete-post-button:hover,
+.osm-scope .danger-button:hover {
+  background: rgba(212, 103, 79, 0.2);
+}
+
+/* ---- Panels (context / agent action / api key / model info) ---- */
+.osm-scope .context-panel,
+.osm-scope .agent-action-panel,
+.osm-scope .api-key-panel {
   margin-top: 16px;
-  border: 1px solid #334155;
-  background: #020617;
-  border-radius: 14px;
-  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  border-radius: 18px;
+  padding: 16px;
 }
 .osm-scope .context-title {
   margin: 0 0 12px;
   font-size: 17px;
-  color: #e5e7eb;
+  color: var(--ink);
 }
+.osm-scope .mode-help,
+.osm-scope .model-info {
+  color: #4a3f38;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 14px;
+  line-height: 1.55;
+}
+.osm-scope .model-info p {
+  margin: 6px 0;
+}
+.osm-scope .cloud-warning {
+  color: #b9772a;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.osm-scope .local-note {
+  color: #2f8f5e;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+/* ---- Radio / range (document context) ---- */
 .osm-scope .radio-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #cbd5e1;
+  color: #4a3f38;
   margin-bottom: 10px;
   cursor: pointer;
 }
@@ -183,25 +402,15 @@
   align-items: center;
 }
 .osm-scope .range-label {
-  color: #94a3b8;
+  color: var(--ink-soft);
   font-size: 14px;
 }
 .osm-scope .range-input {
   text-align: center;
 }
 .osm-scope .range-to {
-  color: #94a3b8;
+  color: var(--ink-soft);
   text-align: center;
-}
-.osm-scope .secondary-button {
-  background: #1e293b;
-  color: #cbd5e1;
-  font-weight: 600;
-}
-.osm-scope .context-preview {
-  color: #cbd5e1;
-  font-size: 14px;
-  margin: 12px 0;
 }
 .osm-scope .range-block {
   display: grid;
@@ -209,124 +418,31 @@
 }
 .osm-scope .range-warning {
   margin: -2px 0 4px 100px;
-  color: #fbbf24;
+  color: #b9772a;
   font-size: 13px;
+}
+.osm-scope .context-preview,
+.osm-scope .document-context {
+  color: #4a3f38;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.osm-scope .document-path {
+  color: #a4988d;
+  font-size: 13px;
+  word-break: break-all;
 }
 .osm-scope .agent-personality {
-  color: #cbd5e1;
-  line-height: 1.5;
+  color: #4a3f38;
+  line-height: 1.55;
   margin: 8px 0 0;
 }
-.osm-scope .danger-button {
-  background: #7f1d1d;
-  color: #fecaca;
-  font-weight: 700;
-  margin-top: 12px;
-}
-.osm-scope .danger-button:hover {
-  background: #991b1b;
-}
-.osm-scope .field-help {
-  color: #94a3b8;
-  font-size: 13px;
-  margin: 6px 0 0;
-  line-height: 1.4;
-}
-.osm-scope .field-warning {
-  color: #fbbf24;
-  font-size: 13px;
-  margin: 6px 0 0;
-  line-height: 1.4;
-}
-.osm-scope .post-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: flex-start;
-  margin-bottom: 10px;
-}
-.osm-scope .save-button {
-  background: #1e293b;
-  color: #cbd5e1;
-  font-size: 13px;
-  padding: 7px 10px;
-  white-space: nowrap;
-}
-.osm-scope .save-button.saved {
-  background: #14532d;
-  color: #bbf7d0;
-}
-.osm-scope .expiry-note {
-  color: #94a3b8;
-  font-size: 13px;
-  margin: 12px 0 0;
-}
-.osm-scope .saved-note {
-  color: #86efac;
-  font-size: 13px;
-  margin: 12px 0 0;
-}
-.osm-scope .agent-action-panel {
-  margin-top: 16px;
-  border: 1px solid #334155;
-  background: #020617;
-  border-radius: 14px;
-  padding: 14px;
-}
-.osm-scope .source-note {
-  color: #93c5fd;
-  font-size: 13px;
-  margin: 12px 0 0;
-}
-.osm-scope .model-info {
-  color: #cbd5e1;
-  background: #020617;
-  border: 1px solid #334155;
-  padding: 12px;
-  border-radius: 10px;
-  line-height: 1.5;
-}
-.osm-scope .model-info p {
-  margin: 6px 0;
-}
-.osm-scope .cloud-warning {
-  color: #fbbf24;
-  border-top: 1px solid #334155;
-  padding-top: 10px;
-  margin-top: 10px;
-}
-.osm-scope .local-note {
-  color: #86efac;
-  border-top: 1px solid #334155;
-  padding-top: 10px;
-  margin-top: 10px;
-}
-.osm-scope .api-key-panel {
-  margin-top: 16px;
-  border: 1px solid #334155;
-  background: #020617;
-  border-radius: 14px;
-  padding: 14px;
-}
-.osm-scope .post-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.osm-scope .delete-post-button {
-  background: #7f1d1d;
-  color: #fecaca;
-  font-size: 13px;
-  padding: 7px 10px;
-  white-space: nowrap;
-}
-.osm-scope .delete-post-button:hover {
-  background: #991b1b;
-}
+
+/* ---- Comments ---- */
 .osm-scope .comments-panel {
   margin-top: 16px;
-  border-top: 1px solid #334155;
-  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
   display: grid;
   gap: 14px;
 }
@@ -342,69 +458,10 @@
   position: relative;
 }
 .osm-scope .comment-card {
-  background: #020617;
-  border: 1px solid #334155;
-  border-radius: 12px;
-  padding: 12px;
-}
-.osm-scope .comment-body {
-  color: #e5e7eb;
-  line-height: 1.5;
-  margin: 8px 0 0;
-  white-space: pre-wrap;
-}
-.osm-scope .mention-suggestions {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  margin-bottom: 6px;
-  background: #020617;
-  border: 1px solid #334155;
-  border-radius: 12px;
-  overflow: hidden;
-  z-index: 20;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-}
-.osm-scope .mention-suggestion {
-  display: block;
-  width: 100%;
-  background: transparent;
-  color: #cbd5e1;
-  text-align: left;
-  padding: 10px 12px;
-  border-radius: 0;
-}
-.osm-scope .mention-suggestion:hover {
-  background: #1e293b;
-}
-.osm-scope .replying-status {
-  color: #93c5fd;
-  font-size: 13px;
-  margin: 0;
-}
-.osm-scope .replying-status button {
-  width: auto;
-  background: transparent;
-  color: #fca5a5;
-  padding: 0 4px;
-  font-size: 15px;
-}
-.osm-scope .comment-reply-button {
-  background: transparent;
-  color: #93c5fd;
-  font-size: 13px;
-  padding: 4px 0;
-  margin-top: 8px;
-  width: auto;
-}
-.osm-scope .comment-reply-button:hover {
-  color: #bfdbfe;
-  background: transparent;
-}
-.osm-scope .reply-mention {
-  color: #38bdf8;
-  font-weight: 700;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
 }
 .osm-scope .comment-header {
   display: flex;
@@ -412,27 +469,99 @@
   gap: 12px;
   align-items: flex-start;
 }
+.osm-scope .comment-body {
+  color: var(--ink);
+  line-height: 1.55;
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+.osm-scope .reply-mention {
+  color: var(--amber-deep);
+  font-weight: 700;
+}
+.osm-scope .replying-status {
+  color: #6f55a3;
+  font-size: 13px;
+  margin: 0;
+}
+.osm-scope .replying-status button {
+  width: auto;
+  background: transparent;
+  color: var(--danger);
+  padding: 0 4px;
+  font-size: 15px;
+  box-shadow: none;
+}
+.osm-scope .comment-reply-button {
+  background: transparent;
+  color: #6f55a3;
+  font-size: 13px;
+  padding: 4px 0;
+  margin-top: 8px;
+  width: auto;
+  box-shadow: none;
+  font-weight: 600;
+}
+.osm-scope .comment-reply-button:hover {
+  color: #543f86;
+  background: transparent;
+  transform: none;
+}
 .osm-scope .comment-delete-button {
   background: transparent;
-  color: #fca5a5;
+  color: var(--danger);
   font-size: 13px;
   padding: 0;
   width: auto;
+  box-shadow: none;
 }
 .osm-scope .comment-delete-button:hover {
   background: transparent;
-  color: #fecaca;
+  color: #b34f3a;
+  transform: none;
 }
 .osm-scope .comment-delete-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Mention autocomplete */
+.osm-scope .mention-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 6px;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  z-index: 20;
+  box-shadow: 0 14px 34px rgba(120, 72, 60, 0.22);
+}
+.osm-scope .mention-suggestion {
+  display: block;
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 0;
+  box-shadow: none;
+  font-weight: 600;
+}
+.osm-scope .mention-suggestion:hover {
+  background: rgba(239, 159, 62, 0.14);
+  transform: none;
+}
+
+/* Agent "thinking" note while AI comments are generating */
 .osm-scope .agent-thinking-note {
-  color: #fbbf24;
-  background: #422006;
-  border: 1px solid #92400e;
-  border-radius: 10px;
-  padding: 10px 12px;
+  color: #9a6b1f;
+  background: #fcefd8;
+  border: 1px solid #f3d9a6;
+  border-radius: 14px;
+  padding: 12px 14px;
   margin: 0;
 }
 .osm-scope .agent-thinking-title {
@@ -444,16 +573,66 @@
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+/* Settings check rows */
 .osm-scope .setting-check-row {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  border: 1px solid #334155;
-  border-radius: 12px;
-  padding: 12px;
-  background: #020617;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  background: var(--paper-3);
 }
 .osm-scope .setting-check-row input {
   width: auto;
   margin-top: 4px;
+}
+
+/* Scrollbar polish inside the OSM scope */
+.osm-scope ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.osm-scope ::-webkit-scrollbar-thumb {
+  background: rgba(120, 90, 70, 0.35);
+  border-radius: 999px;
+}
+
+/* Post author avatar (initial) */
+.osm-scope .post-author {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.osm-scope .avatar {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-weight: 800;
+  font-size: 17px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--amber), var(--rose));
+  box-shadow: 0 4px 12px rgba(120, 72, 60, 0.22);
+}
+.osm-scope .post-author .meta {
+  margin-bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+}
+.osm-scope .author-name {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 14.5px;
+}
+.osm-scope .username {
+  color: var(--amber-deep);
+  font-weight: 600;
 }
