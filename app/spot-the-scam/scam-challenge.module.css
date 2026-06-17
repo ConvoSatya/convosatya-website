@@ -1,0 +1,218 @@
+/* Scoped animations for the Spot-the-Scam experiment.
+   Kept here (CSS Module) instead of globals.css so the experiment stays fully
+   isolated. All animations respect prefers-reduced-motion. */
+
+.screenIn {
+  animation: scIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes scIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Staggered entrance for option cards / list items. */
+.stagger > * {
+  opacity: 0;
+  animation: scRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger > *:nth-child(2) { animation-delay: 0.12s; }
+.stagger > *:nth-child(3) { animation-delay: 0.19s; }
+.stagger > *:nth-child(4) { animation-delay: 0.26s; }
+
+@keyframes scRise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Result-screen pop for the score number. */
+.scorePop {
+  animation: scPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes scPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Soft pulse for the primary CTA to draw the eye without being loud. */
+.ctaPulse {
+  animation: scPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes scPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(46, 196, 182, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(46, 196, 182, 0);
+  }
+}
+
+/* Correct / incorrect feedback accents. */
+.flashCorrect {
+  animation: scFlashOk 0.5s ease-out both;
+}
+.flashWrong {
+  animation: scFlashNo 0.5s ease-out both;
+}
+
+@keyframes scFlashOk {
+  0% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+@keyframes scFlashNo {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+  100% { transform: translateX(0); }
+}
+
+/* Thin progress bar fill transition. */
+.progressFill {
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A chat message sliding into the investigation thread. */
+.msgIn {
+  animation: scMsgIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes scMsgIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* "..." typing indicator dots. */
+.typingDot {
+  animation: scTyping 1.2s ease-in-out infinite;
+}
+.typingDot:nth-child(2) { animation-delay: 0.18s; }
+.typingDot:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes scTyping {
+  0%, 60%, 100% { opacity: 0.25; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-2px); }
+}
+
+/* Evidence chip popping in when a clue is collected. */
+.evidencePop {
+  animation: scEvidence 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes scEvidence {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ── Arcade round (Round 1: Tap the Red Flag) ─────────────────────────── */
+
+/* Card recoil on a wrong tap. */
+.shake {
+  animation: scShakeX 0.42s ease-out both;
+}
+@keyframes scShakeX {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-9px); }
+  38% { transform: translateX(9px); }
+  58% { transform: translateX(-6px); }
+  78% { transform: translateX(5px); }
+}
+
+/* Big celebratory pop for the score gain / win banner. */
+.pop {
+  animation: scPopBig 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes scPopBig {
+  0% { opacity: 0; transform: scale(0.6) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* The found red-flag phrase squashing in. */
+.flagWin {
+  animation: scFlagWin 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes scFlagWin {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+/* Floating "+points" that drifts up and fades. */
+.floatUp {
+  animation: scFloatUp 1s ease-out both;
+}
+@keyframes scFloatUp {
+  0% { opacity: 0; transform: translateY(6px) scale(0.8); }
+  25% { opacity: 1; transform: translateY(-4px) scale(1); }
+  100% { opacity: 0; transform: translateY(-26px) scale(1); }
+}
+
+/* Low-time urgency pulse on the timer. */
+.timerPulse {
+  animation: scTimerPulse 0.7s ease-in-out infinite;
+}
+@keyframes scTimerPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screenIn,
+  .stagger > *,
+  .scorePop,
+  .ctaPulse,
+  .flashCorrect,
+  .flashWrong,
+  .msgIn,
+  .typingDot,
+  .evidencePop,
+  .shake,
+  .pop,
+  .flagWin,
+  .floatUp,
+  .timerPulse {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .progressFill {
+    transition: none;
+  }
+}
