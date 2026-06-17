@@ -10,6 +10,8 @@ export default function RegisterForm() {
 
   const nextPath = searchParams.get("next") || "/osm";
 
+  const [step, setStep] = useState<"details" | "verify">("details");
+
   const [username, setUsername] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -17,10 +19,15 @@ export default function RegisterForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [pendingId, setPendingId] = useState("");
+  const [code, setCode] = useState("");
+  const [resendNote, setResendNote] = useState<string | null>(null);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleStart(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
@@ -31,6 +38,11 @@ export default function RegisterForm() {
 
     if (!dateOfBirth) {
       setError("Date of birth is required.");
+      return;
+    }
+
+    if (!email.trim()) {
+      setError("Email is required.");
       return;
     }
 
@@ -47,17 +59,15 @@ export default function RegisterForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("/api/register", {
+      const response = await fetch("/api/register/start", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           username: username.trim(),
           first_name: firstName.trim(),
           last_name: lastName.trim(),
           date_of_birth: dateOfBirth,
-          email: email.trim() || undefined,
+          email: email.trim(),
           password,
         }),
       });
@@ -65,22 +75,172 @@ export default function RegisterForm() {
       const data = await response.json();
 
       if (!response.ok || !data.ok) {
-        throw new Error(data?.message || "Registration failed.");
+        throw new Error(data?.message || "Could not start registration.");
       }
 
-      window.location.href = nextPath;
+      setPendingId(data.pending_id);
+      setCode("");
+      setResendNote(null);
+      setStep("verify");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Registration failed. Try again."
+        err instanceof Error
+          ? err.message
+          : "Could not start registration. Try again."
       );
     } finally {
       setIsSubmitting(false);
     }
   }
 
+  async function handleVerify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setResendNote(null);
+
+    const trimmed = code.trim();
+    if (trimmed.length !== 6) {
+      setError("Enter the 6-digit code from your email.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/register/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pending_id: pendingId, code: trimmed }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data?.message || "Verification failed.");
+      }
+
+      window.location.href = nextPath;
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Verification failed. Try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleResend() {
+    setError(null);
+    setResendNote(null);
+
+    try {
+      const response = await fetch("/api/register/resend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pending_id: pendingId }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data?.message || "Could not resend the code.");
+      }
+
+      setResendNote("A new code is on its way.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not resend the code."
+      );
+    }
+  }
+
   const fieldClass =
     "w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-[#2EC4B6]/60";
   const labelClass = "mb-2 block text-sm font-medium text-slate-300";
+
+  if (step === "verify") {
+    return (
+      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/30 backdrop-blur">
+        <div className="mb-6">
+          <div className="mb-4 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-4 py-2 text-sm font-medium text-[#2EC4B6]">
+            Verify email
+          </div>
+
+          <h1 className="text-3xl font-bold tracking-tight text-white">
+            Check your email
+          </h1>
+
+          <p className="mt-3 text-sm leading-6 text-slate-400">
+            We sent a 6-digit code to{" "}
+            <span className="font-medium text-slate-200">{email}</span>. Enter it
+            below to finish creating your account.
+          </p>
+        </div>
+
+        <form onSubmit={handleVerify} className="space-y-4">
+          <div>
+            <label className={labelClass}>Verification code</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={code}
+              onChange={(event) =>
+                setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+              }
+              placeholder="000000"
+              className={`${fieldClass} text-center text-2xl tracking-[0.5em]`}
+              maxLength={6}
+              required
+              autoFocus
+            />
+          </div>
+
+          {error && (
+            <div className="rounded-2xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-100">
+              <p className="leading-6">{error}</p>
+            </div>
+          )}
+
+          {resendNote && (
+            <div className="rounded-2xl border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 p-4 text-sm text-[#7af0e5]">
+              <p className="leading-6">{resendNote}</p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-xl bg-[#2EC4B6] px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSubmitting ? "Verifying..." : "Verify and create account"}
+          </button>
+        </form>
+
+        <div className="mt-5 flex items-center justify-between text-sm">
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={isSubmitting}
+            className="font-medium text-[#2EC4B6] transition hover:text-[#5bd8cd] disabled:opacity-60"
+          >
+            Resend code
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setStep("details");
+              setError(null);
+              setResendNote(null);
+            }}
+            className="text-slate-400 transition hover:text-white"
+          >
+            Use a different email
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/30 backdrop-blur">
@@ -107,7 +267,7 @@ export default function RegisterForm() {
         <span className="h-px flex-1 bg-white/10" />
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleStart} className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={labelClass}>First name</label>
@@ -166,9 +326,7 @@ export default function RegisterForm() {
         </div>
 
         <div>
-          <label className={labelClass}>
-            Email <span className="text-slate-500">(optional)</span>
-          </label>
+          <label className={labelClass}>Email</label>
           <input
             type="email"
             autoComplete="email"
@@ -176,7 +334,11 @@ export default function RegisterForm() {
             onChange={(event) => setEmail(event.target.value)}
             placeholder="you@example.com"
             className={fieldClass}
+            required
           />
+          <p className="mt-1.5 text-xs text-slate-500">
+            We&apos;ll send a code here to verify it&apos;s yours.
+          </p>
         </div>
 
         <div>
@@ -217,7 +379,7 @@ export default function RegisterForm() {
           disabled={isSubmitting}
           className="w-full rounded-xl bg-[#2EC4B6] px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSubmitting ? "Creating account..." : "Create account"}
+          {isSubmitting ? "Sending code..." : "Continue"}
         </button>
       </form>
 

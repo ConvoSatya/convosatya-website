@@ -13,30 +13,18 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-
     const username = String(body.username || "").trim();
     const password = String(body.password || "");
-    const email = body.email ? String(body.email).trim() : undefined;
-    const displayName = body.display_name
-      ? String(body.display_name).trim()
-      : undefined;
-    const firstName = body.first_name
-      ? String(body.first_name).trim()
-      : undefined;
+    const email = String(body.email || "").trim();
+    const firstName = body.first_name ? String(body.first_name).trim() : undefined;
     const lastName = body.last_name ? String(body.last_name).trim() : undefined;
     const dateOfBirth = body.date_of_birth
       ? String(body.date_of_birth).trim()
       : undefined;
 
-    if (!username || !password) {
+    if (!username || !password || !email) {
       return NextResponse.json(
-        { ok: false, message: "Username and password are required." },
-        { status: 400 }
-      );
-    }
-    if (username.length < 3) {
-      return NextResponse.json(
-        { ok: false, message: "Username must be at least 3 characters." },
+        { ok: false, message: "Username, email, and password are required." },
         { status: 400 }
       );
     }
@@ -47,7 +35,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const backendResponse = await fetch(`${BACKEND_URL}/auth/register`, {
+    const backendResponse = await fetch(`${BACKEND_URL}/auth/register/start`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -57,44 +45,29 @@ export async function POST(request: NextRequest) {
         username,
         password,
         email,
-        display_name: displayName,
         first_name: firstName,
         last_name: lastName,
         date_of_birth: dateOfBirth,
       }),
     });
 
-    const backendData = await backendResponse.json();
-
+    const data = await backendResponse.json();
     if (!backendResponse.ok) {
       return NextResponse.json(
         {
           ok: false,
           message:
-            backendData?.detail ||
-            backendData?.message ||
-            "Registration failed. Please try again.",
+            data?.detail || data?.message || "Could not start registration.",
         },
         { status: backendResponse.status }
       );
     }
 
-    // Always use the backend's canonical (lowercased) username for the session.
-    const canonicalUsername = backendData.account?.username || username;
-
-    const response = NextResponse.json({
+    return NextResponse.json({
       ok: true,
-      username: canonicalUsername,
-      account: backendData.account,
+      pending_id: data.pending_id,
+      email: data.email,
     });
-    response.cookies.set("demo_username", canonicalUsername, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60 * 6,
-    });
-    return response;
   } catch (error) {
     return NextResponse.json(
       {
@@ -102,7 +75,7 @@ export async function POST(request: NextRequest) {
         message:
           error instanceof Error
             ? error.message
-            : "Registration failed. Please try again.",
+            : "Could not start registration.",
       },
       { status: 500 }
     );
