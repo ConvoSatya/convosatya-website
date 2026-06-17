@@ -1150,7 +1150,6 @@ function App() {
       <div className="container">
         <header className="header">
           <h1>OSM</h1>
-          <p>One-man Social Media — a private feed for your ideas.</p>
         </header>
 
         <nav className="tabs">
@@ -1192,11 +1191,9 @@ function App() {
         {activePage === "feed" && (
           <>
             <section className="card">
-              <h2>Create Post</h2>
 
               <form className="form" onSubmit={createPost}>
                 <div>
-                  <label htmlFor="body">Body</label>
                   <textarea
                     id="body"
                     value={body}
@@ -1225,7 +1222,7 @@ function App() {
                 <p className="field-help">
                   Optional. Link a document so agents commenting on your post stay
                   grounded in it (and skeptical agents can correct inaccurate
-                  claims). Uses the document's configured pages.
+                  claims).
                 </p>
 
                 <button type="submit" disabled={isCreatingPost}>
