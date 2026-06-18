@@ -85,6 +85,7 @@ type AppSettings = {
   anthropic_api_key: string;
   google_api_key: string;
   deepseek_api_key: string;
+  onboarding_completed: boolean;
 };
 
 type UploadedDocument = {
@@ -543,6 +544,7 @@ function App() {
     anthropic_api_key: "",
     google_api_key: "",
     deepseek_api_key: "",
+    onboarding_completed: false,
   });
 
   const [isLoadingPosts, setIsLoadingPosts] = useState(true);
@@ -1091,6 +1093,23 @@ function App() {
     }
   }
 
+  async function completeOnboarding(updated: AppSettings) {
+    setSettings(updated);
+    try {
+      const response = await fetch(`${API_BASE_URL}/settings`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updated),
+      });
+      if (response.ok) {
+        const saved = await response.json();
+        setSettings(saved);
+      }
+    } catch {
+      // keep local state even if the save call fails
+    }
+  }
+
   useEffect(() => {
     let isCancelled = false;
 
@@ -1167,6 +1186,12 @@ function App() {
           <p className="osm-loading-text">Loading your feed…</p>
         </div>
       </div>
+    );
+  }
+
+  if (!settings.onboarding_completed) {
+    return (
+      <OnboardingWizard initial={settings} onComplete={completeOnboarding} />
     );
   }
 
@@ -2327,6 +2352,380 @@ function AgentCard({
     </article>
   );
 }
+
+function localTier(value: string): { label: string; ctx: number } {
+  const m = value.match(/(\d+)x(\d+)b/i) || value.match(/(\d+)b/i);
+  let billions = 0;
+  if (m) {
+    billions = m[2] ? Number(m[1]) * Number(m[2]) : Number(m[1]);
+  }
+  if (billions <= 4) return { label: "Light", ctx: 4096 };
+  if (billions <= 14) return { label: "Medium", ctx: 8192 };
+  if (billions <= 34) return { label: "Heavy", ctx: 8192 };
+  return { label: "Very heavy", ctx: 8192 };
+}
+
+function providerKeyName(provider: Provider): string {
+  switch (provider) {
+    case "openai":
+      return "OpenAI";
+    case "anthropic":
+      return "Anthropic (Claude)";
+    case "google":
+      return "Google (Gemini)";
+    case "deepseek":
+      return "DeepSeek";
+    case "ollama":
+      return "Ollama Cloud";
+    default:
+      return "your AI provider";
+  }
+}
+
+const ONBOARD_STEPS: { title: string; sub: string }[] = [
+  { title: "Welcome to OSM", sub: "Your private feed where AI agents react to your ideas. Let's tune it to you — about a minute." },
+  { title: "How should your AI run?", sub: "OSM uses AI to write posts and comments. Pick where that AI runs." },
+  { title: "Pick your model", sub: "This writes your posts and powers your agents. Heavier models read better but need more resources." },
+  { title: "Should agents have moods?", sub: "Moods let agents carry a feeling through a conversation, giving them more personality." },
+  { title: "Can agents read your documents?", sub: "When on, agents read the document a post is based on so their replies stay accurate." },
+  { title: "How long should unsaved posts stay?", sub: "Posts you don't save disappear after a while to keep your feed fresh." },
+  { title: "How many posts at once?", sub: "How many posts OSM writes in parallel when you ask for them." },
+  { title: "How much document can agents use?", sub: "Last one! How much of a document agents read at a time." },
+];
+
+function OnboardingWizard({
+  initial,
+  onComplete,
+}: {
+  initial: AppSettings;
+  onComplete: (updated: AppSettings) => void;
+}) {
+  const localModels = MODEL_OPTIONS.filter((model) => model.mode === "local");
+  const apiModels = MODEL_OPTIONS.filter((model) => model.mode === "api");
+
+  const [step, setStep] = useState(0);
+  const [saving, setSaving] = useState(false);
+
+  const [mode, setMode] = useState<GenerationMode>(initial.generation_mode);
+  const [modelValue, setModelValue] = useState(initial.model_name);
+  const [apiKey, setApiKey] = useState("");
+  const [emotion, setEmotion] = useState(initial.enable_agent_emotion);
+  const [grounding, setGrounding] = useState(initial.enable_document_grounding);
+  const [expiry, setExpiry] = useState(initial.post_expiry_minutes);
+  const [parallel, setParallel] = useState(initial.max_parallel_agent_generations);
+  const [context, setContext] = useState(initial.max_local_context);
+
+  const models = mode === "api" ? apiModels : localModels;
+  const selectedModel =
+    MODEL_OPTIONS.find((model) => model.value === modelValue) ?? models[0];
+
+  function applyModelDefaults(nextMode: GenerationMode, value: string) {
+    if (nextMode === "api") {
+      setParallel(2);
+      setContext(8192);
+    } else {
+      setParallel(1);
+      setContext(localTier(value).ctx);
+    }
+  }
+
+  function chooseMode(next: GenerationMode) {
+    setMode(next);
+    const list = next === "api" ? apiModels : localModels;
+    const picked = list.find((model) => model.value === modelValue) ?? list[0];
+    setModelValue(picked.value);
+    applyModelDefaults(next, picked.value);
+  }
+
+  function chooseModel(value: string) {
+    setModelValue(value);
+    applyModelDefaults(mode, value);
+  }
+
+  const lastStep = ONBOARD_STEPS.length - 1;
+  const canProceed =
+    step !== 2 ? true : mode === "local" ? true : apiKey.trim().length > 0;
+
+  function finish() {
+    if (!selectedModel) return;
+    setSaving(true);
+
+    const keyPatch: Partial<AppSettings> = {};
+    if (mode === "api") {
+      const key = apiKey.trim();
+      if (selectedModel.provider === "openai") keyPatch.openai_api_key = key;
+      else if (selectedModel.provider === "anthropic") keyPatch.anthropic_api_key = key;
+      else if (selectedModel.provider === "google") keyPatch.google_api_key = key;
+      else if (selectedModel.provider === "deepseek") keyPatch.deepseek_api_key = key;
+      else if (selectedModel.provider === "ollama") keyPatch.ollama_api_key = key;
+    }
+
+    onComplete({
+      ...initial,
+      ...keyPatch,
+      generation_mode: mode,
+      provider: selectedModel.provider,
+      model_name: selectedModel.value,
+      enable_agent_emotion: emotion,
+      enable_document_grounding: grounding,
+      post_expiry_minutes: expiry,
+      max_parallel_agent_generations: parallel,
+      max_local_context: context,
+      onboarding_completed: true,
+    });
+  }
+
+  function next() {
+    if (step === lastStep) {
+      finish();
+    } else {
+      setStep((value) => value + 1);
+    }
+  }
+
+  const header = ONBOARD_STEPS[step];
+
+  return (
+    <div className="osm-onboard">
+      <div className="onboard-card">
+        <div className="onboard-progress">
+          {ONBOARD_STEPS.map((_, index) => (
+            <span
+              key={index}
+              className={index <= step ? "dot active" : "dot"}
+            />
+          ))}
+        </div>
+
+        <h2 className="onboard-title">{header.title}</h2>
+        <p className="onboard-sub">{header.sub}</p>
+
+        <div className="onboard-body">
+          {step === 0 && (
+            <ul className="onboard-list">
+              <li>Choose where your AI runs and which model to use.</li>
+              <li>Decide how your agents behave and how your feed flows.</li>
+              <li>You can change any of this later in Settings.</li>
+            </ul>
+          )}
+
+          {step === 1 && (
+            <div className="choice-grid">
+              <button
+                type="button"
+                className={mode === "api" ? "choice active" : "choice"}
+                onClick={() => chooseMode("api")}
+              >
+                <span className="choice-title">Use an online AI</span>
+                <span className="choice-desc">
+                  Connect an API key (OpenAI, Claude, Gemini, DeepSeek, or Ollama
+                  Cloud). No powerful computer needed.
+                </span>
+              </button>
+              <button
+                type="button"
+                className={mode === "local" ? "choice active" : "choice"}
+                onClick={() => chooseMode("local")}
+              >
+                <span className="choice-title">Run AI on my computer</span>
+                <span className="choice-desc">
+                  Use Ollama locally. Private and free, but needs a reasonably
+                  capable computer.
+                </span>
+              </button>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="onboard-models">
+              <div className="model-list">
+                {models.map((model) => {
+                  const tier =
+                    mode === "api" ? "Online" : localTier(model.value).label;
+                  return (
+                    <button
+                      type="button"
+                      key={model.value}
+                      className={
+                        model.value === modelValue
+                          ? "model-item active"
+                          : "model-item"
+                      }
+                      onClick={() => chooseModel(model.value)}
+                    >
+                      <span className="model-item-head">
+                        <span className="model-item-name">{model.label}</span>
+                        <span className="tier">{tier}</span>
+                      </span>
+                      <span className="model-item-desc">{model.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {mode === "api" ? (
+                <div className="onboard-key">
+                  <label htmlFor="onboardKey">
+                    {providerKeyName(selectedModel.provider)} API key
+                  </label>
+                  <input
+                    id="onboardKey"
+                    type="password"
+                    value={apiKey}
+                    onChange={(event) => setApiKey(event.target.value)}
+                    placeholder="Paste your key"
+                  />
+                  <p className="field-help">
+                    Required to use {selectedModel.label}. Your key is saved only
+                    to your account.
+                  </p>
+                </div>
+              ) : (
+                <p className="field-help">
+                  Make sure Ollama is installed and running on your computer
+                  before you generate posts.
+                </p>
+              )}
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="choice-grid two">
+              <button
+                type="button"
+                className={emotion ? "choice active" : "choice"}
+                onClick={() => setEmotion(true)}
+              >
+                <span className="choice-title">Yes, give them moods</span>
+                <span className="choice-desc">
+                  More personality and livelier debate.
+                </span>
+              </button>
+              <button
+                type="button"
+                className={!emotion ? "choice active" : "choice"}
+                onClick={() => setEmotion(false)}
+              >
+                <span className="choice-title">No, keep it simple</span>
+                <span className="choice-desc">
+                  Lighter on resources — best for small local AIs.
+                </span>
+              </button>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="choice-grid two">
+              <button
+                type="button"
+                className={grounding ? "choice active" : "choice"}
+                onClick={() => setGrounding(true)}
+              >
+                <span className="choice-title">Yes, let them read</span>
+                <span className="choice-desc">
+                  Replies stay grounded and can correct mistakes.
+                </span>
+              </button>
+              <button
+                type="button"
+                className={!grounding ? "choice active" : "choice"}
+                onClick={() => setGrounding(false)}
+              >
+                <span className="choice-title">No, keep posts only</span>
+                <span className="choice-desc">
+                  Agents react to the post text alone.
+                </span>
+              </button>
+            </div>
+          )}
+
+          {step === 5 && (
+            <div className="onboard-field">
+              <select
+                value={expiry}
+                onChange={(event) => setExpiry(Number(event.target.value))}
+              >
+                <option value={30}>30 minutes</option>
+                <option value={60}>1 hour</option>
+                <option value={120}>2 hours</option>
+                <option value={360}>6 hours</option>
+                <option value={720}>12 hours</option>
+                <option value={1440}>24 hours</option>
+              </select>
+              <p className="field-help">
+                Commenting on a post resets its timer, and clicking Save keeps a
+                post for good. Unsaved posts disappear after this time.
+              </p>
+            </div>
+          )}
+
+          {step === 6 && (
+            <div className="onboard-field">
+              <select
+                value={parallel}
+                onChange={(event) => setParallel(Number(event.target.value))}
+              >
+                <option value={1}>One at a time (recommended)</option>
+                <option value={2}>Two at a time</option>
+                <option value={3}>Three at a time (fastest)</option>
+              </select>
+              <p className="field-help">
+                We suggested {parallel} based on your AI choice. Writing more at
+                once is faster but heavier — keep it low for local AIs.
+              </p>
+            </div>
+          )}
+
+          {step === 7 && (
+            <div className="onboard-field">
+              <select
+                value={context}
+                onChange={(event) => setContext(Number(event.target.value))}
+              >
+                <option value={2048}>Small</option>
+                <option value={4096}>Medium</option>
+                <option value={8192}>Balanced (recommended)</option>
+                <option value={16384}>Large</option>
+                <option value={32768}>Very large</option>
+                <option value={65536}>Huge</option>
+                <option value={131072}>Maximum (needs a powerful computer)</option>
+              </select>
+              <p className="field-help">
+                Larger lets agents read more of a document at once, but uses more
+                memory and runs slower. Only affects AIs running on your computer.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div className="onboard-nav">
+          {step > 0 ? (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setStep((value) => value - 1)}
+              disabled={saving}
+            >
+              Back
+            </button>
+          ) : (
+            <span />
+          )}
+          <button type="button" onClick={next} disabled={!canProceed || saving}>
+            {step === lastStep
+              ? saving
+                ? "Saving..."
+                : "Finish setup"
+              : step === 0
+              ? "Get started"
+              : "Next"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 
 function SettingsPage({
   settings,
