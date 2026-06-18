@@ -18,7 +18,7 @@ export default async function OsmPage() {
   const connected = Boolean(drive?.connected);
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#020617] text-white">
+    <main className="flex h-screen flex-col bg-[#020617] text-white">
       {connected ? (
         <div
           className="osm-scope"
