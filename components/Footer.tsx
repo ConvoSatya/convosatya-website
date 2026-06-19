@@ -90,7 +90,7 @@ export default function Footer() {
           </Link>
 
           <p className="mt-3 max-w-[240px] text-[14px] leading-relaxed text-white/60">
-            AI-powered scam detection for conversations
+            Making digital conversations safer, smarter, and more meaningful.
           </p>
 
           <div className="mt-5 flex items-center gap-3">

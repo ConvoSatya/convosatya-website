@@ -249,8 +249,8 @@ export default function LandingPage() {
               animate="show"
               className="mx-auto mt-8 max-w-xl text-lg leading-8 text-white/70"
             >
-              Our AI products are designed to enhance productivity and online
-              safety.
+              Two AI products. One protects people from scams. One helps ideas
+              grow through conversation.
             </motion.p>
 
             <motion.div
@@ -267,11 +267,11 @@ export default function LandingPage() {
               >
                 <a
                   href="#products"
-                  className="group relative inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-8 py-4 text-sm font-medium text-[#F7F3EC] no-underline backdrop-blur-md transition-colors duration-300 hover:border-teal-400/50 hover:bg-white/[0.09] hover:shadow-[0_0_50px_-10px_rgba(34,197,94,0.5),0_0_72px_-14px_rgba(34,211,238,0.45)]"
+                  className="group relative inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-8 py-4 text-sm font-medium text-[#F7F3EC] no-underline backdrop-blur-md transition-colors duration-300 hover:border-teal-400/50 hover:bg-white/[0.09] hover:shadow-[0_0_60px_-12px_rgba(45,212,191,0.4),0_0_100px_-22px_rgba(34,211,238,0.38)]"
                 >
-                  Explore Our Work
-                  <span className="transition-transform duration-300 group-hover:translate-x-1">
-                    &rarr;
+                  Explore our products
+                  <span className="transition-transform duration-300 group-hover:translate-y-1">
+                    &darr;
                   </span>
                 </a>
               </motion.div>
@@ -297,7 +297,7 @@ export default function LandingPage() {
       </section>
 
       {/* ===== Explore our products ===== */}
-      <section className="relative px-6 py-32 sm:px-8">
+      <section className="relative px-6 py-16 sm:px-8">
         <div
           className="pointer-events-none absolute inset-0 opacity-60"
           style={{
@@ -320,12 +320,12 @@ export default function LandingPage() {
               Two products, one mission
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-balance text-base leading-7 text-white/60">
-              One keeps you safe. One amplifies your ideas. Your data stays
-              entirely on your side.
+              One keeps you safe. One helps ideas evolve. You stay in control of
+              your data.
             </p>
           </motion.div>
 
-          <div className="mt-14 grid gap-6 lg:grid-cols-2">
+          <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <ProductPanel
               reduce={reduce}
               delay={0}
@@ -411,7 +411,7 @@ function ProductPanel({
     >
       <Link
         href={href}
-        className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] p-8 no-underline backdrop-blur-md transition-colors duration-300"
+        className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] p-6 no-underline backdrop-blur-md transition-colors duration-300"
       >
         {/* hover accent border */}
         <div
@@ -427,13 +427,13 @@ function ProductPanel({
         />
 
         {/* animated motif window */}
-        <div className="relative mb-7 overflow-hidden rounded-2xl border border-white/[0.06] bg-black/40">
+        <div className="relative mb-5 overflow-hidden rounded-2xl border border-white/[0.06] bg-black/40">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0"
             style={{ background: accent.wash }}
           />
-          <div className="relative aspect-[24/11]">{motif}</div>
+          <div className="relative aspect-[24/9]">{motif}</div>
         </div>
 
         {/* tag + name */}
@@ -463,7 +463,7 @@ function ProductPanel({
         </p>
 
         {/* feature chips */}
-        <div className="relative mt-6 flex flex-wrap gap-2">
+        <div className="relative mt-4 flex flex-wrap gap-2">
           {chips.map((chip) => (
             <span
               key={chip}
@@ -474,7 +474,7 @@ function ProductPanel({
           ))}
         </div>
 
-        <span className="relative mt-7 inline-flex items-center gap-2 text-sm font-medium text-[#F7F3EC]">
+        <span className="relative mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#F7F3EC]">
           Learn about {name}
           <span className="transition-transform duration-300 group-hover:translate-x-1">
             &rarr;
