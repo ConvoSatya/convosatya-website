@@ -19,6 +19,7 @@ export default function RegisterForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
 
   const [pendingId, setPendingId] = useState("");
   const [code, setCode] = useState("");
@@ -56,6 +57,11 @@ export default function RegisterForm() {
       return;
     }
 
+    if (!agreed) {
+      setError("Please agree to the Terms and Privacy Policy to continue.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -69,6 +75,7 @@ export default function RegisterForm() {
           date_of_birth: dateOfBirth,
           email: email.trim(),
           password,
+          accepted_terms: agreed,
         }),
       });
 
@@ -373,6 +380,34 @@ export default function RegisterForm() {
             <p className="leading-6">{error}</p>
           </div>
         )}
+
+        <label className="flex items-start gap-2.5 text-xs leading-5 text-slate-400">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(event) => setAgreed(event.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#2EC4B6]"
+          />
+          <span>
+            I am at least 18 and agree to the{" "}
+            <Link
+              href="/terms"
+              target="_blank"
+              className="font-medium text-[#2EC4B6] hover:text-[#5bd8cd]"
+            >
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="font-medium text-[#2EC4B6] hover:text-[#5bd8cd]"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </label>
 
         <button
           type="submit"

@@ -21,6 +21,7 @@ export async function POST(request: NextRequest) {
     const dateOfBirth = body.date_of_birth
       ? String(body.date_of_birth).trim()
       : undefined;
+    const acceptedTerms = Boolean(body.accepted_terms);
 
     if (!username || !password || !email) {
       return NextResponse.json(
@@ -48,6 +49,7 @@ export async function POST(request: NextRequest) {
         first_name: firstName,
         last_name: lastName,
         date_of_birth: dateOfBirth,
+        accepted_terms: acceptedTerms,
       }),
     });
 

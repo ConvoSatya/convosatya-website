@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
     const dateOfBirth = body.date_of_birth
       ? String(body.date_of_birth).trim()
       : undefined;
+    const acceptedTerms = Boolean(body.accepted_terms);
     if (!username) {
       return NextResponse.json(
         { ok: false, message: "Username is required." },
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest) {
         pending_token: pendingToken,
         username,
         date_of_birth: dateOfBirth,
+        accepted_terms: acceptedTerms,
       }),
     });
 

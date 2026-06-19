@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 
 export default function ChooseUsernameForm({
   suggested,
@@ -9,6 +10,7 @@ export default function ChooseUsernameForm({
 }) {
   const [username, setUsername] = useState(suggested);
   const [dateOfBirth, setDateOfBirth] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,12 +29,21 @@ export default function ChooseUsernameForm({
       return;
     }
 
+    if (!agreed) {
+      setError("Please agree to the Terms and Privacy Policy to continue.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const response = await fetch("/api/auth/google/complete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: trimmed, date_of_birth: dateOfBirth }),
+        body: JSON.stringify({
+          username: trimmed,
+          date_of_birth: dateOfBirth,
+          accepted_terms: agreed,
+        }),
       });
       const data = await response.json();
       if (!response.ok || !data.ok) {
@@ -104,6 +115,34 @@ export default function ChooseUsernameForm({
             <p className="leading-6">{error}</p>
           </div>
         )}
+
+        <label className="flex items-start gap-2.5 text-xs leading-5 text-slate-400">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(event) => setAgreed(event.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#2EC4B6]"
+          />
+          <span>
+            I am at least 18 and agree to the{" "}
+            <Link
+              href="/terms"
+              target="_blank"
+              className="font-medium text-[#2EC4B6] hover:text-[#5bd8cd]"
+            >
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="font-medium text-[#2EC4B6] hover:text-[#5bd8cd]"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </label>
 
         <button
           type="submit"

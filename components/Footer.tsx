@@ -180,6 +180,17 @@ export default function Footer() {
         <p className="m-0 text-[13px] text-white/50">
           © 2026 ConvoSatya. All rights reserved.
         </p>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13px]">
+          <Link href="/terms" className="text-white/50 transition-colors hover:text-white/80">
+            Terms
+          </Link>
+          <Link href="/privacy" className="text-white/50 transition-colors hover:text-white/80">
+            Privacy
+          </Link>
+          <Link href="/cookies" className="text-white/50 transition-colors hover:text-white/80">
+            Cookies
+          </Link>
+        </div>
       </div>
     </footer>
   );
