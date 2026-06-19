@@ -24,13 +24,15 @@ const MARQUEE = [
   "Protective by design",
 ];
 
+const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
+
 const line = {
   hidden: { opacity: 0, y: 26, filter: "blur(12px)" },
   show: (i: number) => ({
     opacity: 1,
     y: 0,
     filter: "blur(0px)",
-    transition: { duration: 0.9, delay: 0.12 * i, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+    transition: { duration: 0.9, delay: 0.12 * i, ease: EASE },
   }),
 };
 
@@ -263,15 +265,15 @@ export default function LandingPage() {
                 whileTap={reduce ? undefined : { scale: 0.98 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
-                <Link
-                  href="/products/faust"
+                <a
+                  href="#products"
                   className="group relative inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-8 py-4 text-sm font-medium text-[#F7F3EC] no-underline backdrop-blur-md transition-colors duration-300 hover:border-teal-400/50 hover:bg-white/[0.09] hover:shadow-[0_0_50px_-10px_rgba(34,197,94,0.5),0_0_72px_-14px_rgba(34,211,238,0.45)]"
                 >
                   Explore Our Work
                   <span className="transition-transform duration-300 group-hover:translate-x-1">
                     &rarr;
                   </span>
-                </Link>
+                </a>
               </motion.div>
             </motion.div>
           </div>
@@ -294,7 +296,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ===== Explore our products (CTA) ===== */}
+      {/* ===== Explore our products ===== */}
       <section className="relative px-6 py-32 sm:px-8">
         <div
           className="pointer-events-none absolute inset-0 opacity-60"
@@ -303,71 +305,292 @@ export default function LandingPage() {
               "radial-gradient(ellipse 60% 50% at 50% 0%, rgba(34,197,94,0.08), transparent 70%)",
           }}
         />
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 32 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-120px" }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
-          className="relative mx-auto max-w-5xl text-center"
-        >
-          <p className="mb-4 bg-gradient-to-r from-green-500 to-teal-400 bg-clip-text text-xs uppercase tracking-[0.4em] text-transparent">
-            Our products
-          </p>
-          <h2 className="text-3xl font-semibold tracking-tight text-[#F7F3EC] sm:text-4xl">
-            Explore what we&apos;re building
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-white/60">
-            Two products, one mission &mdash; technology that protects you and
-            amplifies what you can do.
-          </p>
+        <div id="products" className="relative mx-auto max-w-5xl">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-120px" }}
+            transition={{ duration: 0.9, ease: EASE }}
+            className="text-center"
+          >
+            <p className="mb-4 bg-gradient-to-r from-green-500 to-teal-400 bg-clip-text text-xs uppercase tracking-[0.4em] text-transparent">
+              Our products
+            </p>
+            <h2 className="text-3xl font-semibold tracking-tight text-[#F7F3EC] sm:text-4xl">
+              Two products, one mission
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-balance text-base leading-7 text-white/60">
+              One keeps you safe. One amplifies your ideas. Your data stays
+              entirely on your side.
+            </p>
+          </motion.div>
 
-          <div className="mt-12 grid gap-6 text-left sm:grid-cols-2">
-            <Link
+          <div className="mt-14 grid gap-6 lg:grid-cols-2">
+            <ProductPanel
+              reduce={reduce}
+              delay={0}
               href="/products/faust"
-              className="group relative flex flex-col rounded-3xl border border-white/10 bg-white/[0.03] p-8 no-underline backdrop-blur-md transition-colors duration-300 hover:border-green-500/45 hover:bg-white/[0.06]"
-            >
-              <span className="text-xs uppercase tracking-[0.3em] text-green-500/90">
-                FAUST
-              </span>
-              <span className="mt-3 text-xl font-semibold text-[#F7F3EC]">
-                Conversational scam detection
-              </span>
-              <span className="mt-2 flex-1 text-sm leading-7 text-white/60">
-                Real-time, conversational protection against scams that no longer
-                look like scams.
-              </span>
-              <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#F7F3EC]">
-                Learn about FAUST
-                <span className="transition-transform duration-300 group-hover:translate-x-1">
-                  &rarr;
-                </span>
-              </span>
-            </Link>
+              tag="Protect"
+              name="FAUST"
+              title="Conversational scam detection"
+              desc="Real-time protection against scams that no longer look like scams — read right inside the conversation, as it happens."
+              chips={["Real-time", "Conversational", "On your side"]}
+              accent={{
+                text: "#2dd4bf",
+                border: "rgba(45,212,191,0.5)",
+                glow: "radial-gradient(circle at 50% 0%, rgba(45,212,191,0.22), transparent 70%)",
+                wash: "linear-gradient(160deg, rgba(45,212,191,0.10), transparent 60%)",
+              }}
+              motif={<FaustMotif reduce={reduce} />}
+            />
 
-            <Link
+            <ProductPanel
+              reduce={reduce}
+              delay={0.12}
               href="/products/osm"
-              className="group relative flex flex-col rounded-3xl border border-white/10 bg-white/[0.03] p-8 no-underline backdrop-blur-md transition-colors duration-300 hover:border-teal-400/45 hover:bg-white/[0.06]"
-            >
-              <span className="text-xs uppercase tracking-[0.3em] text-teal-400/80">
-                OSM
-              </span>
-              <span className="mt-3 text-xl font-semibold text-[#F7F3EC]">
-                Your private AI discussion feed
-              </span>
-              <span className="mt-2 flex-1 text-sm leading-7 text-white/60">
-                Turn your documents and ideas into posts debated by a room of AI
-                minds &mdash; kept entirely in your own Drive.
-              </span>
-              <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#F7F3EC]">
-                Learn about OSM
-                <span className="transition-transform duration-300 group-hover:translate-x-1">
-                  &rarr;
-                </span>
-              </span>
-            </Link>
+              tag="Amplify"
+              name="OSM"
+              expansion="One-Man Social Media"
+              title="Your private AI discussion feed"
+              desc="Turn your documents and ideas into posts debated by a room of AI minds — kept entirely in your own Drive."
+              chips={["Private", "In your Drive", "Multi-agent"]}
+              accent={{
+                text: "#d8b4fe",
+                border: "rgba(217,70,239,0.5)",
+                glow: "radial-gradient(circle at 50% 0%, rgba(168,85,247,0.22), transparent 70%)",
+                wash: "linear-gradient(160deg, rgba(217,70,239,0.10), transparent 60%)",
+              }}
+              motif={<OsmMotif reduce={reduce} />}
+            />
           </div>
-        </motion.div>
+        </div>
       </section>
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+ * Product panel — a cinematic card matching the hero's depth + accent light.
+ * Accent-colored bits use inline styles so each card can theme itself
+ * (teal for FAUST, violet for OSM) without dynamic Tailwind class names.
+ * ------------------------------------------------------------------------- */
+type Accent = { text: string; border: string; glow: string; wash: string };
+
+function ProductPanel({
+  reduce,
+  delay,
+  href,
+  tag,
+  name,
+  expansion,
+  title,
+  desc,
+  chips,
+  accent,
+  motif,
+}: {
+  reduce: boolean | null;
+  delay: number;
+  href: string;
+  tag: string;
+  name: string;
+  expansion?: string;
+  title: string;
+  desc: string;
+  chips: string[];
+  accent: Accent;
+  motif: React.ReactNode;
+}) {
+  return (
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 0.8, ease: EASE, delay }}
+      whileHover={reduce ? undefined : { y: -6 }}
+    >
+      <Link
+        href={href}
+        className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] p-8 no-underline backdrop-blur-md transition-colors duration-300"
+      >
+        {/* hover accent border */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-[2rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          style={{ boxShadow: `inset 0 0 0 1px ${accent.border}` }}
+        />
+        {/* ambient accent glow, ignites on hover */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -inset-16 opacity-25 blur-xl transition-opacity duration-500 group-hover:opacity-80"
+          style={{ background: accent.glow }}
+        />
+
+        {/* animated motif window */}
+        <div className="relative mb-7 overflow-hidden rounded-2xl border border-white/[0.06] bg-black/40">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{ background: accent.wash }}
+          />
+          <div className="relative aspect-[24/11]">{motif}</div>
+        </div>
+
+        {/* tag + name */}
+        <div className="relative flex items-center gap-3">
+          <span
+            className="rounded-full border px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em]"
+            style={{ color: accent.text, borderColor: accent.border }}
+          >
+            {tag}
+          </span>
+          <span
+            className="text-xs uppercase tracking-[0.3em]"
+            style={{ color: accent.text }}
+          >
+            {name}
+          </span>
+          {expansion && (
+            <span className="text-xs text-white/60">{expansion}</span>
+          )}
+        </div>
+
+        <h3 className="relative mt-4 text-2xl font-semibold text-[#F7F3EC]">
+          {title}
+        </h3>
+        <p className="relative mt-3 flex-1 text-sm leading-7 text-white/60">
+          {desc}
+        </p>
+
+        {/* feature chips */}
+        <div className="relative mt-6 flex flex-wrap gap-2">
+          {chips.map((chip) => (
+            <span
+              key={chip}
+              className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-white/55"
+            >
+              {chip}
+            </span>
+          ))}
+        </div>
+
+        <span className="relative mt-7 inline-flex items-center gap-2 text-sm font-medium text-[#F7F3EC]">
+          Learn about {name}
+          <span className="transition-transform duration-300 group-hover:translate-x-1">
+            &rarr;
+          </span>
+        </span>
+      </Link>
+    </motion.div>
+  );
+}
+
+/* FAUST — a live conversation being scanned, with a breathing shield-check. */
+function FaustMotif({ reduce }: { reduce: boolean | null }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 240 110"
+      className="absolute inset-0 h-full w-full"
+      fill="none"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <defs>
+        <linearGradient id="faustBeam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="rgba(45,212,191,0.45)" />
+          <stop offset="1" stopColor="rgba(45,212,191,0)" />
+        </linearGradient>
+      </defs>
+
+      {/* incoming message */}
+      <rect x="22" y="20" width="104" height="30" rx="13" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)" />
+      <rect x="36" y="30" width="62" height="4" rx="2" fill="rgba(255,255,255,0.28)" />
+      <rect x="36" y="38" width="40" height="4" rx="2" fill="rgba(255,255,255,0.15)" />
+
+      {/* outgoing (accent) message */}
+      <rect x="114" y="62" width="104" height="30" rx="13" fill="rgba(45,212,191,0.12)" stroke="rgba(45,212,191,0.4)" />
+      <rect x="128" y="72" width="52" height="4" rx="2" fill="rgba(153,246,228,0.7)" />
+      <rect x="128" y="80" width="34" height="4" rx="2" fill="rgba(153,246,228,0.4)" />
+
+      {/* scanning beam */}
+      <motion.g
+        animate={reduce ? undefined : { y: [-6, 92, -6] }}
+        transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+        style={{ opacity: 0.85 }}
+      >
+        <rect x="14" y="0" width="212" height="2" fill="rgba(45,212,191,0.8)" />
+        <rect x="14" y="2" width="212" height="16" fill="url(#faustBeam)" />
+      </motion.g>
+
+      {/* shield + check, breathing */}
+      <motion.g
+        animate={reduce ? undefined : { scale: [1, 1.08, 1], opacity: [0.85, 1, 0.85] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformBox: "fill-box", transformOrigin: "center" }}
+      >
+        <path
+          d="M204 12 l18 6 v11 c0 10 -8 15 -18 19 c-10 -4 -18 -9 -18 -19 v-11 z"
+          fill="rgba(45,212,191,0.18)"
+          stroke="rgba(45,212,191,0.85)"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M197 28 l5 5 l10 -11"
+          stroke="rgba(204,251,241,0.95)"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </motion.g>
+    </svg>
+  );
+}
+
+/* OSM — your post drops into a feed, and a room of AI agents talks back. */
+function OsmMotif({ reduce }: { reduce: boolean | null }) {
+  const comment = (i: number) =>
+    reduce
+      ? {}
+      : {
+          animate: { opacity: [0, 1, 1, 0], scale: [0.9, 1, 1, 0.9] },
+          transition: {
+            duration: 5,
+            repeat: Infinity,
+            ease: "easeInOut" as const,
+            times: [0, 0.12, 0.88, 1],
+            delay: 0.6 + i * 0.7,
+          },
+          style: { transformBox: "fill-box" as const, transformOrigin: "left center" },
+        };
+
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 240 110"
+      className="absolute inset-0 h-full w-full"
+      fill="none"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      {/* your original post */}
+      <rect x="24" y="12" width="152" height="38" rx="11" fill="rgba(255,255,255,0.05)" stroke="rgba(168,85,247,0.4)" />
+      <circle cx="41" cy="26" r="7.5" fill="rgba(217,70,239,0.55)" />
+      <rect x="55" y="21" width="44" height="4" rx="2" fill="rgba(255,255,255,0.3)" />
+      <rect x="55" y="29" width="28" height="4" rx="2" fill="rgba(255,255,255,0.15)" />
+      <rect x="36" y="40" width="128" height="4" rx="2" fill="rgba(216,180,254,0.45)" />
+
+      {/* agent comment 1 (fuchsia) */}
+      <motion.g {...comment(0)}>
+        <circle cx="62" cy="64" r="6.5" fill="rgba(217,70,239,0.75)" />
+        <rect x="75" y="55" width="121" height="19" rx="9.5" fill="rgba(168,85,247,0.12)" stroke="rgba(168,85,247,0.45)" />
+        <rect x="85" y="63" width="74" height="4" rx="2" fill="rgba(233,213,255,0.65)" />
+      </motion.g>
+
+      {/* agent comment 2 (violet) */}
+      <motion.g {...comment(1)}>
+        <circle cx="74" cy="92" r="6.5" fill="rgba(139,92,246,0.8)" />
+        <rect x="87" y="83" width="109" height="19" rx="9.5" fill="rgba(217,70,239,0.1)" stroke="rgba(217,70,239,0.45)" />
+        <rect x="97" y="91" width="58" height="4" rx="2" fill="rgba(245,208,254,0.65)" />
+      </motion.g>
+    </svg>
   );
 }
