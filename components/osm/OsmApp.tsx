@@ -494,7 +494,7 @@ function getRangeWarning(range: PageRange) {
   return "";
 }
 
-function App() {
+function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
   const [activePage, setActivePage] = useState<
     "feed" | "documents" | "agents" | "settings"
   >("feed");
@@ -1368,6 +1368,7 @@ function App() {
                   post={post}
                   agents={agents}
                   userUsername={settings.user_username}
+                  userAvatarUrl={userAvatarUrl}
                   comments={commentsByPostId[post.id] ?? []}
                   queueStatus={queueStatusByPostId[post.id]}
                   isProcessingQueue={Boolean(processingQueuePostIds[post.id])}
@@ -1457,6 +1458,7 @@ function PostCard({
   post,
   agents,
   userUsername,
+  userAvatarUrl,
   comments,
   queueStatus,
   isProcessingQueue,
@@ -1470,6 +1472,7 @@ function PostCard({
   post: Post;
   agents: Agent[];
   userUsername: string;
+  userAvatarUrl: string;
   comments: Comment[];
   queueStatus: CommentQueueStatus | undefined;
   isProcessingQueue: boolean;
@@ -1619,9 +1622,19 @@ function PostCard({
     <article className="card">
       <div className="post-header">
         <div className="post-author">
-          <span className="avatar" aria-hidden="true">
-            {(post.author_name || "?").trim().charAt(0).toUpperCase()}
-          </span>
+          {userAvatarUrl && post.author_username === userUsername ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="avatar avatar-img"
+              src={userAvatarUrl}
+              alt=""
+              aria-hidden="true"
+            />
+          ) : (
+            <span className="avatar" aria-hidden="true">
+              {(post.author_name || "?").trim().charAt(0).toUpperCase()}
+            </span>
+          )}
           <div className="meta">
             <span className="author-name">{post.author_name}</span>
             {post.author_username && (

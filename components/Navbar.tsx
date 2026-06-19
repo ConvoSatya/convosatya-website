@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState("");
 
   const pathname = usePathname();
   // Send users back to the area they signed in from: OSM, FAUST, or
@@ -57,7 +58,10 @@ export default function Navbar() {
     fetch("/api/session", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
-        if (!cancelled && data) setLoggedIn(Boolean(data.loggedIn));
+        if (!cancelled && data) {
+          setLoggedIn(Boolean(data.loggedIn));
+          setAvatarUrl(typeof data.avatar_url === "string" ? data.avatar_url : "");
+        }
       })
       .catch(() => {});
     return () => {
@@ -147,19 +151,28 @@ export default function Navbar() {
             <button
               type="button"
               aria-label="Account menu"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-[rgba(255,255,255,0.85)] transition hover:border-white/30 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 text-[rgba(255,255,255,0.85)] transition hover:border-white/30 hover:text-white"
             >
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 20c0-4 4-6 8-6s8 2 8 6" strokeLinecap="round" />
-              </svg>
+              {avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={avatarUrl}
+                  alt="Account"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <svg
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20c0-4 4-6 8-6s8 2 8 6" strokeLinecap="round" />
+                </svg>
+              )}
             </button>
 
             <div className="invisible absolute right-0 top-full z-50 pt-3 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">

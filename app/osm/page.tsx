@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import OsmApp from "@/components/osm/OsmApp";
-import { getSessionUsername, getDriveStatus } from "@/lib/auth";
+import { getSessionUsername, getDriveStatus, getAccount } from "@/lib/auth";
 import "./osm-scoped.css";
 
 export const metadata = {
@@ -16,6 +16,8 @@ export default async function OsmPage() {
 
   const drive = await getDriveStatus(username);
   const connected = Boolean(drive?.connected);
+  const account = await getAccount(username);
+  const userAvatarUrl = (account?.avatar_url as string) || "";
 
   return (
     <main className="flex h-screen flex-col bg-[#020617] text-white">
@@ -24,7 +26,7 @@ export default async function OsmPage() {
           className="osm-scope"
           style={{ flex: 1, minHeight: 0, overflow: "auto" }}
         >
-          <OsmApp />
+          <OsmApp userAvatarUrl={userAvatarUrl} />
         </div>
       ) : (
         <div className="flex flex-1 items-center justify-center px-6 py-16">

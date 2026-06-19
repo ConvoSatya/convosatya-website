@@ -1053,3 +1053,8 @@
 .osm-scope .onboard-nav button {
   min-width: 110px;
 }
+
+.osm-scope .avatar-img {
+  object-fit: cover;
+  background: none;
+}
