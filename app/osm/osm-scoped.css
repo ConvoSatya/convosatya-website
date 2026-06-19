@@ -1058,3 +1058,65 @@
   object-fit: cover;
   background: none;
 }
+
+/* ---- "Connect Drive" gate (warm OSM look) ---- */
+.osm-scope .osm-connect {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 64px;
+}
+.osm-scope .osm-connect-card {
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 26px;
+  padding: 36px 30px;
+  box-shadow: 0 22px 60px rgba(120, 72, 60, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.osm-scope .osm-connect-badge {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6f55a3;
+  background: rgba(183, 156, 224, 0.22);
+}
+.osm-scope .osm-connect-card h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.osm-scope .osm-connect-card p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  font-size: 15px;
+}
+.osm-scope .osm-connect-button {
+  display: block;
+  margin: 24px 0 14px;
+  padding: 14px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #44290a;
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  box-shadow: 0 10px 22px rgba(224, 142, 42, 0.34);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.osm-scope .osm-connect-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+.osm-scope .osm-connect-note {
+  font-size: 12.5px;
+  opacity: 0.85;
+}

@@ -29,28 +29,26 @@ export default async function OsmPage() {
           <OsmApp userAvatarUrl={userAvatarUrl} />
         </div>
       ) : (
-        <div className="flex flex-1 items-center justify-center px-6 py-16">
-          <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-8 text-center shadow-2xl shadow-black/30 backdrop-blur">
-            <div className="mb-4 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-4 py-2 text-sm font-medium text-[#2EC4B6]">
-              Google Drive
+        <div
+          className="osm-scope"
+          style={{ flex: 1, minHeight: 0, overflow: "auto" }}
+        >
+          <div className="osm-connect">
+            <div className="osm-connect-card">
+              <span className="osm-connect-badge">Google Drive</span>
+              <h1>Connect Drive to use OSM</h1>
+              <p>
+                OSM keeps your posts, agents, and documents in your own Google
+                Drive — nothing is stored on our servers. Connect your Drive
+                to get started.
+              </p>
+              <a className="osm-connect-button" href="/api/osm/drive/connect">
+                Connect Google Drive
+              </a>
+              <p className="osm-connect-note">
+                You can disconnect anytime from your account settings.
+              </p>
             </div>
-            <h1 className="text-2xl font-semibold text-white">
-              Connect Drive to use OSM
-            </h1>
-            <p className="mt-3 text-sm leading-7 text-slate-300">
-              OSM keeps your posts, agents, and documents in your own Google
-              Drive — nothing is stored on our servers. Connect your Drive to
-              get started.
-            </p>
-            <a
-              href="/api/osm/drive/connect"
-              className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-[#2EC4B6] px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd]"
-            >
-              Connect Google Drive
-            </a>
-            <p className="mt-4 text-xs leading-5 text-slate-500">
-              You can disconnect anytime from your account settings.
-            </p>
           </div>
         </div>
       )}

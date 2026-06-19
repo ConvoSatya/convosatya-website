@@ -8,6 +8,7 @@ export default function ChooseUsernameForm({
   suggested: string;
 }) {
   const [username, setUsername] = useState(suggested);
+  const [dateOfBirth, setDateOfBirth] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,12 +22,17 @@ export default function ChooseUsernameForm({
       return;
     }
 
+    if (!dateOfBirth) {
+      setError("Please enter your date of birth.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const response = await fetch("/api/auth/google/complete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: trimmed }),
+        body: JSON.stringify({ username: trimmed, date_of_birth: dateOfBirth }),
       });
       const data = await response.json();
       if (!response.ok || !data.ok) {
@@ -49,11 +55,11 @@ export default function ChooseUsernameForm({
           Almost there
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-white">
-          Choose a username
+          A couple of details
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-400">
-          This is your ConvoSatya username, and it&apos;s also your display name
-          in OSM. You can keep the suggestion or pick your own.
+          Pick your ConvoSatya username (also your display name in OSM) and
+          confirm your date of birth.
         </p>
       </div>
 
@@ -76,6 +82,21 @@ export default function ChooseUsernameForm({
           <p className="mt-1.5 text-xs text-slate-500">
             Lowercase letters, numbers, and underscores.
           </p>
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium text-slate-300">
+            Date of birth
+          </label>
+          <input
+            type="date"
+            autoComplete="bday"
+            value={dateOfBirth}
+            onChange={(event) => setDateOfBirth(event.target.value)}
+            max={new Date().toISOString().split("T")[0]}
+            className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none [color-scheme:dark] focus:border-[#2EC4B6]/60"
+            required
+          />
         </div>
 
         {error && (

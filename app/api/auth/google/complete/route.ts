@@ -27,6 +27,9 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const username = String(body.username || "").trim();
+    const dateOfBirth = body.date_of_birth
+      ? String(body.date_of_birth).trim()
+      : undefined;
     if (!username) {
       return NextResponse.json(
         { ok: false, message: "Username is required." },
@@ -40,7 +43,11 @@ export async function POST(request: NextRequest) {
         "Content-Type": "application/json",
         "x-faust-frontend-secret": FRONTEND_SHARED_SECRET,
       },
-      body: JSON.stringify({ pending_token: pendingToken, username }),
+      body: JSON.stringify({
+        pending_token: pendingToken,
+        username,
+        date_of_birth: dateOfBirth,
+      }),
     });
 
     const data = await backendResponse.json();
