@@ -137,6 +137,8 @@ type ApiKeySettingName =
 
 const API_BASE_URL = "/api/osm";
 
+const OSM_BRIDGE_DOWNLOAD_URL = "";
+
 function getUsernameError(username: string) {
   if (!username.trim()) {
     return "Username is required.";
@@ -3379,9 +3381,31 @@ function SettingsPage({
             <h3 className="context-title">Connect local Ollama</h3>
 
             <p className="settings-note">
-              To use local Ollama from convosatya.com, start OSM Local Bridge on your
+              To use local Ollama from convosatya.com, open OSM Local Bridge on your
               computer and paste its pairing token here.
             </p>
+
+            <div className="settings-test-panel">
+              {OSM_BRIDGE_DOWNLOAD_URL ? (
+                <a
+                  className="secondary-button"
+                  href={OSM_BRIDGE_DOWNLOAD_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Download OSM Bridge
+                </a>
+              ) : (
+                <button type="button" className="secondary-button" disabled>
+                  Download OSM Bridge — coming soon
+                </button>
+              )}
+
+              <p className="field-help">
+                OSM Bridge lets this website use Ollama running on your own computer. For
+                now, use the test build you already have.
+              </p>
+            </div>
 
             <div className="row">
               <label htmlFor="bridgeBaseUrl">OSM Bridge URL</label>
