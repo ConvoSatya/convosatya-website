@@ -2389,6 +2389,7 @@ function providerKeyName(provider: Provider): string {
     case "deepseek":
       return "DeepSeek";
     case "ollama":
+    case "ollama_cloud":
       return "Ollama Cloud";
     default:
       return "your AI provider";
@@ -2466,11 +2467,21 @@ function OnboardingWizard({
     const keyPatch: Partial<AppSettings> = {};
     if (mode === "api") {
       const key = apiKey.trim();
-      if (selectedModel.provider === "openai") keyPatch.openai_api_key = key;
-      else if (selectedModel.provider === "anthropic") keyPatch.anthropic_api_key = key;
-      else if (selectedModel.provider === "google") keyPatch.google_api_key = key;
-      else if (selectedModel.provider === "deepseek") keyPatch.deepseek_api_key = key;
-      else if (selectedModel.provider === "ollama") keyPatch.ollama_api_key = key;
+
+      if (selectedModel.provider === "openai") {
+        keyPatch.openai_api_key = key;
+      } else if (selectedModel.provider === "anthropic") {
+        keyPatch.anthropic_api_key = key;
+      } else if (selectedModel.provider === "google") {
+        keyPatch.google_api_key = key;
+      } else if (selectedModel.provider === "deepseek") {
+        keyPatch.deepseek_api_key = key;
+      } else if (
+        selectedModel.provider === "ollama" ||
+        selectedModel.provider === "ollama_cloud"
+      ) {
+        keyPatch.ollama_api_key = key;
+      }
     }
 
     onComplete({
