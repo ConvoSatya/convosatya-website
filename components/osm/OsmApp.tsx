@@ -168,6 +168,9 @@ function wait(milliseconds: number) {
 }
 
 const MODEL_OPTIONS: ModelOption[] = [
+  // -------------------------
+  // Local Ollama models
+  // -------------------------
   {
     label: "Qwen 3 8B",
     value: "qwen3:8b",
@@ -253,13 +256,112 @@ const MODEL_OPTIONS: ModelOption[] = [
     description: "Smaller local model for weaker machines.",
     isCloud: false,
   },
+
+  // -------------------------
+  // Ollama API versions of local models
+  // Same model tags, but provider is ollama_cloud and mode is api.
+  // -------------------------
   {
-    label: "DeepSeek V3.1 671B",
+    label: "Qwen 3 8B (Ollama API)",
+    value: "qwen3:8b",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Run Qwen 3 8B through the Ollama API instead of local Ollama.",
+    isCloud: true,
+  },
+  {
+    label: "Mistral Small 3.2 24B (Ollama API)",
+    value: "mistral-small3.2:24b",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Run Mistral Small 3.2 24B through the Ollama API instead of local Ollama.",
+    isCloud: true,
+  },
+  {
+    label: "Qwen3 14B (Ollama API)",
+    value: "qwen3:14b",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Run Qwen3 14B through the Ollama API instead of local Ollama.",
+    isCloud: true,
+  },
+  {
+    label: "DeepSeek R1 7B (Ollama API)",
+    value: "deepseek-r1:7b",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Run DeepSeek R1 7B through the Ollama API instead of local Ollama.",
+    isCloud: true,
+  },
+  {
+    label: "DeepSeek R1 14B (Ollama API)",
+    value: "deepseek-r1:14b",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Run DeepSeek R1 14B through the Ollama API instead of local Ollama.",
+    isCloud: true,
+  },
+  {
+    label: "Llama 3.1 8B (Ollama API)",
+    value: "llama3.1:8b",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Run Llama 3.1 8B through the Ollama API instead of local Ollama.",
+    isCloud: true,
+  },
+  {
+    label: "Llama 3.1 70B (Ollama API)",
+    value: "llama3.1:70b",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Run Llama 3.1 70B through the Ollama API instead of local Ollama.",
+    isCloud: true,
+  },
+  {
+    label: "Mistral 7B (Ollama API)",
+    value: "mistral:7b",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Run Mistral 7B through the Ollama API instead of local Ollama.",
+    isCloud: true,
+  },
+  {
+    label: "Mixtral 8x7B (Ollama API)",
+    value: "mixtral:8x7b",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Run Mixtral 8x7B through the Ollama API instead of local Ollama.",
+    isCloud: true,
+  },
+  {
+    label: "Gemma 3 4B (Ollama API)",
+    value: "gemma3:4b",
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Run Gemma 3 4B through the Ollama API instead of local Ollama.",
+    isCloud: true,
+  },
+
+  // -------------------------
+  // Ollama API cloud-only / large models
+  // -------------------------
+  {
+    label: "DeepSeek V3.1 671B (Ollama API)",
     value: "deepseek-v3.1:671b-cloud",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Cloud-backed Ollama model. If an Ollama Cloud API key is saved, OSM calls the Ollama Cloud API directly. If no key is saved, OSM falls back to local Ollama, which can still access this model for signed-in Ollama users.",
+      "Cloud-backed Ollama model. Requires an Ollama API key and runs through the Ollama API, not local Ollama.",
     isCloud: true,
   },
   {
@@ -272,6 +374,9 @@ const MODEL_OPTIONS: ModelOption[] = [
     isCloud: true,
   },
 
+  // -------------------------
+  // OpenAI API models
+  // -------------------------
   {
     label: "OpenAI GPT-5.4",
     value: "gpt-5.4",
@@ -327,6 +432,9 @@ const MODEL_OPTIONS: ModelOption[] = [
     isCloud: true,
   },
 
+  // -------------------------
+  // Anthropic API models
+  // -------------------------
   {
     label: "Claude Opus 4.5",
     value: "claude-opus-4-5",
@@ -350,16 +458,21 @@ const MODEL_OPTIONS: ModelOption[] = [
     value: "claude-haiku-4-5",
     provider: "anthropic",
     mode: "api",
-    description: "Cloud model. Faster, lighter Anthropic option for frequent generation.",
+    description:
+      "Cloud model. Faster, lighter Anthropic option for frequent generation.",
     isCloud: true,
   },
 
+  // -------------------------
+  // Google API models
+  // -------------------------
   {
     label: "Gemini 3 Pro Preview",
     value: "gemini-3-pro-preview",
     provider: "google",
     mode: "api",
-    description: "Premium cloud model. Stronger Gemini option for higher-quality generation.",
+    description:
+      "Premium cloud model. Stronger Gemini option for higher-quality generation.",
     isCloud: true,
   },
   {
@@ -367,10 +480,14 @@ const MODEL_OPTIONS: ModelOption[] = [
     value: "gemini-3-flash-preview",
     provider: "google",
     mode: "api",
-    description: "Cloud model. Faster Gemini option for cheaper, frequent post generation.",
+    description:
+      "Cloud model. Faster Gemini option for cheaper, frequent post generation.",
     isCloud: true,
   },
 
+  // -------------------------
+  // DeepSeek API models
+  // -------------------------
   {
     label: "DeepSeek Reasoner",
     value: "deepseek-reasoner",
@@ -2366,6 +2483,10 @@ function AgentCard({
   );
 }
 
+function getModelOptionKey(model: ModelOption): string {
+  return `${model.mode}:${model.provider}:${model.value}`;
+}
+
 function localTier(value: string): { label: string; ctx: number } {
   const m = value.match(/(\d+)x(\d+)b/i) || value.match(/(\d+)b/i);
   let billions = 0;
@@ -2431,7 +2552,7 @@ function OnboardingWizard({
 
   const models = mode === "api" ? apiModels : localModels;
   const selectedModel =
-    MODEL_OPTIONS.find((model) => model.value === modelValue) ?? models[0];
+    models.find((model) => model.value === modelValue) ?? models[0];
 
   function applyModelDefaults(nextMode: GenerationMode, value: string) {
     if (nextMode === "api") {
@@ -2569,7 +2690,7 @@ function OnboardingWizard({
                   return (
                     <button
                       type="button"
-                      key={model.value}
+                      key={getModelOptionKey(model)}
                       className={
                         model.value === modelValue
                           ? "model-item active"
@@ -2762,9 +2883,21 @@ function SettingsPage({
   isSavingSettings: boolean;
   saveSettings: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
-  const selectedModel = MODEL_OPTIONS.find(
-    (model) => model.value === settings.model_name
-  );
+  const selectedModel =
+    MODEL_OPTIONS.find(
+      (model) =>
+        model.value === settings.model_name &&
+        model.provider === settings.provider &&
+        model.mode === settings.generation_mode
+    ) ??
+    MODEL_OPTIONS.find(
+      (model) =>
+        model.value === settings.model_name &&
+        model.provider === settings.provider
+    ) ??
+    MODEL_OPTIONS.find((model) => model.value === settings.model_name);
+
+  const selectedModelKey = selectedModel ? getModelOptionKey(selectedModel) : "";
 
   return (
     <section className="card">
@@ -2779,10 +2912,10 @@ function SettingsPage({
           <label htmlFor="modelName">Which AI writes your posts</label>
           <select
             id="modelName"
-            value={settings.model_name}
+            value={selectedModelKey}
             onChange={(event) => {
               const selected = MODEL_OPTIONS.find(
-                (model) => model.value === event.target.value
+                (model) => getModelOptionKey(model) === event.target.value
               );
 
               if (!selected) {
@@ -2798,7 +2931,7 @@ function SettingsPage({
             }}
           >
             {MODEL_OPTIONS.map((model) => (
-              <option key={`${model.provider}-${model.value}`} value={model.value}>
+              <option key={getModelOptionKey(model)} value={getModelOptionKey(model)}>
                 {model.label} {model.isCloud ? "— online" : "— on your computer"}
               </option>
             ))}
