@@ -844,6 +844,95 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
   }, []);
 
+  async function processNextQueueJobWithBridge(postId: string) {
+    if (!settings.bridge_token.trim()) {
+      throw new Error(
+        "OSM Bridge token is missing. Open OSM Bridge, copy the token, and paste it in Settings."
+      );
+    }
+
+    const prepareResponse = await fetch(
+      `${API_BASE_URL}/posts/${postId}/comment-queue/prepare-next`,
+      {
+        method: "POST",
+      }
+    );
+
+    const prepared = await prepareResponse.json();
+
+    if (!prepareResponse.ok) {
+      throw new Error(
+        prepared.detail ?? "Failed to prepare local bridge comment."
+      );
+    }
+
+    if (prepared.status !== "ready") {
+      return prepared;
+    }
+
+    let rawResponse = "";
+
+    try {
+      rawResponse = await generateWithLocalBridge({
+        prompt: prepared.prompt,
+        modelName: prepared.model_name,
+        ollamaBaseUrl: prepared.ollama_base_url,
+        options: prepared.options ?? {},
+      });
+    } catch (err) {
+      const failResponse = await fetch(
+        `${API_BASE_URL}/posts/${postId}/comment-queue/fail`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            job_id: prepared.job_id,
+            error:
+              err instanceof Error
+                ? err.message
+                : "Local bridge comment generation failed.",
+          }),
+        }
+      );
+
+      const failed = await failResponse.json();
+
+      if (!failResponse.ok) {
+        throw new Error(
+          failed.detail ?? "Failed to update failed local bridge comment job."
+        );
+      }
+
+      return failed;
+    }
+
+    const completeResponse = await fetch(
+      `${API_BASE_URL}/posts/${postId}/comment-queue/complete`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          job_id: prepared.job_id,
+          raw_response: rawResponse,
+        }),
+      }
+    );
+
+    const completed = await completeResponse.json();
+
+    if (!completeResponse.ok) {
+      throw new Error(
+        completed.detail ?? "Failed to complete local bridge comment job."
+      );
+    }
+
+    return completed;
+  }
+
   async function processQueueForPost(postId: string) {
     setProcessingQueuePostIds((current) => ({
       ...current,
@@ -865,16 +954,27 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
           break;
         }
 
-        const response = await fetch(`${API_BASE_URL}/posts/${postId}/comment-queue/process-next`, {
-          method: "POST",
-        });
+        let data;
 
-        if (!response.ok) {
-          const data = await response.json();
-          throw new Error(data.detail ?? "Failed to process comment queue.");
+        if (isLocalOllamaSelected()) {
+          data = await processNextQueueJobWithBridge(postId);
+        } else {
+          const response = await fetch(
+            `${API_BASE_URL}/posts/${postId}/comment-queue/process-next`,
+            {
+              method: "POST",
+            }
+          );
+
+          if (!response.ok) {
+            const responseData = await response.json();
+            throw new Error(
+              responseData.detail ?? "Failed to process comment queue."
+            );
+          }
+
+          data = await response.json();
         }
-
-        const data = await response.json();
 
         if (data.status === "busy") {
           await wait(1500);
