@@ -135,6 +135,16 @@ type ApiKeySettingName =
   | "deepseek_api_key";
 
 const API_BASE_URL = "/api/osm";
+
+const REQUIRED_OSM_BRIDGE_VERSION = "0.3.0";
+
+const REQUIRED_OSM_BRIDGE_CAPABILITIES = [
+  "health",
+  "diagnostics",
+  "generate",
+  "pull",
+] as const;
+
 const OSM_BRIDGE_TOKEN_STORAGE_KEY = "osm_bridge_token";
 
 const OSM_BRIDGE_DOWNLOAD_URL = "";
@@ -630,6 +640,28 @@ function getRangeWarning(range: PageRange) {
   return "";
 }
 
+function compareSemanticVersions(left: string, right: string) {
+  const leftParts = left.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const rightParts = right.split(".").map((part) => Number.parseInt(part, 10) || 0);
+
+  const maxLength = Math.max(leftParts.length, rightParts.length);
+
+  for (let index = 0; index < maxLength; index += 1) {
+    const leftValue = leftParts[index] ?? 0;
+    const rightValue = rightParts[index] ?? 0;
+
+    if (leftValue > rightValue) {
+      return 1;
+    }
+
+    if (leftValue < rightValue) {
+      return -1;
+    }
+  }
+
+  return 0;
+}
+
 function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
   const [activePage, setActivePage] = useState<
     "feed" | "documents" | "agents" | "settings"
@@ -708,6 +740,53 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       window.localStorage.removeItem(OSM_BRIDGE_TOKEN_STORAGE_KEY);
     }
   }, [bridgeToken]);
+
+  async function requireCompatibleBridge() {
+    const bridgeBaseUrl =
+      settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
+
+    const response = await fetch(`${bridgeBaseUrl}/health`, {
+      method: "GET",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      throw new Error(
+        "OSM Bridge is not responding correctly. Please open the latest OSM Bridge and try again."
+      );
+    }
+
+    if (!data.version) {
+      throw new Error(
+        "Your OSM Bridge app is outdated. Please download the latest OSM Bridge to use Local Ollama."
+      );
+    }
+
+    if (
+      compareSemanticVersions(data.version, REQUIRED_OSM_BRIDGE_VERSION) < 0
+    ) {
+      throw new Error(
+        `Your OSM Bridge app is outdated. OSM requires version ${REQUIRED_OSM_BRIDGE_VERSION} or newer. You are using version ${data.version}. Please download the latest OSM Bridge.`
+      );
+    }
+
+    const capabilities = data.capabilities ?? {};
+
+    const missingCapabilities = REQUIRED_OSM_BRIDGE_CAPABILITIES.filter(
+      (capability) => capabilities[capability] !== true
+    );
+
+    if (missingCapabilities.length > 0) {
+      throw new Error(
+        `Your OSM Bridge app is missing required features: ${missingCapabilities.join(
+          ", "
+        )}. Please download the latest OSM Bridge.`
+      );
+    }
+
+    return data;
+  }
 
   async function createPost(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -1385,6 +1464,8 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     const bridgeBaseUrl =
       settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
 
+    await requireCompatibleBridge();
+      
     const response = await fetch(`${bridgeBaseUrl}/generate`, {
       method: "POST",
       headers: {
@@ -3327,6 +3408,9 @@ function SettingsPage({
     "success" | "error" | ""
   >("");
 
+  const [bridgeMissingModelName, setBridgeMissingModelName] = useState("");
+  const [isInstallingBridgeModel, setIsInstallingBridgeModel] = useState(false);
+
   const [isTestingGeneration, setIsTestingGeneration] = useState(false);
   const [generationTestMessage, setGenerationTestMessage] = useState("");
   const [generationTestStatus, setGenerationTestStatus] = useState<
@@ -3375,10 +3459,59 @@ function SettingsPage({
     }
   }
 
+  async function requireCompatibleBridge() {
+    const bridgeBaseUrl =
+      settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
+
+    const response = await fetch(`${bridgeBaseUrl}/health`, {
+      method: "GET",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      throw new Error(
+        "OSM Bridge is not responding correctly. Please open the latest OSM Bridge and try again."
+      );
+    }
+
+    if (!data.version) {
+      throw new Error(
+        "Your OSM Bridge app is outdated. Please download the latest OSM Bridge to use Local Ollama."
+      );
+    }
+
+    if (
+      compareSemanticVersions(data.version, REQUIRED_OSM_BRIDGE_VERSION) < 0
+    ) {
+      throw new Error(
+        `Your OSM Bridge app is outdated. OSM requires version ${REQUIRED_OSM_BRIDGE_VERSION} or newer. You are using version ${data.version}. Please download the latest OSM Bridge.`
+      );
+    }
+
+    const capabilities = data.capabilities ?? {};
+
+    const missingCapabilities = REQUIRED_OSM_BRIDGE_CAPABILITIES.filter(
+      (capability) => capabilities[capability] !== true
+    );
+
+    if (missingCapabilities.length > 0) {
+      throw new Error(
+        `Your OSM Bridge app is missing required features: ${missingCapabilities.join(
+          ", "
+        )}. Please download the latest OSM Bridge.`
+      );
+    }
+
+    return data;
+  }
+
+  
   async function testBridgeDiagnostics() {
     setIsTestingBridge(true);
     setBridgeTestMessage("");
     setBridgeTestStatus("");
+    setBridgeMissingModelName("");
 
     const bridgeBaseUrl =
       settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
@@ -3390,6 +3523,8 @@ function SettingsPage({
           "OSM Bridge token is missing. Open OSM Bridge, copy the token, and paste it here."
         );
       }
+
+      await requireCompatibleBridge();
 
       const response = await fetch(`${bridgeBaseUrl}/diagnostics`, {
         method: "POST",
@@ -3407,6 +3542,14 @@ function SettingsPage({
       const data = await response.json();
 
       if (!response.ok || !data.ok) {
+        if (data.model_installed === false && data.model) {
+          setBridgeMissingModelName(data.model);
+          throw new Error(
+            data.message ??
+              `Model '${data.model}' is not installed. You can install it from here.`
+          );
+        }
+
         throw new Error(
           data.message ??
             data.detail ??
@@ -3427,6 +3570,65 @@ function SettingsPage({
       );
     } finally {
       setIsTestingBridge(false);
+    }
+  }
+
+  async function installSelectedLocalModel() {
+    const bridgeBaseUrl =
+      settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
+
+    const modelToInstall = bridgeMissingModelName || settings.model_name;
+
+    setIsInstallingBridgeModel(true);
+    setBridgeTestStatus("");
+    setBridgeTestMessage(`Installing ${modelToInstall}. This may take a while...`);
+
+    try {
+      if (!bridgeToken.trim()) {
+        throw new Error(
+          "OSM Bridge token is missing. Open OSM Bridge, copy the token, and paste it here."
+        );
+      }
+
+      await requireCompatibleBridge();
+
+      const response = await fetch(`${bridgeBaseUrl}/pull`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-OSM-Bridge-Token": bridgeToken.trim(),
+        },
+        body: JSON.stringify({
+          model: modelToInstall,
+          ollama_base_url:
+            settings.ollama_base_url?.trim() || "http://127.0.0.1:11434",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(
+          data.message ?? data.detail ?? `Failed to install ${modelToInstall}.`
+        );
+      }
+
+      setBridgeTestStatus("success");
+      setBridgeTestMessage(
+        data.message ?? `Model '${modelToInstall}' installed successfully.`
+      );
+      setBridgeMissingModelName("");
+
+      await testBridgeDiagnostics();
+    } catch (err) {
+      setBridgeTestStatus("error");
+      setBridgeTestMessage(
+        err instanceof Error
+          ? err.message
+          : `Failed to install ${modelToInstall}.`
+      );
+    } finally {
+      setIsInstallingBridgeModel(false);
     }
   }
 
@@ -3608,6 +3810,26 @@ function SettingsPage({
                   </span>
                   <span>{bridgeTestMessage}</span>
                 </p>
+              )}
+
+              {bridgeMissingModelName && (
+                <div className="settings-test-panel">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={installSelectedLocalModel}
+                    disabled={isInstallingBridgeModel || isTestingBridge}
+                  >
+                    {isInstallingBridgeModel
+                      ? `Installing ${bridgeMissingModelName}...`
+                      : `Install ${bridgeMissingModelName}`}
+                  </button>
+
+                  <p className="field-help">
+                    This downloads the selected model into Ollama on your computer. Large
+                    models can take several minutes.
+                  </p>
+                </div>
               )}
             </div>
           </div>
