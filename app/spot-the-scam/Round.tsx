@@ -141,7 +141,7 @@ function Interlude({
         onClick={onReplay}
         className="mt-6 flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-[15px] font-bold text-violet-900 transition-transform duration-150 hover:scale-[1.03] active:scale-95"
       >
-        <RotateCcw className="h-4 w-4" /> Replay from Game 1
+        <RotateCcw className="h-4 w-4" /> Play again
       </button>
     </div>
   );
