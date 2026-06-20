@@ -82,7 +82,6 @@ type AppSettings = {
   max_local_context: number;
   ollama_base_url: string;
   bridge_base_url: string;
-  bridge_token: string;
   ollama_api_key: string;
   openai_api_key: string;
   anthropic_api_key: string;
@@ -136,6 +135,7 @@ type ApiKeySettingName =
   | "deepseek_api_key";
 
 const API_BASE_URL = "/api/osm";
+const OSM_BRIDGE_TOKEN_STORAGE_KEY = "osm_bridge_token";
 
 const OSM_BRIDGE_DOWNLOAD_URL = "";
 
@@ -677,7 +677,6 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     max_local_context: 8192,
     ollama_base_url: "http://127.0.0.1:11434",
     bridge_base_url: "http://127.0.0.1:17645",
-    bridge_token: "",
     ollama_api_key: "",
     openai_api_key: "",
     anthropic_api_key: "",
@@ -691,6 +690,24 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
   const [isCreatingPost, setIsCreatingPost] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [error, setError] = useState("");
+
+  const [bridgeToken, setBridgeToken] = useState(() => {
+    if (typeof window === "undefined") {
+      return "";
+    }
+
+    return window.localStorage.getItem(OSM_BRIDGE_TOKEN_STORAGE_KEY) ?? "";
+  });
+
+  useEffect(() => {
+    const trimmedToken = bridgeToken.trim();
+
+    if (trimmedToken) {
+      window.localStorage.setItem(OSM_BRIDGE_TOKEN_STORAGE_KEY, trimmedToken);
+    } else {
+      window.localStorage.removeItem(OSM_BRIDGE_TOKEN_STORAGE_KEY);
+    }
+  }, [bridgeToken]);
 
   async function createPost(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -847,7 +864,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
   }, []);
 
   async function processNextQueueJobWithBridge(postId: string) {
-    if (!settings.bridge_token.trim()) {
+    if (!bridgeToken.trim()) {
       throw new Error(
         "OSM Bridge token is missing. Open OSM Bridge, copy the token, and paste it in Settings."
       );
@@ -932,7 +949,96 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       );
     }
 
+    if (completed.status === "completed" && completed.comment) {
+      await updateMemoryWithLocalBridge(postId, completed.comment);
+    }
+
     return completed;
+
+  }
+
+  async function runLocalBridgeMemoryStep({
+    postId,
+    commentId,
+    preparePath,
+    completePath,
+  }: {
+    postId: string;
+    commentId: string;
+    preparePath: string;
+    completePath: string;
+  }) {
+    const prepareResponse = await fetch(`${API_BASE_URL}${preparePath}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        comment_id: commentId,
+      }),
+    });
+
+    const prepared = await prepareResponse.json();
+
+    if (!prepareResponse.ok) {
+      throw new Error(prepared.detail ?? "Failed to prepare memory update.");
+    }
+
+    if (prepared.status !== "ready") {
+      return prepared;
+    }
+
+    const rawResponse = await generateWithLocalBridge({
+      prompt: prepared.prompt,
+      modelName: prepared.model_name,
+      ollamaBaseUrl: prepared.ollama_base_url,
+      options: prepared.options ?? {},
+    });
+
+    const completeResponse = await fetch(`${API_BASE_URL}${completePath}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        comment_id: commentId,
+        raw_response: rawResponse,
+      }),
+    });
+
+    const completed = await completeResponse.json();
+
+    if (!completeResponse.ok) {
+      throw new Error(completed.detail ?? "Failed to complete memory update.");
+    }
+
+    return completed;
+  }
+
+  async function updateMemoryWithLocalBridge(postId: string, comment: Comment) {
+    if (!isLocalOllamaSelected()) {
+      return;
+    }
+
+    try {
+      await runLocalBridgeMemoryStep({
+        postId,
+        commentId: comment.id,
+        preparePath: `/posts/${postId}/memory/global-summary/prepare`,
+        completePath: `/posts/${postId}/memory/global-summary/complete`,
+      });
+
+      if (comment.author_type === "agent") {
+        await runLocalBridgeMemoryStep({
+          postId,
+          commentId: comment.id,
+          preparePath: `/posts/${postId}/memory/agent-state/prepare`,
+          completePath: `/posts/${postId}/memory/agent-state/complete`,
+        });
+      }
+    } catch (err) {
+      console.warn("Local bridge memory update failed:", err);
+    }
   }
 
   async function processQueueForPost(postId: string) {
@@ -1065,6 +1171,10 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         ...current,
         [postId]: [...(current[postId] ?? []), createdComment],
       }));
+
+      if (isLocalOllamaSelected()) {
+        await updateMemoryWithLocalBridge(postId, createdComment);
+      }
 
       await loadQueueStatus(postId);
       await processQueueForPost(postId);
@@ -1279,7 +1389,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-OSM-Bridge-Token": settings.bridge_token.trim(),
+        "X-OSM-Bridge-Token": bridgeToken.trim(),
       },
       body: JSON.stringify({
         model: modelName,
@@ -1326,7 +1436,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       let createdPost: Post;
 
       if (isLocalOllamaSelected()) {
-        if (!settings.bridge_token.trim()) {
+        if (!bridgeToken.trim()) {
           throw new Error(
             "OSM Bridge token is missing. Open OSM Bridge, copy the token, and paste it in Settings."
           );
@@ -1774,11 +1884,13 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
         {activePage === "settings" && (
           <SettingsPage
-            settings={settings}
-            setSettings={setSettings}
-            isSavingSettings={isSavingSettings}
-            saveSettings={saveSettings}
-          />
+          settings={settings}
+          setSettings={setSettings}
+          bridgeToken={bridgeToken}
+          setBridgeToken={setBridgeToken}
+          isSavingSettings={isSavingSettings}
+          saveSettings={saveSettings}
+        />
         )}
         </div>
       </main>
@@ -2914,7 +3026,6 @@ function OnboardingWizard({
       max_parallel_agent_generations: parallel,
       ollama_base_url: initial.ollama_base_url || "http://127.0.0.1:11434",
       bridge_base_url: initial.bridge_base_url || "http://127.0.0.1:17645",
-      bridge_token: initial.bridge_token || "",
       max_local_context: context,
       onboarding_completed: true,
     });
@@ -3174,11 +3285,15 @@ function OnboardingWizard({
 function SettingsPage({
   settings,
   setSettings,
+  bridgeToken,
+  setBridgeToken,
   isSavingSettings,
   saveSettings,
 }: {
   settings: AppSettings;
   setSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
+  bridgeToken: string;
+  setBridgeToken: React.Dispatch<React.SetStateAction<string>>;
   isSavingSettings: boolean;
   saveSettings: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
@@ -3263,11 +3378,18 @@ function SettingsPage({
       settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
 
     try {
+
+      if (!bridgeToken.trim()) {
+        throw new Error(
+          "OSM Bridge token is missing. Open OSM Bridge, copy the token, and paste it here."
+        );
+      }
+
       const response = await fetch(`${bridgeBaseUrl}/diagnostics`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "X-OSM-Bridge-Token": settings.bridge_token.trim(),
+          "X-OSM-Bridge-Token": bridgeToken.trim(),
         },
         body: JSON.stringify({
           model: settings.model_name,
@@ -3428,14 +3550,9 @@ function SettingsPage({
               <input
                 id="bridgeToken"
                 type="password"
-                value={settings.bridge_token}
-                onChange={(event) =>
-                  setSettings((current) => ({
-                    ...current,
-                    bridge_token: event.target.value,
-                  }))
-                }
-                placeholder="Paste the token printed by OSM Local Bridge"
+                value={bridgeToken}
+                onChange={(event) => setBridgeToken(event.target.value)}
+                placeholder="Paste the token shown in OSM Local Bridge"
               />
             </div>
 
