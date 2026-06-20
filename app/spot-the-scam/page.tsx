@@ -4,8 +4,8 @@ import Round from "./Round";
 // Standalone growth experiment — intentionally renders WITHOUT the site Navbar
 // or Footer to keep the game immersive and fully isolated from existing flows.
 //
-// NOTE: Round 1 currently chains 2 of 5 mini-games (Tap the Red Flag → Safe or
-// Scam), then shows an interim screen. Games 3–5 + rank/share are next.
+// Flow: premium Landing title card → tap Play → Round 1 chains all 5 mini-games
+// → interim screen. Rank + shareable score card are the next step.
 export const metadata: Metadata = {
   title: "Spot The Scam | ConvoSatya",
   description:

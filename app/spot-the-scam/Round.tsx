@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Zap, Flame, RotateCcw } from "lucide-react";
 import type { GameProps, GameResult } from "./types";
+import Landing from "./Landing";
 import TapTheRedFlag from "./games/TapTheRedFlag";
 import SafeOrScam from "./games/SafeOrScam";
 import WhatHappensNext from "./games/WhatHappensNext";
@@ -24,7 +25,10 @@ const GAMES: React.ComponentType<GameProps>[] = [
 ];
 const ROUND_SIZE = 5; // a full round will have 5 games
 
+type Phase = "landing" | "playing";
+
 export default function Round() {
+  const [phase, setPhase] = useState<Phase>("landing");
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -43,6 +47,15 @@ export default function Round() {
     setStreak(0);
     setCorrect(0);
   };
+
+  // Title card first — the game no longer cold-opens into Game 1.
+  if (phase === "landing") {
+    return (
+      <Shell>
+        <Landing onStart={() => setPhase("playing")} />
+      </Shell>
+    );
+  }
 
   const ActiveGame = index < GAMES.length ? GAMES[index] : null;
 

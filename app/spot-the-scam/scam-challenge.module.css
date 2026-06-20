@@ -184,6 +184,50 @@
   100% { opacity: 0; transform: translateY(-26px) scale(1); }
 }
 
+/* ── Landing screen ───────────────────────────────────────────────────── */
+
+/* Soft radiating glow behind the hero emblem. */
+.emblemGlow {
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.55), transparent 70%);
+  filter: blur(18px);
+  animation: scEmblemGlow 3.2s ease-in-out infinite;
+}
+@keyframes scEmblemGlow {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+/* Radar ping rings radiating from the hero emblem. */
+.pingRing {
+  animation: scPing 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.pingDelay {
+  animation-delay: 1.3s;
+}
+@keyframes scPing {
+  0% { opacity: 0.8; transform: scale(0.8); }
+  80%, 100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* "FREE" sticker on the Play button — a subtle attention wiggle. */
+.freeTag {
+  animation: scFreeTag 2.4s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes scFreeTag {
+  0%, 92%, 100% { transform: rotate(8deg) scale(1); }
+  46% { transform: rotate(8deg) scale(1.12); }
+}
+
+/* Faint scam bubbles drifting in the background. */
+.floatBubble {
+  animation: scBubbleDrift 7s ease-in-out infinite;
+}
+@keyframes scBubbleDrift {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(-12px); opacity: 0.9; }
+}
+
 /* Low-time urgency pulse on the timer. */
 .timerPulse {
   animation: scTimerPulse 0.7s ease-in-out infinite;
@@ -207,7 +251,11 @@
   .pop,
   .flagWin,
   .floatUp,
-  .timerPulse {
+  .timerPulse,
+  .emblemGlow,
+  .pingRing,
+  .floatBubble,
+  .freeTag {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Clock, ArrowRight, Check, ShieldCheck, AlertTriangle, Flame } from "lucide-react";
+import { Clock, ArrowRight, Check, ShieldCheck, AlertTriangle, Flame, Zap } from "lucide-react";
 import type { GameProps } from "../types";
 import styles from "../scam-challenge.module.css";
 
@@ -30,10 +30,11 @@ const COMBO_BONUS = 30;
 const PASS_MARK = 3;
 
 type Choice = "safe" | "scam";
-type Status = "playing" | "finished";
+// "intro" gates the clock so players are warned it's rapid-fire BEFORE it ticks.
+type Status = "intro" | "playing" | "finished";
 
 export default function LightningRound({ streak, onComplete }: GameProps) {
-  const [status, setStatus] = useState<Status>("playing");
+  const [status, setStatus] = useState<Status>("intro");
   const [timeLeft, setTimeLeft] = useState(TOTAL_MS);
   const [idx, setIdx] = useState(0);
   const [results, setResults] = useState<("correct" | "wrong")[]>([]);
@@ -107,6 +108,41 @@ export default function LightningRound({ streak, onComplete }: GameProps) {
   const passed = correctCount >= PASS_MARK;
   const finish = () => onComplete({ correct: passed, points: passed ? gain : correctCount * PER_CORRECT });
   const current = SCENARIOS[idx];
+
+  // ── Intro ────────────────────────────────────────────────────────────────
+  // Warn the player it's rapid-fire BEFORE the clock starts. The timer only
+  // begins once they tap "I'm ready", so nobody is caught off guard.
+  if (status === "intro") {
+    return (
+      <div className={`${styles.pop} flex flex-col items-center text-center`}>
+        <span className="flex h-20 w-20 items-center justify-center rounded-[1.5rem] bg-gradient-to-br from-[#FBBF24] to-[#FB7185] shadow-[0_14px_40px_-8px_rgba(251,191,36,0.7)] ring-1 ring-white/25">
+          <Zap className="h-10 w-10 fill-white text-white" strokeWidth={2} />
+        </span>
+
+        <h1 className="mt-6 text-4xl font-black tracking-tight text-white">Lightning Round</h1>
+        <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-violet-100/75">
+          <span className="font-bold text-[#FBBF24]">5 messages back-to-back</span>, one shared
+          15-second clock. Tap <span className="font-semibold text-emerald-300">Safe</span> or{" "}
+          <span className="font-semibold text-rose-300">Scam</span> as fast as you can — speed
+          builds your combo.
+        </p>
+
+        <div className="mt-5 flex items-center gap-2 rounded-full bg-[#FBBF24]/15 px-4 py-2 text-sm font-bold text-[#FBBF24]">
+          <Flame className="h-4 w-4" />
+          Don't overthink it. Go fast.
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setStatus("playing")}
+          className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-extrabold text-violet-900 transition-transform duration-150 hover:scale-[1.02] active:scale-95"
+        >
+          I'm ready
+          <Zap className="h-4 w-4 fill-violet-900" />
+        </button>
+      </div>
+    );
+  }
 
   // ── Finished ───────────────────────────────────────────────────────────────
   if (status === "finished") {
