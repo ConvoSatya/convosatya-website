@@ -3334,9 +3334,15 @@ function SettingsPage({
   >("");
 
   async function testGenerationConnection() {
+    if (isLocalOllama) {
+      setGenerationTestStatus("error");
+      setGenerationTestMessage(
+        "Use Test local bridge for Local Ollama. The hosted backend cannot test your computer's local Ollama directly."
+      );
+      return;
+    }
+
     setIsTestingGeneration(true);
-    setGenerationTestMessage("");
-    setGenerationTestStatus("");
 
     try {
       const response = await fetch(`${API_BASE_URL}/settings/test-generation`, {
@@ -3468,35 +3474,37 @@ function SettingsPage({
             {selectedModel.description}{" "}
             {selectedModel.isCloud
               ? "Runs online, so it may have usage limits or costs, and your document text is sent to the provider."
-              : "Runs on your own computer. Make sure it is installed before you generate posts."}
+              : "Runs on your own computer through OSM Bridge. Make sure OSM Bridge, Ollama, and the selected model are ready before you generate posts."}
           </p>
         )}
 
-        <div className="settings-test-panel">
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={testGenerationConnection}
-            disabled={isTestingGeneration}
-          >
-            {isTestingGeneration ? "Testing AI..." : "Test AI connection"}
-          </button>
-
-          {generationTestMessage && (
-            <p
-              className={
-                generationTestStatus === "success"
-                  ? "field-help test-message success-text"
-                  : "field-help test-message error-text"
-              }
+        {!isLocalOllama && (
+          <div className="settings-test-panel">
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={testGenerationConnection}
+              disabled={isTestingGeneration}
             >
-              <span aria-hidden="true">
-                {generationTestStatus === "success" ? "✓" : "⚠"}
-              </span>
-              <span>{generationTestMessage}</span>
-            </p>
-          )}
-        </div>
+              {isTestingGeneration ? "Testing AI..." : "Test AI connection"}
+            </button>
+
+            {generationTestMessage && (
+              <p
+                className={
+                  generationTestStatus === "success"
+                    ? "field-help test-message success-text"
+                    : "field-help test-message error-text"
+                }
+              >
+                <span aria-hidden="true">
+                  {generationTestStatus === "success" ? "✓" : "⚠"}
+                </span>
+                <span>{generationTestMessage}</span>
+              </p>
+            )}
+          </div>
+        )}
 
         {isLocalOllama && (
           <div className="api-key-panel">
