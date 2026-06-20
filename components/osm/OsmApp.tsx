@@ -125,6 +125,13 @@ type ModelOption = {
 
 type PostLength = "short" | "long" | "detailed";
 
+type ApiKeySettingName =
+  | "ollama_api_key"
+  | "openai_api_key"
+  | "anthropic_api_key"
+  | "google_api_key"
+  | "deepseek_api_key";
+
 const API_BASE_URL = "/api/osm";
 
 function getUsernameError(username: string) {
@@ -2517,6 +2524,65 @@ function providerKeyName(provider: Provider): string {
   }
 }
 
+function getApiKeyFieldConfig(provider: Provider): {
+  id: string;
+  label: string;
+  settingName: ApiKeySettingName;
+  placeholder: string;
+  help: string;
+} | null {
+  switch (provider) {
+    case "ollama_cloud":
+      return {
+        id: "ollamaApiKey",
+        label: "Ollama API key",
+        settingName: "ollama_api_key",
+        placeholder: "Paste your Ollama API key",
+        help: "Required for Ollama API models. Local Ollama models do not use this key.",
+      };
+
+    case "openai":
+      return {
+        id: "openaiApiKey",
+        label: "OpenAI key",
+        settingName: "openai_api_key",
+        placeholder: "Paste your OpenAI key",
+        help: "Required for OpenAI models.",
+      };
+
+    case "anthropic":
+      return {
+        id: "anthropicApiKey",
+        label: "Anthropic (Claude) key",
+        settingName: "anthropic_api_key",
+        placeholder: "Paste your Anthropic key",
+        help: "Required for Claude models.",
+      };
+
+    case "google":
+      return {
+        id: "googleApiKey",
+        label: "Google (Gemini) key",
+        settingName: "google_api_key",
+        placeholder: "Paste your Google AI Studio key",
+        help: "Required for Gemini models.",
+      };
+
+    case "deepseek":
+      return {
+        id: "deepseekApiKey",
+        label: "DeepSeek key",
+        settingName: "deepseek_api_key",
+        placeholder: "Paste your DeepSeek key",
+        help: "Required for DeepSeek models.",
+      };
+
+    case "ollama":
+    default:
+      return null;
+  }
+}
+
 const ONBOARD_STEPS: { title: string; sub: string }[] = [
   { title: "Welcome to OSM", sub: "Your private feed where AI agents react to your ideas. Let's tune it to you — about a minute." },
   { title: "How should your AI run?", sub: "OSM uses AI to write posts and comments. Pick where that AI runs." },
@@ -2899,6 +2965,11 @@ function SettingsPage({
 
   const selectedModelKey = selectedModel ? getModelOptionKey(selectedModel) : "";
 
+  const apiKeyField =
+    settings.generation_mode === "api"
+      ? getApiKeyFieldConfig(settings.provider)
+      : null;
+
   return (
     <section className="card">
       <h2>Settings</h2>
@@ -2947,94 +3018,32 @@ function SettingsPage({
           </p>
         )}
 
-        {settings.generation_mode === "api" && (
+        {apiKeyField && (
           <div className="api-key-panel">
             <h3 className="context-title">Connect your AI account</h3>
 
             <p className="settings-note">
-              Paste the key for the service your chosen AI uses. Your key is
+              Paste the key for {providerKeyName(settings.provider)}. Your key is
               saved only for your account.
             </p>
 
             <div className="row">
-              <label htmlFor="ollamaApiKey">Ollama Cloud key</label>
+              <label htmlFor={apiKeyField.id}>{apiKeyField.label}</label>
               <input
-                id="ollamaApiKey"
+                id={apiKeyField.id}
                 type="password"
-                value={settings.ollama_api_key}
+                value={settings[apiKeyField.settingName]}
                 onChange={(event) =>
                   setSettings((current) => ({
                     ...current,
-                    ollama_api_key: event.target.value,
+                    [apiKeyField.settingName]: event.target.value,
                   }))
                 }
-                placeholder="Paste your key"
+                placeholder={apiKeyField.placeholder}
               />
             </div>
 
-            <div className="row">
-              <label htmlFor="openaiApiKey">OpenAI key</label>
-              <input
-                id="openaiApiKey"
-                type="password"
-                value={settings.openai_api_key}
-                onChange={(event) =>
-                  setSettings((current) => ({
-                    ...current,
-                    openai_api_key: event.target.value,
-                  }))
-                }
-                placeholder="Paste your key"
-              />
-            </div>
-
-            <div className="row">
-              <label htmlFor="anthropicApiKey">Anthropic (Claude) key</label>
-              <input
-                id="anthropicApiKey"
-                type="password"
-                value={settings.anthropic_api_key}
-                onChange={(event) =>
-                  setSettings((current) => ({
-                    ...current,
-                    anthropic_api_key: event.target.value,
-                  }))
-                }
-                placeholder="Paste your key"
-              />
-            </div>
-
-            <div className="row">
-              <label htmlFor="googleApiKey">Google (Gemini) key</label>
-              <input
-                id="googleApiKey"
-                type="password"
-                value={settings.google_api_key}
-                onChange={(event) =>
-                  setSettings((current) => ({
-                    ...current,
-                    google_api_key: event.target.value,
-                  }))
-                }
-                placeholder="Paste your key"
-              />
-            </div>
-
-            <div className="row">
-              <label htmlFor="deepseekApiKey">DeepSeek key</label>
-              <input
-                id="deepseekApiKey"
-                type="password"
-                value={settings.deepseek_api_key}
-                onChange={(event) =>
-                  setSettings((current) => ({
-                    ...current,
-                    deepseek_api_key: event.target.value,
-                  }))
-                }
-                placeholder="Paste your key"
-              />
-            </div>
+            <p className="field-help">{apiKeyField.help}</p>
           </div>
         )}
 
