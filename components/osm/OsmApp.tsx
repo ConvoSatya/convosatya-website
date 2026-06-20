@@ -1155,6 +1155,59 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
   }
 
+  function isLocalOllamaSelected() {
+    return settings.provider === "ollama" && settings.generation_mode === "local";
+  }
+
+  async function generateWithLocalBridge({
+    prompt,
+    modelName,
+    ollamaBaseUrl,
+    options,
+  }: {
+    prompt: string;
+    modelName: string;
+    ollamaBaseUrl: string;
+    options: Record<string, unknown>;
+  }) {
+    const bridgeBaseUrl =
+      settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
+
+    const response = await fetch(`${bridgeBaseUrl}/generate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-OSM-Bridge-Token": settings.bridge_token.trim(),
+      },
+      body: JSON.stringify({
+        model: modelName,
+        prompt,
+        stream: false,
+        options,
+        ollama_base_url: ollamaBaseUrl || "http://127.0.0.1:11434",
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.detail ??
+          "Local bridge generation failed. Make sure OSM Bridge and Ollama are running."
+      );
+    }
+
+    const generatedText =
+      typeof data.response === "string" ? data.response.trim() : "";
+
+    if (!generatedText) {
+      throw new Error("The local model returned an empty post. Try again.");
+    }
+
+    return generatedText;
+  }
+
+
   async function createAgentPost(
     agentId: string,
     documentId: string,
@@ -1168,23 +1221,84 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     setError("");
 
     try {
-      const response = await fetch(`${API_BASE_URL}/agents/${agentId}/posts`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          document_id: documentId,
-          post_length: postLength,
-        }),
-      });
+      let createdPost: Post;
 
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.detail ?? "Failed to create agent post.");
+      if (isLocalOllamaSelected()) {
+        if (!settings.bridge_token.trim()) {
+          throw new Error(
+            "OSM Bridge token is missing. Open OSM Bridge, copy the token, and paste it in Settings."
+          );
+        }
+
+        const prepareResponse = await fetch(
+          `${API_BASE_URL}/agents/${agentId}/posts/prepare`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              document_id: documentId,
+              post_length: postLength,
+            }),
+          }
+        );
+
+        const prepared = await prepareResponse.json();
+
+        if (!prepareResponse.ok) {
+          throw new Error(
+            prepared.detail ?? "Failed to prepare local agent post."
+          );
+        }
+
+        const generatedBody = await generateWithLocalBridge({
+          prompt: prepared.prompt,
+          modelName: prepared.model_name,
+          ollamaBaseUrl: prepared.ollama_base_url,
+          options: prepared.options ?? {},
+        });
+
+        const completeResponse = await fetch(
+          `${API_BASE_URL}/agents/${agentId}/posts/complete`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              document_id: documentId,
+              post_length: postLength,
+              body: generatedBody,
+            }),
+          }
+        );
+
+        if (!completeResponse.ok) {
+          const data = await completeResponse.json();
+          throw new Error(data.detail ?? "Failed to save local agent post.");
+        }
+
+        createdPost = await completeResponse.json();
+      } else {
+        const response = await fetch(`${API_BASE_URL}/agents/${agentId}/posts`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            document_id: documentId,
+            post_length: postLength,
+          }),
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.detail ?? "Failed to create agent post.");
+        }
+
+        createdPost = await response.json();
       }
-
-      const createdPost = await response.json();
 
       setPosts((currentPosts) => [createdPost, ...currentPosts]);
       setCommentsByPostId((current) => ({
@@ -1201,6 +1315,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
   }
 
+  
   async function saveSettings(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
