@@ -147,7 +147,7 @@ const REQUIRED_OSM_BRIDGE_CAPABILITIES = [
 
 const OSM_BRIDGE_TOKEN_STORAGE_KEY = "osm_bridge_token";
 
-const OSM_BRIDGE_DOWNLOAD_URL = "";
+const OSM_BRIDGE_DOWNLOAD_URL = "https://github.com/ConvoSatya/osm-bridge-download/releases/tag/v0.3.0";
 
 function getUsernameError(username: string) {
   if (!username.trim()) {
@@ -3546,7 +3546,7 @@ function SettingsPage({
           setBridgeMissingModelName(data.model);
           throw new Error(
             data.message ??
-              `Model '${data.model}' is not installed. You can install it from here.`
+              `Model '${data.model}' is not installed. Click Install ${data.model} below to download it into Ollama.`
           );
         }
 
@@ -3718,20 +3718,14 @@ function SettingsPage({
             </p>
 
             <div className="settings-test-panel">
-              {OSM_BRIDGE_DOWNLOAD_URL ? (
-                <a
-                  className="secondary-button"
-                  href={OSM_BRIDGE_DOWNLOAD_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Download OSM Bridge
-                </a>
-              ) : (
-                <button type="button" className="secondary-button" disabled>
-                  Download OSM Bridge — coming soon
-                </button>
-              )}
+              <a
+                className="bridge-download-button"
+                href={OSM_BRIDGE_DOWNLOAD_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span>Download OSM Bridge</span>
+              </a>
 
               <p className="field-help">
                 OSM Bridge lets this website use Ollama running on your own computer. For
@@ -3781,11 +3775,8 @@ function SettingsPage({
                 placeholder="http://127.0.0.1:11434"
               />
             </div>
-
-            <p className="field-help">
-              Use a different Ollama URL only if Ollama runs on another localhost port,
-              such as http://127.0.0.1:11435.
-            </p>
+            
+            <br></br>
 
             <div className="settings-test-panel">
               <button
@@ -3826,8 +3817,7 @@ function SettingsPage({
                   </button>
 
                   <p className="field-help">
-                    This downloads the selected model into Ollama on your computer. Large
-                    models can take several minutes.
+                    Download and installation of large models can take several minutes.
                   </p>
                 </div>
               )}

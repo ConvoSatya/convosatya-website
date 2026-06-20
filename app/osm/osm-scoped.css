@@ -1160,3 +1160,41 @@
 .error-text {
   color: #f87171;
 }
+
+.osm-scope .bridge-download-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: fit-content;
+  min-height: 44px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  color: #f0ebe6;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(224, 142, 42, 0.32);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.osm-scope .bridge-download-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+  text-decoration: none;
+}
+
+.osm-scope .bridge-download-button:active {
+  transform: translateY(0);
+}
+
+.osm-scope .bridge-download-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
