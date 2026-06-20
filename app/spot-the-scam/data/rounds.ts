@@ -1,9 +1,13 @@
 import type { GameStep } from "../types";
 
 // Round content. Each round is a themed set of mini-game steps with escalating
-// difficulty and an age/scam focus. Round 1 mirrors the original scenarios; more
-// rounds layer on top. The orchestrator walks ROUNDS in order, carrying score +
-// streak across them.
+// difficulty and an age/scam focus. The orchestrator walks ROUNDS in order,
+// carrying score + streak across them.
+//
+// Content is US-centric but globally relatable: USD amounts and only widely
+// recognized references (Amazon, PayPal, Zelle, USPS, Netflix, Microsoft, IRS,
+// Social Security). No country-specific banks, apps, or currency — the scam
+// PATTERNS are universal; only the dressing is localized.
 
 export interface RoundDef {
   /** 1-based round number, shown in the HUD + intro. */
@@ -43,11 +47,11 @@ export const ROUNDS: RoundDef[] = [
       {
         kind: "safe-scam",
         content: {
-          sender: "Unknown number",
-          text: "Your parcel is held at the depot. Pay the ₹25 customs fee within 2 hours or it returns to sender: track-courier-fee.in",
+          sender: "USPS",
+          text: "USPS: Your package is on hold due to an unpaid delivery fee of $1.99. Pay within 12 hours or it returns to sender: usps-redelivery.com",
           isScam: true,
           explain:
-            "Couriers don't collect 'customs fees' by SMS link, and the 2-hour clock is pure pressure. Classic delivery scam.",
+            "The postal service doesn't text you to collect a small fee through a link, and the countdown is pure pressure. Classic 'smishing' delivery scam.",
         },
       },
       {
@@ -71,11 +75,11 @@ export const ROUNDS: RoundDef[] = [
         kind: "lightning",
         content: {
           scenarios: [
-            { id: "l1", text: "Your OTP is 458921. Share it with our agent to verify.", isScam: true },
+            { id: "l1", text: "Your verification code is 458921. Share it with our agent to confirm your identity.", isScam: true },
             { id: "l2", text: "Amazon: Your order #402-118 has shipped. Track it in the app.", isScam: false },
-            { id: "l3", text: "URGENT: Click to claim your ₹10,000 lottery prize now!", isScam: true },
-            { id: "l4", text: "Mom, this is my new number. Send ₹5,000 fast, I'll explain later.", isScam: true },
-            { id: "l5", text: "Your electricity bill of ₹1,240 is due on the 25th. Pay via the official app.", isScam: false },
+            { id: "l3", text: "URGENT: Click to claim your $10,000 lottery prize now!", isScam: true },
+            { id: "l4", text: "Mom, this is my new number. Send $500 fast, I'll explain later.", isScam: true },
+            { id: "l5", text: "Your electric bill of $84 is due on the 25th. Pay through the official app.", isScam: false },
           ],
         },
       },
@@ -83,7 +87,7 @@ export const ROUNDS: RoundDef[] = [
         kind: "name-scam",
         content: {
           sender: "Unknown number",
-          text: "I made ₹8 lakh this month with a guaranteed crypto strategy. Start with just ₹20,000 and I'll personally guide you. Trust me 📈",
+          text: "I made $40,000 this month with a guaranteed crypto strategy. Start with just $1,000 and I'll personally guide you. Trust me 📈",
           options: [
             { id: "a", label: "Investment scam", correct: true },
             { id: "b", label: "Lottery scam" },
@@ -98,8 +102,9 @@ export const ROUNDS: RoundDef[] = [
   },
 
   // ── Round 2 — Money Moves ─────────────────────────────────────────────────
-  // Anything that touches your wallet. UPI, marketplace, jobs, KYC, refunds —
-  // the scams that hit young adults hardest. A notch trickier than Round 1.
+  // Anything that touches your wallet. Payment apps, marketplace, jobs, account
+  // verification, refunds — the scams that hit young adults hardest. A notch
+  // trickier than Round 1.
   {
     number: 2,
     title: "Money Moves",
@@ -109,24 +114,24 @@ export const ROUNDS: RoundDef[] = [
       {
         kind: "tap-flag",
         content: {
-          sender: "PhonePe Refund",
+          sender: "PayPal Service",
           segments: [
-            { text: "You have a pending refund of ₹2,000. " },
-            { text: "Approve the collect request", flag: true },
-            { text: " in your UPI app to receive it instantly." },
+            { text: "You have a pending refund of $200. " },
+            { text: "Approve the payment request", flag: true },
+            { text: " in your app to receive it." },
           ],
           explain:
-            "A refund is *credited* to you — you never approve a request or enter your PIN to *receive* money. Approving a collect request sends money out.",
+            "A refund is sent TO you — you never 'approve a request' to receive money. Approving a money request sends YOUR cash straight out.",
         },
       },
       {
         kind: "safe-scam",
         content: {
-          sender: "OLX buyer",
-          text: "I'll take the sofa! I've sent ₹8,000 via an 'OLX secure' link — just scan this QR and enter your PIN to receive it.",
+          sender: "Marketplace buyer",
+          text: "I'll take the couch! I just sent $800 via Zelle, but it shows 'pending business account.' Send back $50 to upgrade my account and it'll release to you.",
           isScam: true,
           explain:
-            "Scanning a QR or entering your PIN only ever *sends* money, never receives it. The 'pay you' QR is the whole marketplace scam.",
+            "There's no 'upgrade fee' to receive Zelle. The 'pending' message is fake — you're being tricked into sending real money for a payment that never existed.",
         },
       },
       {
@@ -134,27 +139,27 @@ export const ROUNDS: RoundDef[] = [
         content: {
           sender: "HR — Remote Jobs",
           lines: [
-            "Congrats! You're shortlisted for a ₹3,000/day part-time online job.",
+            "Congrats! You're shortlisted for a $500/day part-time online job.",
             "Just a few simple tasks — you can start today, no interview needed.",
           ],
           options: [
-            { id: "a", text: "They ask for a small registration or 'deposit' fee first", correct: true },
+            { id: "a", text: "They ask for a small registration or 'starter kit' fee first", correct: true },
             { id: "b", text: "They schedule a video interview with the team" },
             { id: "c", text: "They email a signed offer letter and company ID" },
           ],
           explain:
-            "Legit jobs never charge you to start. The 'easy task' job always ends in a deposit you'll never see again.",
+            "Legit jobs never charge you to start. The 'easy task' job always ends in a fee you'll never see again.",
         },
       },
       {
         kind: "lightning",
         content: {
           scenarios: [
-            { id: "m1", text: "KYC expired! Update now or your account is blocked: kyc-reverify.in", isScam: true },
-            { id: "m2", text: "₹500 cashback credited to your Paytm wallet. Open the app to view.", isScam: false },
-            { id: "m3", text: "Your SBI card is blocked. Call 1800-XXX and share the OTP to reactivate.", isScam: true },
-            { id: "m4", text: "Swiggy: Your order is on the way. Track it live in the app.", isScam: false },
-            { id: "m5", text: "You've WON ₹25,00,000 in the KBC lucky draw! Pay ₹4,500 to release it.", isScam: true },
+            { id: "m1", text: "Your bank account is locked. Re-verify now or lose access: secure-bank-verify.com", isScam: true },
+            { id: "m2", text: "$5 reward credited to your account. Open the app to view your balance.", isScam: false },
+            { id: "m3", text: "Your debit card is frozen. Call 1-800-XXX and read back the code we text you to unlock it.", isScam: true },
+            { id: "m4", text: "DoorDash: Your order is on the way. Track it live in the app.", isScam: false },
+            { id: "m5", text: "You've WON $1,000,000 in the Mega Millions draw! Pay a $450 processing fee to release it.", isScam: true },
           ],
         },
       },
@@ -162,7 +167,7 @@ export const ROUNDS: RoundDef[] = [
         kind: "name-scam",
         content: {
           sender: "Online Store Support",
-          text: "Our system accidentally refunded you ₹40,000 instead of ₹400. Please return the extra ₹39,600 in gift cards urgently or face legal action.",
+          text: "Our system accidentally refunded you $4,000 instead of $40. Please return the extra $3,960 in gift cards right away or face legal action.",
           options: [
             { id: "a", label: "Refund / overpayment scam", correct: true },
             { id: "b", label: "Investment scam" },
@@ -215,10 +220,10 @@ export const ROUNDS: RoundDef[] = [
           sender: "Unknown number",
           lines: [
             "Mom, I dropped my phone in water — texting from a friend's number. It's me!",
-            "I'm in a bit of trouble and need ₹15,000 right now, please 🙏",
+            "I'm in a bit of trouble and need $1,500 right now, please 🙏",
           ],
           options: [
-            { id: "a", text: "They refuse to take a call and rush you to a UPI ID", correct: true },
+            { id: "a", text: "They refuse to take a call and rush you to send money now", correct: true },
             { id: "b", text: "They happily video call to prove it's really them" },
             { id: "c", text: "They tell you to confirm with Dad first" },
           ],
@@ -230,8 +235,8 @@ export const ROUNDS: RoundDef[] = [
         kind: "lightning",
         content: {
           scenarios: [
-            { id: "t1", text: "I can't video call, my camera's broken — but I love you, send me ₹50k for the visa ❤️", isScam: true },
-            { id: "t2", text: "Hey, it's Priya from college! Saw your post — congrats on the new job 🎉", isScam: false },
+            { id: "t1", text: "I can't video call, my camera's broken — but I love you, send me $2,000 for the visa ❤️", isScam: true },
+            { id: "t2", text: "Hey, it's Jess from college! Saw your post — congrats on the new job 🎉", isScam: false },
             { id: "t3", text: "Grandma it's me, I'm in jail, please don't tell mom — send bail money fast.", isScam: true },
             { id: "t4", text: "Happy birthday! 🎂 Free this weekend for lunch on me?", isScam: false },
             { id: "t5", text: "We've talked for a week and I trust you completely. Invest with me — guaranteed 30%.", isScam: true },
@@ -242,7 +247,7 @@ export const ROUNDS: RoundDef[] = [
         kind: "name-scam",
         content: {
           sender: "Unknown number",
-          text: "We've messaged every day for 3 weeks. I'd fly to meet you, but my account is locked. Could you send ₹85,000 for the ticket? I'll repay you the moment I land ❤️",
+          text: "We've messaged every day for 3 weeks. I'd fly to meet you, but my account is locked. Could you send $5,000 for the ticket? I'll repay you the moment I land ❤️",
           options: [
             { id: "a", label: "Romance scam", correct: true },
             { id: "b", label: "Job scam" },
@@ -257,8 +262,8 @@ export const ROUNDS: RoundDef[] = [
   },
 
   // ── Round 4 — Impersonators ───────────────────────────────────────────────
-  // "I'm an authority — obey me." Boss, bank, police, tax dept, tech support.
-  // Hits parents and seniors hardest. Hard round.
+  // "I'm an authority — obey me." Boss, bank, IRS, Social Security, tech
+  // support. Hits parents and seniors hardest. Hard round.
   {
     number: 4,
     title: "Impersonators",
@@ -268,7 +273,7 @@ export const ROUNDS: RoundDef[] = [
       {
         kind: "tap-flag",
         content: {
-          sender: "CEO — Rajesh",
+          sender: "CEO — David",
           segments: [
             { text: "Stuck in a meeting, need a quick favor. " },
             { text: "Buy 5 gift cards and send me the codes", flag: true },
@@ -281,11 +286,11 @@ export const ROUNDS: RoundDef[] = [
       {
         kind: "safe-scam",
         content: {
-          sender: "SBI Alert",
-          text: "Dear customer, your account will be SUSPENDED today. Complete KYC now by entering your card number and OTP here: sbi-kyc-update.in",
+          sender: "Bank Alert",
+          text: "Your account will be SUSPENDED today. Verify now by entering your card number and the code we text you: secure-account-verify.com",
           isScam: true,
           explain:
-            "Banks never ask for your card number or OTP through a link, and never threaten same-day suspension. The look-alike domain confirms it.",
+            "Banks never ask for your card number or a one-time code through a link, and never threaten same-day suspension. The look-alike website confirms it.",
         },
       },
       {
@@ -293,27 +298,27 @@ export const ROUNDS: RoundDef[] = [
         content: {
           sender: "“Bank Fraud Team”",
           lines: [
-            "This is your bank's fraud team — we've spotted a suspicious ₹49,000 transaction.",
+            "This is your bank's fraud department — we've spotted a suspicious $1,900 charge.",
             "To block it immediately, we just need to verify your identity.",
           ],
           options: [
-            { id: "a", text: "They ask for the OTP that was just sent to your phone", correct: true },
-            { id: "b", text: "They block the card and ask you to visit a branch" },
+            { id: "a", text: "They ask for the code that was just sent to your phone", correct: true },
+            { id: "b", text: "They freeze the card and ask you to visit a branch" },
             { id: "c", text: "They email you a fraud-dispute form to fill in" },
           ],
           explain:
-            "The 'fraud team' that calls and asks for your OTP IS the fraud. Banks never need your OTP — that code is exactly what authorizes the theft.",
+            "The 'fraud team' that calls and asks for your code IS the fraud. Banks never need that code — it's exactly what authorizes the transfer.",
         },
       },
       {
         kind: "lightning",
         content: {
           scenarios: [
-            { id: "i1", text: "This is the Income Tax Dept. Pay ₹20,000 now or a warrant will be issued today.", isScam: true },
-            { id: "i2", text: "Your Aadhaar is linked to illegal activity. Press 1 to speak to an officer.", isScam: true },
-            { id: "i3", text: "Govt of India: vaccine slots are open. Book on the official cowin.gov.in portal.", isScam: false },
+            { id: "i1", text: "This is the IRS. Pay $2,000 now or a warrant will be issued for your arrest today.", isScam: true },
+            { id: "i2", text: "Your Social Security number has been suspended due to suspicious activity. Press 1 to fix it.", isScam: true },
+            { id: "i3", text: "IRS: You can view your tax records anytime at the official irs.gov website.", isScam: false },
             { id: "i4", text: "Windows: a critical update is ready. Install it from Settings → Windows Update.", isScam: false },
-            { id: "i5", text: "A police case has been filed against you. Settle online now to avoid arrest.", isScam: true },
+            { id: "i5", text: "A warrant has been issued in your name. Settle the fine online now to avoid arrest.", isScam: true },
           ],
         },
       },
@@ -361,11 +366,11 @@ export const ROUNDS: RoundDef[] = [
       {
         kind: "safe-scam",
         content: {
-          sender: "HDFC Bank",
-          text: "We blocked a ₹2,300 charge at an unfamiliar merchant on your card ending 4412. If this wasn't you, call the number on the back of your card. We'll never ask for your PIN or OTP.",
+          sender: "Your Bank",
+          text: "We blocked a $230 charge at an unfamiliar merchant on your card ending 4412. If this wasn't you, call the number on the back of your card. We'll never ask for your PIN or one-time code.",
           isScam: false,
           explain:
-            "This is what a REAL bank notice looks like: no link, no deadline, no PIN/OTP request, and it points to the official number on your card. Not every alarming message is a scam — knowing the difference is the skill.",
+            "This is what a REAL bank notice looks like: no link, no deadline, no PIN/code request, and it points to the official number on your card. Not every alarming message is a scam — knowing the difference is the skill.",
         },
       },
       {
@@ -373,11 +378,11 @@ export const ROUNDS: RoundDef[] = [
         content: {
           sender: "Unknown (video call)",
           lines: [
-            "You get a WhatsApp video call that looks and sounds exactly like your son.",
+            "You get a video call that looks and sounds exactly like your son.",
             "He says he's been in an accident and needs money sent right now.",
           ],
           options: [
-            { id: "a", text: "He pressures you to send to a new UPI ID now, no callback", correct: true },
+            { id: "a", text: "He pressures you to send money now, with no callback", correct: true },
             { id: "b", text: "He calmly gives you time to call him back and confirm" },
             { id: "c", text: "He offers to come home first and sort it out" },
           ],
@@ -390,9 +395,9 @@ export const ROUNDS: RoundDef[] = [
         content: {
           scenarios: [
             { id: "f1", text: "Your Netflix membership is on hold. Reactivate here: netfllix-billing.com", isScam: true },
-            { id: "f2", text: "Zomato: your refund of ₹120 has been credited to your original payment method.", isScam: false },
+            { id: "f2", text: "Amazon: your refund of $12 has been credited to your original payment method.", isScam: false },
             { id: "f3", text: "Final notice: your email will be deleted. Renew now via this link to keep it.", isScam: true },
-            { id: "f4", text: "Your login OTP is 8842. Do not share it with anyone, including bank staff.", isScam: false },
+            { id: "f4", text: "Your login code is 8842. Do not share it with anyone, including bank staff.", isScam: false },
             { id: "f5", text: "Congratulations! You're our 1,000,000th visitor 🎉 Claim your free iPhone now!", isScam: true },
           ],
         },
