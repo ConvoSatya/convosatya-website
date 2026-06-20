@@ -1140,3 +1140,23 @@
 .error-text {
   color: #f87171;
 }
+
+.settings-test-panel {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.test-message {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.success-text {
+  color: #34d399;
+}
+
+.error-text {
+  color: #f87171;
+}

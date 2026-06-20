@@ -81,6 +81,8 @@ type AppSettings = {
   max_parallel_agent_generations: number;
   max_local_context: number;
   ollama_base_url: string;
+  bridge_base_url: string;
+  bridge_token: string;
   ollama_api_key: string;
   openai_api_key: string;
   anthropic_api_key: string;
@@ -672,6 +674,8 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     max_parallel_agent_generations: 1,
     max_local_context: 8192,
     ollama_base_url: "http://127.0.0.1:11434",
+    bridge_base_url: "http://127.0.0.1:17645",
+    bridge_token: "",
     ollama_api_key: "",
     openai_api_key: "",
     anthropic_api_key: "",
@@ -2692,6 +2696,8 @@ function OnboardingWizard({
       post_expiry_minutes: expiry,
       max_parallel_agent_generations: parallel,
       ollama_base_url: initial.ollama_base_url || "http://127.0.0.1:11434",
+      bridge_base_url: initial.bridge_base_url || "http://127.0.0.1:17645",
+      bridge_token: initial.bridge_token || "",
       max_local_context: context,
       onboarding_completed: true,
     });
@@ -2980,6 +2986,15 @@ function SettingsPage({
       ? getApiKeyFieldConfig(settings.provider)
       : null;
 
+  const isLocalOllama =
+    settings.provider === "ollama" && settings.generation_mode === "local";
+
+  const [isTestingBridge, setIsTestingBridge] = useState(false);
+  const [bridgeTestMessage, setBridgeTestMessage] = useState("");
+  const [bridgeTestStatus, setBridgeTestStatus] = useState<
+    "success" | "error" | ""
+  >("");
+
   const [isTestingGeneration, setIsTestingGeneration] = useState(false);
   const [generationTestMessage, setGenerationTestMessage] = useState("");
   const [generationTestStatus, setGenerationTestStatus] = useState<
@@ -3019,6 +3034,54 @@ function SettingsPage({
       );
     } finally {
       setIsTestingGeneration(false);
+    }
+  }
+
+  async function testBridgeDiagnostics() {
+    setIsTestingBridge(true);
+    setBridgeTestMessage("");
+    setBridgeTestStatus("");
+
+    const bridgeBaseUrl =
+      settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
+
+    try {
+      const response = await fetch(`${bridgeBaseUrl}/diagnostics`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-OSM-Bridge-Token": settings.bridge_token.trim(),
+        },
+        body: JSON.stringify({
+          model: settings.model_name,
+          ollama_base_url:
+            settings.ollama_base_url?.trim() || "http://127.0.0.1:11434",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(
+          data.message ??
+            data.detail ??
+            "Bridge diagnostics failed. Check the bridge app and Ollama."
+        );
+      }
+
+      setBridgeTestStatus("success");
+      setBridgeTestMessage(
+        data.message ?? "Bridge and local Ollama are ready."
+      );
+    } catch (err) {
+      setBridgeTestStatus("error");
+      setBridgeTestMessage(
+        err instanceof Error
+          ? err.message
+          : "Could not reach OSM Bridge. Make sure the bridge app is running."
+      );
+    } finally {
+      setIsTestingBridge(false);
     }
   }
 
@@ -3096,30 +3159,94 @@ function SettingsPage({
           )}
         </div>
 
-        {settings.provider === "ollama" && settings.generation_mode === "local" && (
-          <div className="row">
-            <label htmlFor="ollamaBaseUrl">Local Ollama URL</label>
-            <input
-              id="ollamaBaseUrl"
-              type="text"
-              value={settings.ollama_base_url}
-              onChange={(event) =>
-                setSettings((current) => ({
-                  ...current,
-                  ollama_base_url: event.target.value,
-                }))
-              }
-              placeholder="http://127.0.0.1:11434"
-            />
-          </div>
-        )}
+        {isLocalOllama && (
+          <div className="api-key-panel">
+            <h3 className="context-title">Connect local Ollama</h3>
 
-        {settings.provider === "ollama" && settings.generation_mode === "local" && (
-          
-            <p className="field-help">
-              Use this if Ollama is running on a different localhost port, such as
-              http://127.0.0.1:11435. Keep this as localhost for safety.
+            <p className="settings-note">
+              To use local Ollama from convosatya.com, start OSM Local Bridge on your
+              computer and paste its pairing token here.
             </p>
+
+            <div className="row">
+              <label htmlFor="bridgeBaseUrl">OSM Bridge URL</label>
+              <input
+                id="bridgeBaseUrl"
+                type="text"
+                value={settings.bridge_base_url}
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    bridge_base_url: event.target.value,
+                  }))
+                }
+                placeholder="http://127.0.0.1:17645"
+              />
+            </div>
+
+            <div className="row">
+              <label htmlFor="bridgeToken">OSM Bridge token</label>
+              <input
+                id="bridgeToken"
+                type="password"
+                value={settings.bridge_token}
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    bridge_token: event.target.value,
+                  }))
+                }
+                placeholder="Paste the token printed by OSM Local Bridge"
+              />
+            </div>
+
+            <div className="row">
+              <label htmlFor="ollamaBaseUrl">Local Ollama URL</label>
+              <input
+                id="ollamaBaseUrl"
+                type="text"
+                value={settings.ollama_base_url}
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    ollama_base_url: event.target.value,
+                  }))
+                }
+                placeholder="http://127.0.0.1:11434"
+              />
+            </div>
+
+            <p className="field-help">
+              Use a different Ollama URL only if Ollama runs on another localhost port,
+              such as http://127.0.0.1:11435.
+            </p>
+
+            <div className="settings-test-panel">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={testBridgeDiagnostics}
+                disabled={isTestingBridge}
+              >
+                {isTestingBridge ? "Testing bridge..." : "Test local bridge"}
+              </button>
+
+              {bridgeTestMessage && (
+                <p
+                  className={
+                    bridgeTestStatus === "success"
+                      ? "field-help test-message success-text"
+                      : "field-help test-message error-text"
+                  }
+                >
+                  <span aria-hidden="true">
+                    {bridgeTestStatus === "success" ? "✓" : "⚠"}
+                  </span>
+                  <span>{bridgeTestMessage}</span>
+                </p>
+              )}
+            </div>
+          </div>
         )}
 
         {apiKeyField && (
