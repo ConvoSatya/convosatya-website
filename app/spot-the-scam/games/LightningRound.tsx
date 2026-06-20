@@ -2,27 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Clock, ArrowRight, Check, ShieldCheck, AlertTriangle, Flame, Zap } from "lucide-react";
-import type { GameProps } from "../types";
+import type { GameProps, LightningContent } from "../types";
 import styles from "../scam-challenge.module.css";
 
 // ── Mini-game 4: "Lightning Round" ──────────────────────────────────────────
 // 5 one-line scenarios, ONE shared fast clock. Tap Safe or Scam as fast as you
 // can; consecutive correct answers build a combo. Rolls up into a single result.
 // The speed/pressure peak of the round.
-
-interface Scenario {
-  id: string;
-  text: string;
-  isScam: boolean;
-}
-
-const SCENARIOS: Scenario[] = [
-  { id: "l1", text: "Your OTP is 458921. Share it with our agent to verify.", isScam: true },
-  { id: "l2", text: "Amazon: Your order #402-118 has shipped. Track it in the app.", isScam: false },
-  { id: "l3", text: "URGENT: Click to claim your ₹10,000 lottery prize now!", isScam: true },
-  { id: "l4", text: "Mom, this is my new number. Send ₹5,000 fast, I'll explain later.", isScam: true },
-  { id: "l5", text: "Your electricity bill of ₹1,240 is due on the 25th. Pay via the official app.", isScam: false },
-];
 
 const TOTAL_MS = 15000;
 const PER_CORRECT = 80;
@@ -33,7 +19,12 @@ type Choice = "safe" | "scam";
 // "intro" gates the clock so players are warned it's rapid-fire BEFORE it ticks.
 type Status = "intro" | "playing" | "finished";
 
-export default function LightningRound({ streak, onComplete }: GameProps) {
+export default function LightningRound({
+  streak,
+  onComplete,
+  content,
+}: GameProps & { content: LightningContent }) {
+  const SCENARIOS = content.scenarios;
   const [status, setStatus] = useState<Status>("intro");
   const [timeLeft, setTimeLeft] = useState(TOTAL_MS);
   const [idx, setIdx] = useState(0);

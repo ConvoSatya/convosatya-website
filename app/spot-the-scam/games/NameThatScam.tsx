@@ -2,39 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Clock, ArrowRight, Check } from "lucide-react";
-import type { GameProps } from "../types";
+import type { GameProps, NameScamContent, NameScamOption } from "../types";
 import styles from "../scam-challenge.module.css";
 
 // ── Mini-game 5: "Name That Scam" ───────────────────────────────────────────
 // A scam message is shown. Identify which category it belongs to from 4 chips.
 // Tests recognition of the underlying playbook, not just "is it bad".
 
-interface Category {
-  id: string;
-  label: string;
-  correct?: boolean;
-}
-
-const ROUND = {
-  sender: "Unknown number",
-  text: "I made ₹8 lakh this month with a guaranteed crypto strategy. Start with just ₹20,000 and I'll personally guide you. Trust me 📈",
-  prompt: "Name that scam",
-  options: [
-    { id: "a", label: "Investment scam", correct: true },
-    { id: "b", label: "Lottery scam" },
-    { id: "c", label: "Romance scam" },
-    { id: "d", label: "Job scam" },
-  ] as Category[],
-  explain:
-    "Guaranteed returns + a personal 'guide' + an upfront deposit = the investment scam playbook. No real strategy is risk-free.",
-};
+type Category = NameScamOption;
 
 const TOTAL_MS = 10000;
 const BASE_POINTS = 200;
 
 type Status = "playing" | "answered";
 
-export default function NameThatScam({ streak, onComplete }: GameProps) {
+export default function NameThatScam({
+  streak,
+  onComplete,
+  content: ROUND,
+}: GameProps & { content: NameScamContent }) {
   const [status, setStatus] = useState<Status>("playing");
   const [timeLeft, setTimeLeft] = useState(TOTAL_MS);
   const [chosen, setChosen] = useState<string | null>(null);

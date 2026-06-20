@@ -2,41 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Clock, ArrowRight, Check } from "lucide-react";
-import type { GameProps } from "../types";
+import type { GameProps, WhatNextContent, PredictOption } from "../types";
 import styles from "../scam-challenge.module.css";
 
 // ── Mini-game 3: "What Happens Next?" ───────────────────────────────────────
 // A scam conversation is shown mid-flow. Predict the scammer's next move from
 // 3 cards (one real, two plausible decoys). Tests pattern prediction.
 
-interface Option {
-  id: string;
-  text: string;
-  correct?: boolean;
-}
-
-const ROUND = {
-  sender: "“Tech Support”",
-  lines: [
-    "Hello, this is Microsoft Support. We detected a virus on your PC.",
-    "Don't worry — I can remove it for you right now over the phone.",
-  ],
-  prompt: "What happens next?",
-  options: [
-    { id: "a", text: "They ask you to install remote-access software", correct: true },
-    { id: "b", text: "They email you a free official antivirus" },
-    { id: "c", text: "They transfer you to a real Microsoft engineer" },
-  ] as Option[],
-  explain:
-    "The goal is always remote access — once they're in, they control your accounts. Microsoft never cold-calls about viruses.",
-};
+type Option = PredictOption;
 
 const TOTAL_MS = 10000;
 const BASE_POINTS = 200;
 
 type Status = "playing" | "answered";
 
-export default function WhatHappensNext({ streak, onComplete }: GameProps) {
+export default function WhatHappensNext({
+  streak,
+  onComplete,
+  content: ROUND,
+}: GameProps & { content: WhatNextContent }) {
   const [status, setStatus] = useState<Status>("playing");
   const [timeLeft, setTimeLeft] = useState(TOTAL_MS);
   const [chosen, setChosen] = useState<string | null>(null);

@@ -2,20 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Clock, ArrowRight, Check, ShieldCheck, AlertTriangle } from "lucide-react";
-import type { GameProps } from "../types";
+import type { GameProps, SafeScamContent } from "../types";
 import styles from "../scam-challenge.module.css";
 
 // ── Mini-game 2: "Safe or Scam" ─────────────────────────────────────────────
 // A message appears. Snap-judge it: tap Safe or Scam before the clock runs out.
 // Faster = more points. Reports { correct, points } to the Round orchestrator.
-
-const ROUND = {
-  sender: "Unknown number",
-  text: "Your parcel is held at the depot. Pay the ₹25 customs fee within 2 hours or it returns to sender: track-courier-fee.in",
-  isScam: true,
-  explain:
-    "Couriers don't collect 'customs fees' by SMS link, and the 2-hour clock is pure pressure. Classic delivery scam.",
-};
 
 const TOTAL_MS = 8000;
 const BASE_POINTS = 150;
@@ -23,7 +15,11 @@ const BASE_POINTS = 150;
 type Choice = "safe" | "scam";
 type Status = "playing" | "answered";
 
-export default function SafeOrScam({ streak, onComplete }: GameProps) {
+export default function SafeOrScam({
+  streak,
+  onComplete,
+  content: ROUND,
+}: GameProps & { content: SafeScamContent }) {
   const [status, setStatus] = useState<Status>("playing");
   const [timeLeft, setTimeLeft] = useState(TOTAL_MS);
   const [chosen, setChosen] = useState<Choice | null>(null);

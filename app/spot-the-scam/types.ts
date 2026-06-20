@@ -98,3 +98,67 @@ export interface GameProps {
   /** Called once when the player has resolved the game and tapped Continue. */
   onComplete: (result: GameResult) => void;
 }
+
+// ── Mini-game content (data-driven) ─────────────────────────────────────────
+// Each mini-game renders from a content object instead of hardcoded data, so a
+// round can feed it any scenario. One content shape per mechanic.
+
+/** "Tap the Red Flag": a message split into segments; `flag` marks the clue. */
+export interface TapFlagContent {
+  sender: string;
+  segments: { text: string; flag?: boolean }[];
+  explain: string;
+}
+
+/** "Safe or Scam": one message to snap-judge. */
+export interface SafeScamContent {
+  sender: string;
+  text: string;
+  isScam: boolean;
+  explain: string;
+}
+
+/** "What Happens Next": a conversation + options to predict the next move. */
+export interface PredictOption {
+  id: string;
+  text: string;
+  correct?: boolean;
+}
+export interface WhatNextContent {
+  sender: string;
+  lines: string[];
+  options: PredictOption[];
+  explain: string;
+}
+
+/** "Lightning Round": one-line scenarios judged under one shared clock. */
+export interface LightningScenario {
+  id: string;
+  text: string;
+  isScam: boolean;
+}
+export interface LightningContent {
+  scenarios: LightningScenario[];
+}
+
+/** "Name That Scam": classify the message into the right category. */
+export interface NameScamOption {
+  id: string;
+  label: string;
+  correct?: boolean;
+}
+export interface NameScamContent {
+  sender: string;
+  text: string;
+  options: NameScamOption[];
+  explain: string;
+}
+
+/** One playable step in a round: a mini-game tagged with its content. The
+ *  orchestrator renders the matching component by `kind`. */
+export type GameStep =
+  | { kind: "tap-flag"; content: TapFlagContent }
+  | { kind: "safe-scam"; content: SafeScamContent }
+  | { kind: "what-next"; content: WhatNextContent }
+  | { kind: "lightning"; content: LightningContent }
+  | { kind: "name-scam"; content: NameScamContent };

@@ -2,24 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Clock, ArrowRight, Check } from "lucide-react";
-import type { GameProps } from "../types";
+import type { GameProps, TapFlagContent } from "../types";
 import styles from "../scam-challenge.module.css";
 
 // ── Mini-game 1: "Tap the Red Flag" ─────────────────────────────────────────
 // Scenario appears instantly. Tap the suspicious phrase before the clock runs
 // out. Reports { correct, points } up to the Round orchestrator.
-
-type Segment = { text: string; flag?: boolean };
-
-const ROUND = {
-  sender: "Unknown number",
-  segments: [
-    { text: "Your account has been locked. " },
-    { text: "Verify within 10 minutes", flag: true },
-    { text: " or it will be permanently closed." },
-  ] as Segment[],
-  explain: "Real banks never put you on a countdown. Manufactured urgency is the #1 scam tell.",
-};
 
 const TOTAL_MS = 12000;
 const BASE_POINTS = 200;
@@ -33,7 +21,11 @@ interface Token {
   flag: boolean;
 }
 
-export default function TapTheRedFlag({ streak, onComplete }: GameProps) {
+export default function TapTheRedFlag({
+  streak,
+  onComplete,
+  content: ROUND,
+}: GameProps & { content: TapFlagContent }) {
   const [status, setStatus] = useState<Status>("playing");
   const [timeLeft, setTimeLeft] = useState(TOTAL_MS);
   const [gain, setGain] = useState(0);
@@ -55,7 +47,7 @@ export default function TapTheRedFlag({ streak, onComplete }: GameProps) {
       }
     });
     return out;
-  }, []);
+  }, [ROUND]);
 
   useEffect(() => {
     if (status !== "playing") return;
