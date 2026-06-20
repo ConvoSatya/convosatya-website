@@ -80,6 +80,7 @@ type AppSettings = {
   enable_document_grounding: boolean;
   max_parallel_agent_generations: number;
   max_local_context: number;
+  ollama_base_url: string;
   ollama_api_key: string;
   openai_api_key: string;
   anthropic_api_key: string;
@@ -670,6 +671,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     enable_document_grounding: true,
     max_parallel_agent_generations: 1,
     max_local_context: 8192,
+    ollama_base_url: "http://127.0.0.1:11434",
     ollama_api_key: "",
     openai_api_key: "",
     anthropic_api_key: "",
@@ -2689,6 +2691,7 @@ function OnboardingWizard({
       enable_document_grounding: grounding,
       post_expiry_minutes: expiry,
       max_parallel_agent_generations: parallel,
+      ollama_base_url: initial.ollama_base_url || "http://127.0.0.1:11434",
       max_local_context: context,
       onboarding_completed: true,
     });
@@ -3023,6 +3026,32 @@ function SettingsPage({
               ? "Runs online, so it may have usage limits or costs, and your document text is sent to the provider."
               : "Runs on your own computer. Make sure it is installed before you generate posts."}
           </p>
+        )}
+
+        {settings.provider === "ollama" && settings.generation_mode === "local" && (
+          <div className="row">
+            <label htmlFor="ollamaBaseUrl">Local Ollama URL</label>
+            <input
+              id="ollamaBaseUrl"
+              type="text"
+              value={settings.ollama_base_url}
+              onChange={(event) =>
+                setSettings((current) => ({
+                  ...current,
+                  ollama_base_url: event.target.value,
+                }))
+              }
+              placeholder="http://127.0.0.1:11434"
+            />
+          </div>
+        )}
+
+        {settings.provider === "ollama" && settings.generation_mode === "local" && (
+          
+            <p className="field-help">
+              Use this if Ollama is running on a different localhost port, such as
+              http://127.0.0.1:11435. Keep this as localhost for safety.
+            </p>
         )}
 
         {apiKeyField && (
