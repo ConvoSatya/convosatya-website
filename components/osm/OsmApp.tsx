@@ -2980,6 +2980,48 @@ function SettingsPage({
       ? getApiKeyFieldConfig(settings.provider)
       : null;
 
+  const [isTestingGeneration, setIsTestingGeneration] = useState(false);
+  const [generationTestMessage, setGenerationTestMessage] = useState("");
+  const [generationTestStatus, setGenerationTestStatus] = useState<
+    "success" | "error" | ""
+  >("");
+
+  async function testGenerationConnection() {
+    setIsTestingGeneration(true);
+    setGenerationTestMessage("");
+    setGenerationTestStatus("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/settings/test-generation`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          settings,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail ?? "Failed to test AI connection.");
+      }
+
+      setGenerationTestStatus("success");
+      setGenerationTestMessage(
+        data.message ?? "Connection successful. The selected AI model responded."
+      );
+    } catch (err) {
+      setGenerationTestStatus("error");
+      setGenerationTestMessage(
+        err instanceof Error ? err.message : "Failed to test AI connection."
+      );
+    } finally {
+      setIsTestingGeneration(false);
+    }
+  }
+
   return (
     <section className="card">
       <h2>Settings</h2>
@@ -3027,6 +3069,32 @@ function SettingsPage({
               : "Runs on your own computer. Make sure it is installed before you generate posts."}
           </p>
         )}
+
+        <div className="settings-test-panel">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={testGenerationConnection}
+            disabled={isTestingGeneration}
+          >
+            {isTestingGeneration ? "Testing AI..." : "Test AI connection"}
+          </button>
+
+          {generationTestMessage && (
+            <p
+              className={
+                generationTestStatus === "success"
+                  ? "field-help test-message success-text"
+                  : "field-help test-message error-text"
+              }
+            >
+              <span aria-hidden="true">
+                {generationTestStatus === "success" ? "✓" : "⚠"}
+              </span>
+              <span>{generationTestMessage}</span>
+            </p>
+          )}
+        </div>
 
         {settings.provider === "ollama" && settings.generation_mode === "local" && (
           <div className="row">
