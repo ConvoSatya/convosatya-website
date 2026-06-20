@@ -179,88 +179,93 @@ const MODEL_OPTIONS: ModelOption[] = [
   // Local Ollama models
   // -------------------------
   {
-    label: "Qwen 3 8B",
+    label: "Qwen 3 8B — Local Ollama",
     value: "qwen3:8b",
     provider: "ollama",
     mode: "local",
-    description: "Balanced local model. Good default for development.",
+    description:
+      "Runs through local Ollama on your computer. Balanced local model and a good default for development.",
     isCloud: false,
   },
   {
-    label: "Mistral Small 3.2 24B",
+    label: "Mistral Small 3.2 24B — Local Ollama",
     value: "mistral-small3.2:24b",
     provider: "ollama",
     mode: "local",
     description:
-      "Larger local Ollama model with stronger conversation quality. Recommended for users with better systems.",
+      "Runs through local Ollama on your computer. Stronger conversation quality, recommended for users with better systems.",
     isCloud: false,
   },
   {
-    label: "Qwen3 14B",
+    label: "Qwen3 14B — Local Ollama",
     value: "qwen3:14b",
     provider: "ollama",
     mode: "local",
     description:
-      "Stronger local Qwen model for users who want better reasoning and richer comments than smaller models.",
+      "Runs through local Ollama on your computer. Stronger Qwen model for better reasoning and richer comments.",
     isCloud: false,
   },
   {
-    label: "DeepSeek R1 7B",
+    label: "DeepSeek R1 7B — Local Ollama",
     value: "deepseek-r1:7b",
     provider: "ollama",
     mode: "local",
-    description: "Local reasoning-style model. May be slower but more analytical.",
+    description:
+      "Runs through local Ollama on your computer. Local reasoning-style model that may be slower but more analytical.",
     isCloud: false,
   },
   {
-    label: "DeepSeek R1 14B",
+    label: "DeepSeek R1 14B — Local Ollama",
     value: "deepseek-r1:14b",
     provider: "ollama",
     mode: "local",
     description:
-      "Larger local DeepSeek reasoning model. Better quality, heavier hardware needs.",
+      "Runs through local Ollama on your computer. Larger DeepSeek reasoning model with better quality and heavier hardware needs.",
     isCloud: false,
   },
   {
-    label: "Llama 3.1 8B",
+    label: "Llama 3.1 8B — Local Ollama",
     value: "llama3.1:8b",
     provider: "ollama",
     mode: "local",
-    description: "Strong general local model for writing and reasoning.",
+    description:
+      "Runs through local Ollama on your computer. Strong general local model for writing and reasoning.",
     isCloud: false,
   },
   {
-    label: "Llama 3.1 70B",
+    label: "Llama 3.1 70B — Local Ollama",
     value: "llama3.1:70b",
     provider: "ollama",
     mode: "local",
     description:
-      "Large local model for high-end machines. Stronger output, much heavier.",
+      "Runs through local Ollama on your computer. Large local model for high-end machines with stronger output quality.",
     isCloud: false,
   },
   {
-    label: "Mistral 7B",
+    label: "Mistral 7B — Local Ollama",
     value: "mistral:7b",
     provider: "ollama",
     mode: "local",
-    description: "Fast local model with decent writing quality.",
+    description:
+      "Runs through local Ollama on your computer. Fast local model with decent writing quality.",
     isCloud: false,
   },
   {
-    label: "Mixtral 8x7B",
+    label: "Mixtral 8x7B — Local Ollama",
     value: "mixtral:8x7b",
     provider: "ollama",
     mode: "local",
     description:
-      "Heavier local mixture-of-experts model. Better quality if hardware can handle it.",
+      "Runs through local Ollama on your computer. Heavier mixture-of-experts model with better quality if your hardware can handle it.",
     isCloud: false,
   },
   {
-    label: "Gemma 3 4B",
+    label: "Gemma 3 4B — Local Ollama",
     value: "gemma3:4b",
     provider: "ollama",
     mode: "local",
-    description: "Smaller local model for weaker machines.",
+    description:
+      "Runs through local Ollama on your computer. Smaller local model for weaker machines.",
     isCloud: false,
   },
 
@@ -269,93 +274,93 @@ const MODEL_OPTIONS: ModelOption[] = [
   // Same model tags, but provider is ollama_cloud and mode is api.
   // -------------------------
   {
-    label: "Qwen 3 8B (Ollama API)",
+    label: "Qwen 3 8B — Ollama API",
     value: "qwen3:8b",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Run Qwen 3 8B through the Ollama API instead of local Ollama.",
+      "Runs through the Ollama API instead of local Ollama. Requires an Ollama API key.",
     isCloud: true,
   },
   {
-    label: "Mistral Small 3.2 24B (Ollama API)",
+    label: "Mistral Small 3.2 24B — Ollama API",
     value: "mistral-small3.2:24b",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Run Mistral Small 3.2 24B through the Ollama API instead of local Ollama.",
+      "Runs through the Ollama API instead of local Ollama. Requires an Ollama API key.",
     isCloud: true,
   },
   {
-    label: "Qwen3 14B (Ollama API)",
+    label: "Qwen3 14B — Ollama API",
     value: "qwen3:14b",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Run Qwen3 14B through the Ollama API instead of local Ollama.",
+      "Runs through the Ollama API instead of local Ollama. Requires an Ollama API key.",
     isCloud: true,
   },
   {
-    label: "DeepSeek R1 7B (Ollama API)",
+    label: "DeepSeek R1 7B — Ollama API",
     value: "deepseek-r1:7b",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Run DeepSeek R1 7B through the Ollama API instead of local Ollama.",
+      "Runs through the Ollama API instead of local Ollama. Requires an Ollama API key.",
     isCloud: true,
   },
   {
-    label: "DeepSeek R1 14B (Ollama API)",
+    label: "DeepSeek R1 14B — Ollama API",
     value: "deepseek-r1:14b",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Run DeepSeek R1 14B through the Ollama API instead of local Ollama.",
+      "Runs through the Ollama API instead of local Ollama. Requires an Ollama API key.",
     isCloud: true,
   },
   {
-    label: "Llama 3.1 8B (Ollama API)",
+    label: "Llama 3.1 8B — Ollama API",
     value: "llama3.1:8b",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Run Llama 3.1 8B through the Ollama API instead of local Ollama.",
+      "Runs through the Ollama API instead of local Ollama. Requires an Ollama API key.",
     isCloud: true,
   },
   {
-    label: "Llama 3.1 70B (Ollama API)",
+    label: "Llama 3.1 70B — Ollama API",
     value: "llama3.1:70b",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Run Llama 3.1 70B through the Ollama API instead of local Ollama.",
+      "Runs through the Ollama API instead of local Ollama. Requires an Ollama API key.",
     isCloud: true,
   },
   {
-    label: "Mistral 7B (Ollama API)",
+    label: "Mistral 7B — Ollama API",
     value: "mistral:7b",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Run Mistral 7B through the Ollama API instead of local Ollama.",
+      "Runs through the Ollama API instead of local Ollama. Requires an Ollama API key.",
     isCloud: true,
   },
   {
-    label: "Mixtral 8x7B (Ollama API)",
+    label: "Mixtral 8x7B — Ollama API",
     value: "mixtral:8x7b",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Run Mixtral 8x7B through the Ollama API instead of local Ollama.",
+      "Runs through the Ollama API instead of local Ollama. Requires an Ollama API key.",
     isCloud: true,
   },
   {
-    label: "Gemma 3 4B (Ollama API)",
+    label: "Gemma 3 4B — Ollama API",
     value: "gemma3:4b",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Run Gemma 3 4B through the Ollama API instead of local Ollama.",
+      "Runs through the Ollama API instead of local Ollama. Requires an Ollama API key.",
     isCloud: true,
   },
 
@@ -363,21 +368,21 @@ const MODEL_OPTIONS: ModelOption[] = [
   // Ollama API cloud-only / large models
   // -------------------------
   {
-    label: "DeepSeek V3.1 671B (Ollama API)",
+    label: "DeepSeek V3.1 671B — Ollama API",
     value: "deepseek-v3.1:671b-cloud",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Cloud-backed Ollama model. Requires an Ollama API key and runs through the Ollama API, not local Ollama.",
+      "Runs through the Ollama API. Requires an Ollama API key and does not use local Ollama.",
     isCloud: true,
   },
   {
-    label: "Ollama Cloud GPT-OSS 120B",
+    label: "GPT-OSS 120B — Ollama API",
     value: "gpt-oss:120b-cloud",
     provider: "ollama_cloud",
     mode: "api",
     description:
-      "Ollama-hosted cloud model. Useful when the user wants larger models without local GPU requirements.",
+      "Runs through the Ollama API. Useful when you want a larger model without local GPU requirements.",
     isCloud: true,
   },
 
@@ -385,57 +390,57 @@ const MODEL_OPTIONS: ModelOption[] = [
   // OpenAI API models
   // -------------------------
   {
-    label: "OpenAI GPT-5.4",
+    label: "OpenAI GPT-5.4 — OpenAI API",
     value: "gpt-5.4",
     provider: "openai",
     mode: "api",
     description:
-      "Cloud model. Balanced premium option for professional-quality posts.",
+      "Runs through the OpenAI API. Balanced premium option for professional-quality posts.",
     isCloud: true,
   },
   {
-    label: "OpenAI GPT-5.5 Pro",
+    label: "OpenAI GPT-5.5 Pro — OpenAI API",
     value: "gpt-5.5-pro",
     provider: "openai",
     mode: "api",
     description:
-      "Premium cloud model. Best for users who want stronger post quality and deeper reasoning.",
+      "Runs through the OpenAI API. Premium option for stronger post quality and deeper reasoning.",
     isCloud: true,
   },
   {
-    label: "OpenAI GPT-5.5",
+    label: "OpenAI GPT-5.5 — OpenAI API",
     value: "gpt-5.5",
     provider: "openai",
     mode: "api",
     description:
-      "Premium cloud model. Strong choice for high-quality writing and document-heavy posts.",
+      "Runs through the OpenAI API. Strong choice for high-quality writing and document-heavy posts.",
     isCloud: true,
   },
   {
-    label: "OpenAI GPT-5.4 Pro",
+    label: "OpenAI GPT-5.4 Pro — OpenAI API",
     value: "gpt-5.4-pro",
     provider: "openai",
     mode: "api",
     description:
-      "Premium cloud model. More precise version of GPT-5.4 for stronger output quality.",
+      "Runs through the OpenAI API. More precise version of GPT-5.4 for stronger output quality.",
     isCloud: true,
   },
   {
-    label: "OpenAI GPT-5.4 Mini",
+    label: "OpenAI GPT-5.4 Mini — OpenAI API",
     value: "gpt-5.4-mini",
     provider: "openai",
     mode: "api",
     description:
-      "Cloud model. Faster and cheaper GPT-5.4-class option for frequent post generation.",
+      "Runs through the OpenAI API. Faster and cheaper GPT-5.4-class option for frequent post generation.",
     isCloud: true,
   },
   {
-    label: "OpenAI GPT-5.4 Nano",
+    label: "OpenAI GPT-5.4 Nano — OpenAI API",
     value: "gpt-5.4-nano",
     provider: "openai",
     mode: "api",
     description:
-      "Cloud model. Lowest-cost GPT-5.4-class option for simple, high-volume generation.",
+      "Runs through the OpenAI API. Lowest-cost GPT-5.4-class option for simple, high-volume generation.",
     isCloud: true,
   },
 
@@ -443,30 +448,30 @@ const MODEL_OPTIONS: ModelOption[] = [
   // Anthropic API models
   // -------------------------
   {
-    label: "Claude Opus 4.5",
+    label: "Claude Opus 4.5 — Anthropic API",
     value: "claude-opus-4-5",
     provider: "anthropic",
     mode: "api",
     description:
-      "Premium cloud model. Strong for nuanced writing, analysis, and long-context reasoning.",
+      "Runs through the Anthropic API. Premium model for nuanced writing, analysis, and long-context reasoning.",
     isCloud: true,
   },
   {
-    label: "Claude Sonnet 4.5",
+    label: "Claude Sonnet 4.5 — Anthropic API",
     value: "claude-sonnet-4-5",
     provider: "anthropic",
     mode: "api",
     description:
-      "Cloud model. Strong balanced option for writing, analysis, and document-grounded generation.",
+      "Runs through the Anthropic API. Strong balanced option for writing, analysis, and document-grounded generation.",
     isCloud: true,
   },
   {
-    label: "Claude Haiku 4.5",
+    label: "Claude Haiku 4.5 — Anthropic API",
     value: "claude-haiku-4-5",
     provider: "anthropic",
     mode: "api",
     description:
-      "Cloud model. Faster, lighter Anthropic option for frequent generation.",
+      "Runs through the Anthropic API. Faster, lighter Anthropic option for frequent generation.",
     isCloud: true,
   },
 
@@ -474,21 +479,21 @@ const MODEL_OPTIONS: ModelOption[] = [
   // Google API models
   // -------------------------
   {
-    label: "Gemini 3 Pro Preview",
+    label: "Gemini 3 Pro Preview — Google API",
     value: "gemini-3-pro-preview",
     provider: "google",
     mode: "api",
     description:
-      "Premium cloud model. Stronger Gemini option for higher-quality generation.",
+      "Runs through the Google API. Premium Gemini option for higher-quality generation.",
     isCloud: true,
   },
   {
-    label: "Gemini 3 Flash Preview",
+    label: "Gemini 3 Flash Preview — Google API",
     value: "gemini-3-flash-preview",
     provider: "google",
     mode: "api",
     description:
-      "Cloud model. Faster Gemini option for cheaper, frequent post generation.",
+      "Runs through the Google API. Faster Gemini option for cheaper, frequent post generation.",
     isCloud: true,
   },
 
@@ -496,19 +501,21 @@ const MODEL_OPTIONS: ModelOption[] = [
   // DeepSeek API models
   // -------------------------
   {
-    label: "DeepSeek Reasoner",
+    label: "DeepSeek Reasoner — DeepSeek API",
     value: "deepseek-reasoner",
     provider: "deepseek",
     mode: "api",
-    description: "Cloud model. DeepSeek reasoning model for more analytical posts.",
+    description:
+      "Runs through the DeepSeek API. Reasoning model for more analytical posts.",
     isCloud: true,
   },
   {
-    label: "DeepSeek Chat",
+    label: "DeepSeek Chat — DeepSeek API",
     value: "deepseek-chat",
     provider: "deepseek",
     mode: "api",
-    description: "Cloud model. DeepSeek-hosted chat model for general post generation.",
+    description:
+      "Runs through the DeepSeek API. General DeepSeek-hosted chat model for post generation.",
     isCloud: true,
   },
 ];
@@ -2517,8 +2524,9 @@ function providerKeyName(provider: Provider): string {
     case "deepseek":
       return "DeepSeek";
     case "ollama":
+      return "Ollama";
     case "ollama_cloud":
-      return "Ollama Cloud";
+      return "Ollama API";
     default:
       return "your AI provider";
   }
@@ -2729,8 +2737,7 @@ function OnboardingWizard({
               >
                 <span className="choice-title">Use an online AI</span>
                 <span className="choice-desc">
-                  Connect an API key (OpenAI, Claude, Gemini, DeepSeek, or Ollama
-                  Cloud). No powerful computer needed.
+                  Connect an API key (OpenAI, Claude, Gemini, DeepSeek, or Ollama API). No powerful computer needed.
                 </span>
               </button>
               <button
