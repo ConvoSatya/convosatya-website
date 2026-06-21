@@ -149,6 +149,23 @@ const OSM_BRIDGE_TOKEN_STORAGE_KEY = "osm_bridge_token";
 
 const OSM_BRIDGE_DOWNLOAD_URL = "https://github.com/ConvoSatya/osm-bridge-download/releases/tag/v0.3.0";
 
+// Real Ollama Cloud catalog tags shown by default so the dropdown is never
+// empty. These are only a starting point — once the user adds an Ollama Cloud
+// API key, the live list from /api/tags replaces them (the cloud catalog
+// changes over time as models are deprecated).
+//
+// Chosen for OSM specifically: general-purpose chat/reasoning models that hold
+// a persona and write natural discussion prose. gpt-oss:20b leads because it is
+// the lightest (level-1) on Ollama's GPU-time quota, so the free/Plus allowance
+// stretches furthest across OSM's many posts and comments. Coder-tuned models
+// (e.g. qwen3-coder) and extra-heavy frontier models are deliberately excluded:
+// they write flatter prose and burn the quota far faster. Small local-only
+// models like qwen3:8b are not hosted on Ollama Cloud at all.
+const DEFAULT_OLLAMA_CLOUD_MODELS: string[] = [
+  "gpt-oss:20b",
+  "gpt-oss:120b",
+];
+
 function getUsernameError(username: string) {
   if (!username.trim()) {
     return "Username is required.";
@@ -3444,7 +3461,12 @@ function SettingsPage({
     loadOllamaCloudModels,
   ]);
 
-  const cloudModelOptions: ModelOption[] = cloudModels.map((name) => ({
+  // Use the live list once it has loaded; otherwise fall back to the curated
+  // defaults so the dropdown always offers Ollama API models to pick from.
+  const cloudModelNames =
+    cloudModels.length > 0 ? cloudModels : DEFAULT_OLLAMA_CLOUD_MODELS;
+
+  const cloudModelOptions: ModelOption[] = cloudModelNames.map((name) => ({
     label: `${name} — Ollama API`,
     value: name,
     provider: "ollama_cloud",
@@ -3796,9 +3818,9 @@ function SettingsPage({
               </p>
             ) : (
               <p className="field-help">
-                Add your Ollama Cloud API key below, then refresh to load the
-                models your account can use. The cloud catalog differs from your
-                local models.
+                Showing common Ollama Cloud models. Add your Ollama Cloud API key
+                below, then refresh to load the exact models your account can use.
+                The cloud catalog differs from your local models.
               </p>
             )}
           </div>
