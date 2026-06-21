@@ -3493,7 +3493,7 @@ function OnboardingWizard({
                   </p>
 
                   <a
-                    className="secondary-button"
+                    className="bridge-download-button mb-4"
                     href={OSM_BRIDGE_DOWNLOAD_URL}
                     target="_blank"
                     rel="noopener noreferrer"
