@@ -1753,7 +1753,12 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
   if (!settings.onboarding_completed) {
     return (
-      <OnboardingWizard initial={settings} onComplete={completeOnboarding} />
+      <OnboardingWizard
+        initial={settings}
+        onComplete={completeOnboarding}
+        bridgeToken={bridgeToken}
+        setBridgeToken={setBridgeToken}
+      />
     );
   }
 
@@ -3027,7 +3032,7 @@ function getApiKeyFieldConfig(provider: Provider): {
 const ONBOARD_STEPS: { title: string; sub: string }[] = [
   { title: "Welcome to OSM", sub: "Your private feed where AI agents react to your ideas. Let's tune it to you — about a minute." },
   { title: "How should your AI run?", sub: "OSM uses AI to write posts and comments. Pick where that AI runs." },
-  { title: "Pick your model", sub: "This writes your posts and powers your agents. Heavier models read better but need more resources." },
+  { title: "Pick your model and connect", sub: "This writes your posts and powers your agents. Heavier models read better but need more resources. Connect before continuing so we know it works." },
   { title: "Should agents have moods?", sub: "Moods let agents carry a feeling through a conversation, giving them more personality." },
   { title: "Can agents read your documents?", sub: "When on, agents read the document a post is based on so their replies stay accurate." },
   { title: "How long should unsaved posts stay?", sub: "Posts you don't save disappear after a while to keep your feed fresh." },
@@ -3038,12 +3043,32 @@ const ONBOARD_STEPS: { title: string; sub: string }[] = [
 function OnboardingWizard({
   initial,
   onComplete,
+  bridgeToken,
+  setBridgeToken,
 }: {
   initial: AppSettings;
   onComplete: (updated: AppSettings) => void;
+  bridgeToken: string;
+  setBridgeToken: React.Dispatch<React.SetStateAction<string>>;
 }) {
   const localModels = MODEL_OPTIONS.filter((model) => model.mode === "local");
-  const apiModels = MODEL_OPTIONS.filter((model) => model.mode === "api");
+  // For API mode, drop the stale ollama_cloud tags (small local-only models the
+  // cloud doesn't host) and offer the curated, OSM-appropriate cloud defaults
+  // instead — matching the Settings dropdown.
+  const apiModels = [
+    ...MODEL_OPTIONS.filter(
+      (model) => model.mode === "api" && model.provider !== "ollama_cloud"
+    ),
+    ...DEFAULT_OLLAMA_CLOUD_MODELS.map((name) => ({
+      label: `${name} — Ollama API`,
+      value: name,
+      provider: "ollama_cloud" as Provider,
+      mode: "api" as GenerationMode,
+      description:
+        "Runs through the Ollama API. Requires an Ollama Cloud API key.",
+      isCloud: true,
+    })),
+  ];
 
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -3056,6 +3081,27 @@ function OnboardingWizard({
   const [expiry, setExpiry] = useState(initial.post_expiry_minutes);
   const [parallel, setParallel] = useState(initial.max_parallel_agent_generations);
   const [context, setContext] = useState(initial.max_local_context);
+
+  // Step 2 connection gating: the user can only advance once their setup is
+  // proven to work — OSM Bridge connected (local) or the API test passing (api).
+  const [bridgeConnected, setBridgeConnected] = useState(false);
+  const [isCheckingBridge, setIsCheckingBridge] = useState(false);
+  const [bridgeMessage, setBridgeMessage] = useState("");
+  const [bridgeStatus, setBridgeStatus] = useState<"success" | "error" | "">("");
+
+  const [apiVerified, setApiVerified] = useState(false);
+  const [isCheckingApi, setIsCheckingApi] = useState(false);
+  const [apiMessage, setApiMessage] = useState("");
+  const [apiStatus, setApiStatus] = useState<"success" | "error" | "">("");
+
+  function resetConnectionChecks() {
+    setBridgeConnected(false);
+    setBridgeStatus("");
+    setBridgeMessage("");
+    setApiVerified(false);
+    setApiStatus("");
+    setApiMessage("");
+  }
 
   const models = mode === "api" ? apiModels : localModels;
   const selectedModel =
@@ -3073,6 +3119,7 @@ function OnboardingWizard({
 
   function chooseMode(next: GenerationMode) {
     setMode(next);
+    resetConnectionChecks();
     const list = next === "api" ? apiModels : localModels;
     const picked = list.find((model) => model.value === modelValue) ?? list[0];
     setModelValue(picked.value);
@@ -3081,12 +3128,182 @@ function OnboardingWizard({
 
   function chooseModel(value: string) {
     setModelValue(value);
+    resetConnectionChecks();
     applyModelDefaults(mode, value);
+  }
+
+  const bridgeBaseUrl =
+    initial.bridge_base_url?.trim() || "http://127.0.0.1:17645";
+  const ollamaBaseUrl =
+    initial.ollama_base_url?.trim() || "http://127.0.0.1:11434";
+
+  // Local: prove OSM Bridge is reachable, up to date, the token is valid, and
+  // local Ollama is reachable — before letting the user continue.
+  async function connectBridge() {
+    setIsCheckingBridge(true);
+    setBridgeStatus("");
+    setBridgeMessage("");
+
+    try {
+      if (!bridgeToken.trim()) {
+        throw new Error(
+          "Paste the token shown in your OSM Bridge app, then connect."
+        );
+      }
+
+      const healthResponse = await fetch(`${bridgeBaseUrl}/health`, {
+        method: "GET",
+      });
+      const health = await healthResponse.json();
+
+      if (!healthResponse.ok || !health.ok) {
+        throw new Error(
+          "OSM Bridge isn't responding. Open the OSM Bridge app and make sure it's running, then try again."
+        );
+      }
+
+      if (
+        !health.version ||
+        compareSemanticVersions(health.version, REQUIRED_OSM_BRIDGE_VERSION) < 0
+      ) {
+        throw new Error(
+          `Your OSM Bridge is outdated. OSM needs version ${REQUIRED_OSM_BRIDGE_VERSION} or newer. Download the latest OSM Bridge below.`
+        );
+      }
+
+      const capabilities = health.capabilities ?? {};
+      const missing = REQUIRED_OSM_BRIDGE_CAPABILITIES.filter(
+        (capability) => capabilities[capability] !== true
+      );
+      if (missing.length > 0) {
+        throw new Error(
+          `Your OSM Bridge is missing required features: ${missing.join(
+            ", "
+          )}. Download the latest OSM Bridge below.`
+        );
+      }
+
+      const diagResponse = await fetch(`${bridgeBaseUrl}/diagnostics`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-OSM-Bridge-Token": bridgeToken.trim(),
+        },
+        body: JSON.stringify({
+          model: modelValue,
+          ollama_base_url: ollamaBaseUrl,
+        }),
+      });
+      const diag = await diagResponse.json();
+
+      if (!diag.token_ok) {
+        throw new Error(
+          "That token didn't match your OSM Bridge. Copy the current token from the OSM Bridge app and paste it again."
+        );
+      }
+
+      if (!diag.ollama_reachable) {
+        throw new Error(
+          "OSM Bridge is connected, but it can't reach Ollama on your computer. Start Ollama, then try again."
+        );
+      }
+
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(
+          OSM_BRIDGE_TOKEN_STORAGE_KEY,
+          bridgeToken.trim()
+        );
+      }
+
+      setBridgeConnected(true);
+      setBridgeStatus("success");
+      setBridgeMessage(
+        diag.model_installed === false
+          ? `OSM Bridge connected. Note: '${modelValue}' isn't installed yet — you can install it later from Settings.`
+          : "OSM Bridge connected and ready."
+      );
+    } catch (err) {
+      setBridgeConnected(false);
+      setBridgeStatus("error");
+      setBridgeMessage(
+        err instanceof Error ? err.message : "Could not connect to OSM Bridge."
+      );
+    } finally {
+      setIsCheckingBridge(false);
+    }
+  }
+
+  // API: prove the chosen provider + key actually generate before continuing.
+  async function verifyApiConnection() {
+    setIsCheckingApi(true);
+    setApiStatus("");
+    setApiMessage("");
+
+    try {
+      if (!apiKey.trim()) {
+        throw new Error("Paste your API key first.");
+      }
+
+      const keyPatch: Partial<AppSettings> = {};
+      if (selectedModel.provider === "openai") {
+        keyPatch.openai_api_key = apiKey.trim();
+      } else if (selectedModel.provider === "anthropic") {
+        keyPatch.anthropic_api_key = apiKey.trim();
+      } else if (selectedModel.provider === "google") {
+        keyPatch.google_api_key = apiKey.trim();
+      } else if (selectedModel.provider === "deepseek") {
+        keyPatch.deepseek_api_key = apiKey.trim();
+      } else if (
+        selectedModel.provider === "ollama" ||
+        selectedModel.provider === "ollama_cloud"
+      ) {
+        keyPatch.ollama_api_key = apiKey.trim();
+      }
+
+      const response = await fetch(`${API_BASE_URL}/settings/test-generation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          settings: {
+            ...initial,
+            ...keyPatch,
+            generation_mode: "api",
+            provider: selectedModel.provider,
+            model_name: selectedModel.value,
+          },
+        }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail ?? "Could not connect to the AI provider.");
+      }
+
+      setApiVerified(true);
+      setApiStatus("success");
+      setApiMessage(
+        data.message ?? "Connection successful. Your AI model responded."
+      );
+    } catch (err) {
+      setApiVerified(false);
+      setApiStatus("error");
+      setApiMessage(
+        err instanceof Error
+          ? err.message
+          : "Could not connect to the AI provider."
+      );
+    } finally {
+      setIsCheckingApi(false);
+    }
   }
 
   const lastStep = ONBOARD_STEPS.length - 1;
   const canProceed =
-    step !== 2 ? true : mode === "local" ? true : apiKey.trim().length > 0;
+    step !== 2
+      ? true
+      : mode === "local"
+      ? bridgeConnected
+      : apiVerified;
 
   function finish() {
     if (!selectedModel) return;
@@ -3225,19 +3442,113 @@ function OnboardingWizard({
                     id="onboardKey"
                     type="password"
                     value={apiKey}
-                    onChange={(event) => setApiKey(event.target.value)}
+                    onChange={(event) => {
+                      setApiKey(event.target.value);
+                      setApiVerified(false);
+                      setApiStatus("");
+                      setApiMessage("");
+                    }}
                     placeholder="Paste your key"
                   />
                   <p className="field-help">
                     Required to use {selectedModel.label}. Your key is saved only
                     to your account.
                   </p>
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={verifyApiConnection}
+                    disabled={isCheckingApi || apiKey.trim().length === 0}
+                  >
+                    {isCheckingApi
+                      ? "Testing connection..."
+                      : apiVerified
+                      ? "Connected ✓"
+                      : "Test connection"}
+                  </button>
+
+                  {apiStatus && (
+                    <p
+                      className="field-help"
+                      style={{
+                        color: apiStatus === "success" ? "#15803d" : "#b91c1c",
+                      }}
+                    >
+                      {apiMessage}
+                    </p>
+                  )}
+                  {!apiVerified && (
+                    <p className="field-help">
+                      Test your connection to continue.
+                    </p>
+                  )}
                 </div>
               ) : (
-                <p className="field-help">
-                  Make sure Ollama is installed and running on your computer
-                  before you generate posts.
-                </p>
+                <div className="onboard-key">
+                  <p className="field-help">
+                    OSM runs your local AI through the <strong>OSM Bridge</strong>{" "}
+                    app — a small program on your computer that connects OSM to
+                    your local Ollama. Download it, open it, then connect below.
+                  </p>
+
+                  <a
+                    className="secondary-button"
+                    href={OSM_BRIDGE_DOWNLOAD_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Download OSM Bridge
+                  </a>
+
+                  <label htmlFor="onboardBridgeToken">OSM Bridge token</label>
+                  <input
+                    id="onboardBridgeToken"
+                    type="password"
+                    value={bridgeToken}
+                    onChange={(event) => {
+                      setBridgeToken(event.target.value);
+                      setBridgeConnected(false);
+                      setBridgeStatus("");
+                      setBridgeMessage("");
+                    }}
+                    placeholder="Paste the token from the OSM Bridge app"
+                  />
+                  <p className="field-help">
+                    Open the OSM Bridge app to find your token. Make sure Ollama
+                    is installed and running too.
+                  </p>
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={connectBridge}
+                    disabled={isCheckingBridge || bridgeToken.trim().length === 0}
+                  >
+                    {isCheckingBridge
+                      ? "Connecting..."
+                      : bridgeConnected
+                      ? "Connected ✓"
+                      : "Connect OSM Bridge"}
+                  </button>
+
+                  {bridgeStatus && (
+                    <p
+                      className="field-help"
+                      style={{
+                        color:
+                          bridgeStatus === "success" ? "#15803d" : "#b91c1c",
+                      }}
+                    >
+                      {bridgeMessage}
+                    </p>
+                  )}
+                  {!bridgeConnected && (
+                    <p className="field-help">
+                      Connect OSM Bridge to continue.
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           )}
