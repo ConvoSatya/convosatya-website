@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,6 +9,13 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState("");
+
+  // Tap-to-toggle menus. Touch devices (iOS/iPadOS) have no hover, so the
+  // dropdowns must open on tap, not on :hover. Desktop keeps hover via CSS.
+  const [productOpen, setProductOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const productRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
 
   const pathname = usePathname();
   // Send users back to the area they signed in from: OSM, FAUST, or
@@ -51,6 +58,22 @@ export default function Navbar() {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Close menus when tapping/clicking outside them. pointerdown fires reliably
+  // on iOS for taps anywhere, unlike a document "click" handler.
+  useEffect(() => {
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (productRef.current && !productRef.current.contains(target)) {
+        setProductOpen(false);
+      }
+      if (accountRef.current && !accountRef.current.contains(target)) {
+        setAccountOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, []);
 
   useEffect(() => {
@@ -99,11 +122,16 @@ export default function Navbar() {
 
         {/* Right: Nav */}
         <div className="flex items-center gap-4 sm:gap-6 md:gap-8">
-          {/* Product dropdown (hover reveals FAUST + OSM) */}
-          <div className="group relative">
+          {/* Product dropdown (hover on desktop, tap on touch) */}
+          <div className="group relative" ref={productRef}>
             <button
               type="button"
               aria-haspopup="true"
+              aria-expanded={productOpen}
+              onClick={() => {
+                setProductOpen((open) => !open);
+                setAccountOpen(false);
+              }}
               className="inline-flex cursor-pointer items-center gap-1 bg-transparent text-[rgba(255,255,255,0.85)] text-sm font-medium tracking-wide transition-all duration-200 hover:text-white no-underline"
             >
               Product
@@ -122,10 +150,14 @@ export default function Navbar() {
             </button>
 
             {/* pt-3 keeps a hover bridge between the trigger and the menu */}
-            <div className="invisible absolute right-0 top-full z-50 pt-3 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+            <div
+              className={`absolute right-0 top-full z-50 pt-3 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${productOpen ? "visible opacity-100" : "invisible opacity-0"
+                }`}
+            >
               <div className="min-w-[220px] overflow-hidden rounded-2xl border border-white/10 bg-black/80 p-2 shadow-2xl shadow-black/40 backdrop-blur-md">
                 <Link
                   href="/products/faust"
+                  onClick={() => setProductOpen(false)}
                   className="block rounded-xl px-4 py-2.5 transition hover:bg-white/10 no-underline"
                 >
                   <span className="block text-sm font-medium text-white">FAUST</span>
@@ -135,6 +167,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   href="/products/osm"
+                  onClick={() => setProductOpen(false)}
                   className="block rounded-xl px-4 py-2.5 transition hover:bg-white/10 no-underline"
                 >
                   <span className="block text-sm font-medium text-white">OSM</span>
@@ -146,12 +179,18 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* User menu (hover reveals auth actions) */}
-          <div className="group relative">
+          {/* User menu (hover on desktop, tap on touch) */}
+          <div className="group relative" ref={accountRef}>
             <button
               type="button"
               aria-label="Account menu"
-              className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 text-[rgba(255,255,255,0.85)] transition hover:border-white/30 hover:text-white"
+              aria-haspopup="true"
+              aria-expanded={accountOpen}
+              onClick={() => {
+                setAccountOpen((open) => !open);
+                setProductOpen(false);
+              }}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/15 text-[rgba(255,255,255,0.85)] transition hover:border-white/30 hover:text-white"
             >
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -175,27 +214,33 @@ export default function Navbar() {
               )}
             </button>
 
-            <div className="invisible absolute right-0 top-full z-50 pt-3 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+            <div
+              className={`absolute right-0 top-full z-50 pt-3 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${accountOpen ? "visible opacity-100" : "invisible opacity-0"
+                }`}
+            >
               <div className="min-w-[180px] overflow-hidden rounded-2xl border border-white/10 bg-black/80 p-2 shadow-2xl shadow-black/40 backdrop-blur-md">
                 {loggedIn ? (
                   <>
-                    <Link href="/account" className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
+                    <Link href="/account" onClick={() => setAccountOpen(false)} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
                       Account
                     </Link>
                     <button
                       type="button"
-                      onClick={handleLogout}
-                      className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        handleLogout();
+                      }}
+                      className="block w-full cursor-pointer rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline"
                     >
                       Log out
                     </button>
                   </>
                 ) : (
                   <>
-                    <Link href={loginHref} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
+                    <Link href={loginHref} onClick={() => setAccountOpen(false)} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
                       Login
                     </Link>
-                    <Link href={registerHref} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
+                    <Link href={registerHref} onClick={() => setAccountOpen(false)} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
                       Create account
                     </Link>
                   </>
@@ -208,3 +253,4 @@ export default function Navbar() {
     </nav>
   );
 }
+// touch-friendly navbar: dropdowns open on tap (iOS/iPadOS) and hover (desktop)
