@@ -276,6 +276,48 @@ export default function LandingPage() {
                 </a>
               </motion.div>
             </motion.div>
+
+            {/* Powered by AWS — links to the AWS Startups showcase */}
+            <motion.div
+              variants={line}
+              custom={6}
+              initial={reduce ? false : "hidden"}
+              animate="show"
+              className="mt-10 flex justify-center"
+            >
+              <a
+                href="https://startups.aws.com/showcase/startup-details/b4af80c2-d21f-4762-9d5b-612733592079"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="ConvoSatya on AWS Startups"
+                className="group inline-flex items-center gap-3 no-underline"
+              >
+                <span className="text-[11px] uppercase tracking-[0.3em] text-white/40 transition-colors duration-300 group-hover:text-white/60">
+                  Powered by
+                </span>
+                {/* Two clipped copies: white "aws" wordmark on top, original
+                    orange smile on the bottom. Split sits in the gap between. */}
+                <span className="relative inline-block h-[26px] w-[39px] opacity-90 transition-opacity duration-300 group-hover:opacity-100">
+                  <Image
+                    src={`${ASSET}/aws.png`}
+                    alt="AWS"
+                    fill
+                    sizes="39px"
+                    className="object-contain brightness-0 invert"
+                    style={{ clipPath: "inset(0 0 41% 0)" }}
+                  />
+                  <Image
+                    src={`${ASSET}/aws.png`}
+                    alt=""
+                    aria-hidden
+                    fill
+                    sizes="39px"
+                    className="object-contain"
+                    style={{ clipPath: "inset(59% 0 0 0)" }}
+                  />
+                </span>
+              </a>
+            </motion.div>
           </div>
         </div>
 
