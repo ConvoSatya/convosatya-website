@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
+import { useEffect, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -38,6 +39,21 @@ const line = {
 
 export default function LandingPage() {
   const reduce = useReducedMotion();
+
+  // Lighter hero on phones: skip parallax, continuous animation, and the
+  // heavy decorative image layers so it loads fast and stays smooth.
+  const [isMobile, setIsMobile] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const apply = () => setIsMobile(mq.matches);
+    apply();
+    setReady(true);
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+  const lite = reduce || isMobile;
+  const showDecor = ready && !isMobile;
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -77,21 +93,23 @@ export default function LandingPage() {
       >
         {/* ===== Layer stack ===== */}
         <div className="pointer-events-none absolute inset-0 z-0">
-          {/* Aurora */}
-          <motion.div
-            aria-hidden
-            animate={reduce ? undefined : { rotate: [0, 360] }}
-            transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
-            className="absolute left-1/2 top-[34%] h-[130vmax] w-[130vmax] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.16] blur-[140px]"
-            style={{
-              background:
-                "conic-gradient(from 0deg, rgba(34,197,94,0.24), rgba(45,212,191,0.24), rgba(34,211,238,0.18), rgba(34,197,94,0.24))",
-            }}
-          />
+          {/* Aurora (desktop only — heavy blur) */}
+          {showDecor && (
+            <motion.div
+              aria-hidden
+              animate={reduce ? undefined : { rotate: [0, 360] }}
+              transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+              className="absolute left-1/2 top-[34%] h-[130vmax] w-[130vmax] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.16] blur-[140px]"
+              style={{
+                background:
+                  "conic-gradient(from 0deg, rgba(34,197,94,0.24), rgba(45,212,191,0.24), rgba(34,211,238,0.18), rgba(34,197,94,0.24))",
+              }}
+            />
+          )}
 
           {/* Background */}
-          <motion.div style={{ y: bgScroll }} className="absolute inset-[-6%]">
-            <motion.div style={{ x: bgX, y: bgY }} className="absolute inset-0">
+          <motion.div style={lite ? undefined : { y: bgScroll }} className="absolute inset-[-6%]">
+            <motion.div style={lite ? undefined : { x: bgX, y: bgY }} className="absolute inset-0">
               <Image
                 src={`${ASSET}/convosatya_hero_background.webp`}
                 alt=""
@@ -103,30 +121,32 @@ export default function LandingPage() {
             </motion.div>
           </motion.div>
 
-          {/* Floating elements */}
-          <motion.div
-            style={{ y: floatScroll }}
-            className="absolute inset-[-8%] opacity-40"
-          >
-            <motion.div style={{ x: floatX, y: floatY }} className="absolute inset-0">
-              <Image
-                src={`${ASSET}/hero-floating-elements.png`}
-                alt=""
-                fill
-                sizes="100vw"
-                className="object-cover"
-              />
+          {/* Floating elements (desktop only) */}
+          {showDecor && (
+            <motion.div
+              style={{ y: floatScroll }}
+              className="absolute inset-[-8%] opacity-40"
+            >
+              <motion.div style={{ x: floatX, y: floatY }} className="absolute inset-0">
+                <Image
+                  src={`${ASSET}/hero-floating-elements.png`}
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  className="object-cover"
+                />
+              </motion.div>
             </motion.div>
-          </motion.div>
+          )}
 
           {/* Human / device */}
           <motion.div
-            style={{ y: humanScroll }}
+            style={lite ? undefined : { y: humanScroll }}
             className="absolute bottom-0 right-[-6%] top-0 w-[72%] opacity-60 md:w-[56%] md:opacity-90"
           >
-            <motion.div style={{ x: humanX, y: humanY }} className="absolute inset-0">
+            <motion.div style={lite ? undefined : { x: humanX, y: humanY }} className="absolute inset-0">
               <motion.div
-                animate={reduce ? undefined : { y: [0, -14, 0] }}
+                animate={lite ? undefined : { y: [0, -14, 0] }}
                 transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
                 className="absolute inset-0"
               >
@@ -142,22 +162,24 @@ export default function LandingPage() {
             </motion.div>
           </motion.div>
 
-          {/* Soft protective glow (provided transparent overlay asset) */}
-          <motion.div
-            aria-hidden
-            style={{ x: glowX, y: glowY }}
-            animate={reduce ? undefined : { opacity: [0.6, 0.9, 0.6] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute inset-[-6%] mix-blend-screen"
-          >
-            <Image
-              src={`${ASSET}/hero-glow-overlay.png`}
-              alt=""
-              fill
-              sizes="100vw"
-              className="object-cover"
-            />
-          </motion.div>
+          {/* Soft protective glow (desktop only) */}
+          {showDecor && (
+            <motion.div
+              aria-hidden
+              style={{ x: glowX, y: glowY }}
+              animate={reduce ? undefined : { opacity: [0.6, 0.9, 0.6] }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute inset-[-6%] mix-blend-screen"
+            >
+              <Image
+                src={`${ASSET}/hero-glow-overlay.png`}
+                alt=""
+                fill
+                sizes="100vw"
+                className="object-cover"
+              />
+            </motion.div>
+          )}
 
           {/* Color grade + vignette for legibility */}
           <div
@@ -177,7 +199,7 @@ export default function LandingPage() {
           <div className="absolute inset-0 bg-gradient-to-b from-[#060509]/40 via-transparent to-[#060509]" />
 
           {/* Cursor protective light */}
-          {!reduce && (
+          {showDecor && !reduce && (
             <motion.div style={{ x: lx, y: ly }} className="absolute left-0 top-0">
               <div
                 className="h-[42rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.14] blur-[64px]"
@@ -348,24 +370,36 @@ export default function LandingPage() {
           }}
         />
         <div id="products" className="relative mx-auto max-w-5xl">
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-120px" }}
-            transition={{ duration: 0.9, ease: EASE }}
-            className="text-center"
-          >
-            <p className="mb-4 bg-gradient-to-r from-green-500 to-teal-400 bg-clip-text text-xs uppercase tracking-[0.4em] text-transparent">
+          <div className="text-center">
+            <motion.p
+              initial={reduce ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-120px" }}
+              transition={{ duration: 0.7, ease: EASE }}
+              className="mb-4 bg-gradient-to-r from-green-500 to-teal-400 bg-clip-text text-xs uppercase tracking-[0.4em] text-transparent"
+            >
               Our products
-            </p>
-            <h2 className="text-3xl font-semibold tracking-tight text-[#F7F3EC] sm:text-4xl">
+            </motion.p>
+            <motion.h2
+              initial={reduce ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-120px" }}
+              transition={{ duration: 0.7, ease: EASE, delay: 0.12 }}
+              className="text-3xl font-semibold tracking-tight text-[#F7F3EC] sm:text-4xl"
+            >
               Two products, one mission
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-balance text-base leading-7 text-white/60">
+            </motion.h2>
+            <motion.p
+              initial={reduce ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-120px" }}
+              transition={{ duration: 0.7, ease: EASE, delay: 0.24 }}
+              className="mx-auto mt-4 max-w-2xl text-balance text-base leading-7 text-white/60"
+            >
               One keeps you safe. One helps ideas evolve. You stay in control of
               your data.
-            </p>
-          </motion.div>
+            </motion.p>
+          </div>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <ProductPanel
