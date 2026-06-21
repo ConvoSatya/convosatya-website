@@ -216,20 +216,11 @@ export default function LandingPage() {
         <Navbar />
 
         {/* ===== Hero text (centered, cinematic) ===== */}
-        <div className="relative z-10 flex flex-1 items-center justify-center px-6">
+        {/* Top padding ≈ navbar height so the centered content balances between
+            the fixed navbar and the marquee (otherwise the navbar overlay makes
+            it bottom-heavy). Slightly more on mobile for breathing room. */}
+        <div className="relative z-10 flex flex-1 items-center justify-center px-6 pt-24 sm:pt-16">
           <div className="mx-auto max-w-4xl text-center">
-            <motion.p
-              variants={line}
-              custom={0}
-              initial={reduce ? false : "hidden"}
-              animate="show"
-              className="mb-7 flex items-center justify-center gap-4 text-xs uppercase tracking-[0.4em] text-white/55"
-            >
-              <span className="h-px w-8 bg-gradient-to-r from-transparent to-green-500/60" />
-              ConvoSatya
-              <span className="h-px w-8 bg-gradient-to-l from-transparent to-teal-400/60" />
-            </motion.p>
-
             <h1 className="text-balance text-[2.1rem] font-semibold leading-[1.08] tracking-tight [text-shadow:0_2px_50px_rgba(0,0,0,0.55)] sm:text-5xl md:text-[4rem]">
               <motion.span
                 variants={line}
