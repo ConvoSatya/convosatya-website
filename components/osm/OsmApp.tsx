@@ -3378,19 +3378,120 @@ function SettingsPage({
   isSavingSettings: boolean;
   saveSettings: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
+  const isOllamaCloud = settings.provider === "ollama_cloud";
+
+  // Ollama Cloud serves a curated catalog of models that differs from whatever
+  // is pulled locally, and that catalog changes over time. So instead of
+  // hardcoding cloud model tags (which 404 when they aren't hosted), we fetch
+  // the live list the user's API key can access.
+  const [cloudModels, setCloudModels] = useState<string[]>([]);
+  const [isLoadingCloudModels, setIsLoadingCloudModels] = useState(false);
+  const [cloudModelsError, setCloudModelsError] = useState("");
+  const [cloudModelsLoaded, setCloudModelsLoaded] = useState(false);
+
+  const loadOllamaCloudModels = useCallback(async () => {
+    setIsLoadingCloudModels(true);
+    setCloudModelsError("");
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/settings/ollama-cloud-models`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            api_key: settings.ollama_api_key?.trim() || null,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail ?? "Could not load Ollama Cloud models.");
+      }
+
+      setCloudModels(Array.isArray(data.models) ? data.models : []);
+      setCloudModelsLoaded(true);
+    } catch (err) {
+      setCloudModels([]);
+      setCloudModelsError(
+        err instanceof Error
+          ? err.message
+          : "Could not load Ollama Cloud models."
+      );
+    } finally {
+      setIsLoadingCloudModels(false);
+    }
+  }, [settings.ollama_api_key]);
+
+  // Auto-load the cloud catalog the first time the user views the cloud
+  // provider with a key present.
+  useEffect(() => {
+    if (
+      isOllamaCloud &&
+      !cloudModelsLoaded &&
+      !isLoadingCloudModels &&
+      (settings.ollama_api_key?.trim() ?? "") !== ""
+    ) {
+      loadOllamaCloudModels();
+    }
+  }, [
+    isOllamaCloud,
+    cloudModelsLoaded,
+    isLoadingCloudModels,
+    settings.ollama_api_key,
+    loadOllamaCloudModels,
+  ]);
+
+  const cloudModelOptions: ModelOption[] = cloudModels.map((name) => ({
+    label: `${name} — Ollama API`,
+    value: name,
+    provider: "ollama_cloud",
+    mode: "api",
+    description:
+      "Runs through the Ollama API. Requires an Ollama API key and does not use local Ollama.",
+    isCloud: true,
+  }));
+
+  // Replace the static (often invalid) ollama_cloud tags with the live catalog.
+  const renderedModelOptions: ModelOption[] = [
+    ...MODEL_OPTIONS.filter((model) => model.provider !== "ollama_cloud"),
+    ...cloudModelOptions,
+  ];
+
+  // Keep the saved cloud model visible even if the live list hasn't loaded yet.
+  const hasSelectedCloudModel = renderedModelOptions.some(
+    (model) =>
+      model.value === settings.model_name &&
+      model.provider === settings.provider
+  );
+
+  if (isOllamaCloud && settings.model_name && !hasSelectedCloudModel) {
+    renderedModelOptions.push({
+      label: `${settings.model_name} — Ollama API`,
+      value: settings.model_name,
+      provider: "ollama_cloud",
+      mode: "api",
+      description:
+        "Runs through the Ollama API. Requires an Ollama API key and does not use local Ollama.",
+      isCloud: true,
+    });
+  }
+
   const selectedModel =
-    MODEL_OPTIONS.find(
+    renderedModelOptions.find(
       (model) =>
         model.value === settings.model_name &&
         model.provider === settings.provider &&
         model.mode === settings.generation_mode
     ) ??
-    MODEL_OPTIONS.find(
+    renderedModelOptions.find(
       (model) =>
         model.value === settings.model_name &&
         model.provider === settings.provider
     ) ??
-    MODEL_OPTIONS.find((model) => model.value === settings.model_name);
+    renderedModelOptions.find((model) => model.value === settings.model_name);
 
   const selectedModelKey = selectedModel ? getModelOptionKey(selectedModel) : "";
 
@@ -3647,7 +3748,7 @@ function SettingsPage({
             id="modelName"
             value={selectedModelKey}
             onChange={(event) => {
-              const selected = MODEL_OPTIONS.find(
+              const selected = renderedModelOptions.find(
                 (model) => getModelOptionKey(model) === event.target.value
               );
 
@@ -3663,13 +3764,45 @@ function SettingsPage({
               }));
             }}
           >
-            {MODEL_OPTIONS.map((model) => (
+            {renderedModelOptions.map((model) => (
               <option key={getModelOptionKey(model)} value={getModelOptionKey(model)}>
                 {model.label} {model.isCloud ? "— online" : "— on your computer"}
               </option>
             ))}
           </select>
         </div>
+
+        {isOllamaCloud && (
+          <div className="settings-test-panel">
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={loadOllamaCloudModels}
+              disabled={isLoadingCloudModels}
+            >
+              {isLoadingCloudModels ? "Loading models..." : "Refresh cloud models"}
+            </button>
+            {cloudModelsError ? (
+              <p className="field-help" style={{ color: "#b91c1c" }}>
+                {cloudModelsError}
+              </p>
+            ) : cloudModelsLoaded ? (
+              <p className="field-help">
+                {cloudModels.length > 0
+                  ? `Showing ${cloudModels.length} model${
+                      cloudModels.length === 1 ? "" : "s"
+                    } available to your Ollama Cloud account.`
+                  : "Your Ollama Cloud account has no models available yet."}
+              </p>
+            ) : (
+              <p className="field-help">
+                Add your Ollama Cloud API key below, then refresh to load the
+                models your account can use. The cloud catalog differs from your
+                local models.
+              </p>
+            )}
+          </div>
+        )}
 
         {selectedModel && (
           <p className="field-help">
