@@ -163,7 +163,8 @@ export default function RegisterForm() {
 
   if (step === "verify") {
     return (
-      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/30 backdrop-blur">
+      <div className="w-full max-w-md rounded-[28px] bg-gradient-to-b from-[#2EC4B6]/20 via-white/10 to-transparent p-px shadow-2xl shadow-black/50">
+      <div className="rounded-[27px] border border-white/10 bg-[#070d18]/95 p-7 backdrop-blur">
         <div className="mb-6">
           <div className="mb-4 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-4 py-2 text-sm font-medium text-[#2EC4B6]">
             Verify email
@@ -242,13 +243,15 @@ export default function RegisterForm() {
           </button>
         </div>
       </div>
+      </div>
     );
   }
 
   return (
-    <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] shadow-2xl shadow-black/40 backdrop-blur lg:grid-cols-[0.82fr_1fr]">
+    <div className="w-full max-w-5xl rounded-[28px] bg-gradient-to-b from-[#2EC4B6]/20 via-white/10 to-transparent p-px shadow-2xl shadow-black/50">
+    <div className="grid overflow-hidden rounded-[27px] border border-white/10 bg-[#070d18]/95 backdrop-blur lg:grid-cols-[0.82fr_1fr]">
       {/* Left brand panel (desktop only) */}
-      <div className="relative hidden flex-col justify-center overflow-hidden border-r border-white/10 bg-gradient-to-br from-[#06231f] via-[#04141a] to-black p-9 lg:flex">
+      <div className="relative hidden flex-col justify-center overflow-hidden border-r border-white/10 bg-gradient-to-br from-[#06231f] via-[#04141a] to-black p-7 lg:flex">
         <div
           className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#2EC4B6]/15 blur-3xl"
           aria-hidden="true"
@@ -258,11 +261,8 @@ export default function RegisterForm() {
           <h2 className="text-2xl font-bold leading-tight text-white">
             One account for everything we build.
           </h2>
-          <p className="mt-3 text-sm leading-6 text-slate-400">
-            Create your ConvoSatya account to start using OSM right away.
-          </p>
 
-          <ul className="mt-7 space-y-3.5">
+          <ul className="mt-5 space-y-3">
             {[
               "OSM — your private AI discussion feed",
               "FAUST — conversational scam detection demo",
@@ -280,9 +280,9 @@ export default function RegisterForm() {
       </div>
 
       {/* Right form panel */}
-      <div className="p-6 sm:p-8">
-        <div className="mb-4">
-          <div className="mb-2.5 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-3.5 py-1 text-xs font-medium text-[#2EC4B6]">
+      <div className="p-5 sm:p-7">
+        <div className="mb-3">
+          <div className="mb-2 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-3.5 py-1 text-xs font-medium text-[#2EC4B6]">
             Create account
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white">
@@ -292,13 +292,13 @@ export default function RegisterForm() {
 
         <GoogleSignInButton next={nextPath} label="Sign up with Google" />
 
-        <div className="my-3 flex items-center gap-3 text-xs uppercase tracking-wide text-slate-500">
+        <div className="my-2.5 flex items-center gap-3 text-xs uppercase tracking-wide text-slate-500">
           <span className="h-px flex-1 bg-white/10" />
           or
           <span className="h-px flex-1 bg-white/10" />
         </div>
 
-        <form onSubmit={handleStart} className="space-y-3">
+        <form onSubmit={handleStart} className="space-y-2.5">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={labelClass}>First name</label>
@@ -434,7 +434,7 @@ export default function RegisterForm() {
           </button>
         </form>
 
-        <p className="mt-3 text-center text-sm leading-5 text-slate-400">
+        <p className="mt-2.5 text-center text-sm leading-5 text-slate-400">
           Already have an account?{" "}
           <Link
             href={`/login?next=${encodeURIComponent(nextPath)}`}
@@ -444,6 +444,7 @@ export default function RegisterForm() {
           </Link>
         </p>
       </div>
+    </div>
     </div>
   );
 }
