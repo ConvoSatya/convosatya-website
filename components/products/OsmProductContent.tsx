@@ -180,11 +180,6 @@ export default function OsmProductContent({
                 see how it works &darr;
               </a>
             </div>
-
-            <p className="mt-5 text-xs text-white/45">
-              Free while in preview · your data lives in your Google Drive, not
-              our servers.
-            </p>
           </motion.div>
         </div>
       </section>
@@ -327,10 +322,6 @@ export default function OsmProductContent({
           <div className="mt-9 flex justify-center">
             <Cta loggedIn={loggedIn} />
           </div>
-          <p className="mt-5 text-xs text-white/45">
-            Free while in preview. You&apos;ll connect your Google Drive on first
-            use.
-          </p>
         </motion.div>
       </section>
     </div>

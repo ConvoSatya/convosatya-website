@@ -58,6 +58,7 @@ type CommentQueueStatus = {
   pending_count: number;
   processing_count: number;
   failed_count: number;
+  waiting_count?: number;
   is_locked: boolean;
   active_jobs: CommentQueueJob[];
 };
@@ -288,10 +289,25 @@ function reasonFromBridgeFailure(
   return "unknown";
 }
 
+type ReasonTaggedError = Error & { osmReason?: ConnectionReason };
+
+function taggedError(message: string, reason: ConnectionReason): ReasonTaggedError {
+  const error: ReasonTaggedError = new Error(message);
+  error.osmReason = reason;
+  return error;
+}
+
+function reasonFromError(error: unknown): ConnectionReason | undefined {
+  if (error && typeof error === "object" && "osmReason" in error) {
+    return (error as ReasonTaggedError).osmReason;
+  }
+  return undefined;
+}
+
 function connectionReasonMessage(reason: ConnectionReason): string {
   switch (reason) {
     case "bridge_unreachable":
-      return "OSM Bridge isn't responding. Open the OSM Bridge app, then reconnect.";
+      return "Couldn't reach OSM Bridge. Make sure the OSM Bridge app is open — and if your browser asks to allow a local network connection, choose Allow. (Chrome works best; some browsers block local connections.)";
     case "token_invalid":
       return "Your OSM Bridge token didn't match. Copy the current token from OSM Bridge into Settings.";
     case "ollama_unreachable":
@@ -1081,6 +1097,22 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
   }, [connectionHealthy, showConnectionGate, activePage, settings.onboarding_completed]);
 
+  // When the connection becomes healthy (first entry or after a reconnect),
+  // resume any post whose comment queue still has parked/pending work, so
+  // comments that were paused by a connection drop get made automatically.
+  const wasConnectionHealthy = useRef(false);
+  useEffect(() => {
+    if (connectionHealthy && !wasConnectionHealthy.current) {
+      posts.forEach((post) => {
+        const status = queueStatusByPostId[post.id];
+        if (status && (status.is_locked || (status.waiting_count ?? 0) > 0)) {
+          void processQueueForPost(post.id);
+        }
+      });
+    }
+    wasConnectionHealthy.current = connectionHealthy;
+  }, [connectionHealthy, posts, queueStatusByPostId]);
+
   async function requireCompatibleBridge() {
     const bridgeBaseUrl =
       settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
@@ -1332,6 +1364,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
               err instanceof Error
                 ? err.message
                 : "Local bridge comment generation failed.",
+            reason: reasonFromError(err) ?? null,
           }),
         }
       );
@@ -1518,6 +1551,13 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         }
 
         if (data.status === "empty") {
+          break;
+        }
+
+        if (data.status === "waiting") {
+          // The job was parked by a connection issue (attempt refunded). Stop
+          // draining now — it resumes automatically on reconnect.
+          await loadQueueStatus(postId);
           break;
         }
 
@@ -1872,7 +1912,12 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     } catch (err) {
       // Couldn't even reach the bridge (closed app / network / incompatible).
       reportGenerationFailure("bridge_unreachable", { background });
-      throw err;
+      throw taggedError(
+        err instanceof Error
+          ? err.message
+          : "Could not reach OSM Bridge. Make sure it's running.",
+        "bridge_unreachable"
+      );
     }
 
     let data: { detail?: string; response?: unknown } = {};
@@ -1883,12 +1928,12 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
 
     if (!response.ok) {
-      reportGenerationFailure(reasonFromBridgeFailure(false, response.status), {
-        background,
-      });
-      throw new Error(
+      const bridgeReason = reasonFromBridgeFailure(false, response.status);
+      reportGenerationFailure(bridgeReason, { background });
+      throw taggedError(
         data.detail ??
-          "Local bridge generation failed. Make sure OSM Bridge and Ollama are running."
+          "Local bridge generation failed. Make sure OSM Bridge and Ollama are running.",
+        bridgeReason
       );
     }
 
@@ -2782,7 +2827,11 @@ function PostCard({
         <form className="comment-form" onSubmit={submitComment}>
           {isCommentLocked && (
             <div className="agent-thinking-note">
-              {queueStatus?.active_jobs?.length ? (
+              {(queueStatus?.waiting_count ?? 0) > 0 ? (
+                <p className="agent-thinking-title">
+                  Waiting to reconnect . . .
+                </p>
+              ) : queueStatus?.active_jobs?.length ? (
                 <p className="agent-thinking-title">
                   {formatAgentThinkingNames(
                     queueStatus.active_jobs.map((job) => job.agent_name)
@@ -2792,7 +2841,7 @@ function PostCard({
                     : "are commenting..."}
                 </p>
               ) : (
-                <p className="agent-thinking-title">Agents are commenting...</p>
+                <p className="agent-thinking-title">...</p>
               )}
             </div>
           )}
