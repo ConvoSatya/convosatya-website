@@ -1367,6 +1367,13 @@
     transform: translate(-50%, 0);
   }
 }
+.osm-scope .floating-indicator.is-success {
+  background: var(--ok);
+  color: #fff;
+}
+.osm-scope .floating-indicator.is-success span[aria-hidden="true"] {
+  font-weight: 800;
+}
 .osm-scope .floating-indicator-dot {
   width: 9px;
   height: 9px;

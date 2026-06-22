@@ -873,6 +873,18 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
   const [isGeneratingPost, setIsGeneratingPost] = useState(false);
   const [postBusyLabel, setPostBusyLabel] = useState("");
 
+  // Transient success confirmation toast (e.g. "Settings saved"). Call
+  // showSuccessToast(message); the effect below shows it and auto-dismisses
+  // after a couple seconds, resetting the timer on each new success.
+  const [successToastMessage, setSuccessToastMessage] = useState("");
+  const [successToastTick, setSuccessToastTick] = useState(0);
+  const [showSuccessToast, setShowSuccessToast] = useState(false);
+
+  const triggerSuccessToast = useCallback((message: string) => {
+    setSuccessToastMessage(message);
+    setSuccessToastTick((tick) => tick + 1);
+  }, []);
+
   // Connection health (per browser load; drives the gate + nav-lock).
   const [connectionHealthy, setConnectionHealthy] = useState(false);
   const [showConnectionGate, setShowConnectionGate] = useState(true);
@@ -1120,6 +1132,16 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
     wasConnectionHealthy.current = connectionHealthy;
   }, [connectionHealthy, posts, queueStatusByPostId]);
+
+  // Show the success toast on each trigger, then auto-dismiss.
+  useEffect(() => {
+    if (successToastTick === 0) {
+      return;
+    }
+    setShowSuccessToast(true);
+    const timer = window.setTimeout(() => setShowSuccessToast(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [successToastTick]);
 
   async function requireCompatibleBridge() {
     const bridgeBaseUrl =
@@ -1732,6 +1754,8 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       if (fileInput) {
         fileInput.value = "";
       }
+
+      triggerSuccessToast("Document uploaded");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -1770,6 +1794,8 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
           document.id === updatedDocument.id ? updatedDocument : document
         )
       );
+
+      triggerSuccessToast("Context selection saved");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     }
@@ -1823,6 +1849,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       setAgentPersonality("");
       setAgentGender("neutral");
       setAgentDisposition("neutral");
+      triggerSuccessToast("Agent created");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -2114,6 +2141,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
       const updatedSettings = await response.json();
       setSettings(updatedSettings);
+      triggerSuccessToast("Settings saved");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -2322,6 +2350,16 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         <div className="floating-indicator" role="status" aria-live="polite">
           <span className="floating-indicator-dot" aria-hidden="true" />
           <span>{postBusyLabel || "Writing a post…"}</span>
+        </div>
+      )}
+      {showSuccessToast && !isGeneratingPost && (
+        <div
+          className="floating-indicator is-success"
+          role="status"
+          aria-live="polite"
+        >
+          <span aria-hidden="true">✓</span>
+          <span>{successToastMessage}</span>
         </div>
       )}
       <div className="osm-topbar">
@@ -5206,4 +5244,4 @@ function SettingsPage({
 }
 
 export default App;
-// OSM app: per-session connection gate + nav-lock + reset-data (Phase 1)
+// OSM app: connection gate, nav-lock, reset-data, post-lock, saved toast
