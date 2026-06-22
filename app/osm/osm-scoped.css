@@ -1198,3 +1198,141 @@
   box-shadow: none;
   transform: none;
 }
+
+/* ---- Agents: sections, starter vs your, enable/disable ---- */
+.osm-scope .agents-section {
+  margin-top: 26px;
+}
+.osm-scope .agents-section-head {
+  margin-bottom: 12px;
+}
+.osm-scope .agents-section-sub {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+/* Starter agents get a soft left accent so they read as built-ins. */
+.osm-scope .agent-card.is-starter {
+  border-left: 4px solid var(--amber);
+  background: linear-gradient(180deg, var(--paper-2), var(--paper));
+}
+.osm-scope .badge.starter-badge {
+  background: rgba(239, 159, 62, 0.22);
+  color: var(--amber-deep);
+}
+.osm-scope .badge.off-badge {
+  background: rgba(139, 125, 115, 0.18);
+  color: var(--ink-soft);
+}
+
+/* Disabled agents are dimmed but still readable. */
+.osm-scope .agent-card.is-disabled {
+  opacity: 0.62;
+}
+
+.osm-scope .agent-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0 4px;
+}
+
+/* Toggle styled as a pill switch. */
+.osm-scope .agent-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+.osm-scope .agent-toggle input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(139, 125, 115, 0.35);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.18s ease;
+  flex: none;
+}
+.osm-scope .agent-toggle input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease;
+}
+.osm-scope .agent-toggle input:checked {
+  background: var(--ok);
+}
+.osm-scope .agent-toggle input:checked::after {
+  transform: translateX(18px);
+}
+
+/* ---- Connection gate / lock ---- */
+.osm-scope .side-link.locked,
+.osm-scope .side-link:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.osm-scope .connection-lost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fbe6df;
+  border: 1px solid #f1c3b6;
+  color: #9c3b2c;
+}
+.osm-scope .connection-lost-text {
+  flex: 1 1 240px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.osm-scope .connection-lost button {
+  flex: none;
+}
+
+/* ---- Settings danger zone ---- */
+.osm-scope .danger-zone {
+  margin-top: 28px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid #f1c3b6;
+  background: rgba(212, 103, 79, 0.06);
+}
+.osm-scope .danger-zone-title {
+  margin: 0 0 4px;
+  color: var(--danger);
+  font-size: 16px;
+  font-weight: 700;
+}
+.osm-scope .danger-zone label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.osm-scope .danger-zone input {
+  width: 100%;
+  margin-bottom: 12px;
+}

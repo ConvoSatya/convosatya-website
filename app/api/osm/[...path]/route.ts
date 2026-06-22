@@ -63,6 +63,10 @@ async function handle(
   const respHeaders = new Headers();
   const respType = backendResponse.headers.get("content-type");
   if (respType) respHeaders.set("content-type", respType);
+  // Forward the machine-readable failure reason so the client can classify
+  // connection health without string-matching the message.
+  const reason = backendResponse.headers.get("x-osm-error-reason");
+  if (reason) respHeaders.set("x-osm-error-reason", reason);
 
   return new NextResponse(body, {
     status: backendResponse.status,
@@ -75,3 +79,4 @@ export const POST = handle;
 export const PUT = handle;
 export const PATCH = handle;
 export const DELETE = handle;
+// osm proxy: forwards x-osm-error-reason for connection-health classification
