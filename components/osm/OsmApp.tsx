@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type AuthorType = "user" | "agent";
 type GenerationMode = "local" | "api";
@@ -114,6 +114,8 @@ type Agent = {
   gender: AgentGender;
   disposition: AgentDisposition;
   created_at: string;
+  enabled: boolean;
+  is_default: boolean;
 };
 
 type ModelOption = {
@@ -204,6 +206,113 @@ function getUsernameError(username: string) {
 
 function wait(milliseconds: number) {
   return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
+// ---- Connection health ----
+// A single in-memory signal ("is the configured AI usable right now?") drives
+// both the per-session connection gate and the Settings nav-lock. Failures are
+// sorted into three buckets so the gate isn't twitchy.
+type ConnectionReason =
+  | "bridge_unreachable"
+  | "token_invalid"
+  | "ollama_unreachable"
+  | "model_unavailable"
+  | "api_auth"
+  | "connect_error"
+  | "provider_error"
+  | "rate_limited"
+  | "read_timeout"
+  | "bad_request"
+  | "unknown";
+
+type ConnectionBucket = "hard" | "soft" | "transient";
+
+const HARD_REASONS: ConnectionReason[] = [
+  "bridge_unreachable",
+  "token_invalid",
+  "ollama_unreachable",
+  "model_unavailable",
+  "api_auth",
+];
+const SOFT_REASONS: ConnectionReason[] = [
+  "connect_error",
+  "provider_error",
+  "unknown",
+];
+
+function classifyConnectionReason(reason: ConnectionReason): ConnectionBucket {
+  if (HARD_REASONS.includes(reason)) return "hard";
+  if (SOFT_REASONS.includes(reason)) return "soft";
+  return "transient";
+}
+
+const KNOWN_CONNECTION_REASONS = new Set<string>([
+  ...HARD_REASONS,
+  ...SOFT_REASONS,
+  "rate_limited",
+  "read_timeout",
+  "bad_request",
+]);
+
+// Cloud generation/test errors: prefer the backend's x-osm-error-reason header,
+// fall back to mapping the HTTP status.
+function reasonFromCloudResponse(
+  status: number,
+  headerReason: string | null
+): ConnectionReason {
+  if (headerReason && KNOWN_CONNECTION_REASONS.has(headerReason)) {
+    return headerReason as ConnectionReason;
+  }
+  if (status === 401 || status === 403) return "api_auth";
+  if (status === 404) return "model_unavailable";
+  if (status === 429) return "rate_limited";
+  if (status === 504) return "read_timeout";
+  if (status === 503) return "connect_error";
+  if (status >= 500) return "provider_error";
+  if (status === 400) return "bad_request";
+  return "unknown";
+}
+
+// Local bridge errors are classified from the browser->bridge outcome directly.
+function reasonFromBridgeFailure(
+  threw: boolean,
+  status: number | null
+): ConnectionReason {
+  if (threw) return "bridge_unreachable";
+  if (status === 401 || status === 403) return "token_invalid";
+  if (status === 503) return "ollama_unreachable";
+  if (status === 404) return "model_unavailable";
+  if (status === 429) return "rate_limited";
+  if (status === 400) return "bad_request";
+  if (status != null && status >= 500) return "provider_error";
+  return "unknown";
+}
+
+function connectionReasonMessage(reason: ConnectionReason): string {
+  switch (reason) {
+    case "bridge_unreachable":
+      return "OSM Bridge isn't responding. Open the OSM Bridge app, then reconnect.";
+    case "token_invalid":
+      return "Your OSM Bridge token didn't match. Copy the current token from OSM Bridge into Settings.";
+    case "ollama_unreachable":
+      return "OSM Bridge is running, but it can't reach Ollama. Start Ollama, then reconnect.";
+    case "model_unavailable":
+      return "Your selected model isn't available. Pick a different model in Settings.";
+    case "api_auth":
+      return "Your API key was rejected. Update it in Settings.";
+    case "connect_error":
+      return "Couldn't reach the AI provider. Check your connection, then reconnect.";
+    case "provider_error":
+      return "The AI provider returned an error. Try again, or pick another model in Settings.";
+    case "rate_limited":
+      return "You've hit the provider's rate limit. Wait a bit, then try again.";
+    case "read_timeout":
+      return "The model took too long to respond. Try again or pick a lighter model.";
+    case "bad_request":
+      return "The request couldn't be processed. Try a different model or a smaller document.";
+    default:
+      return "Something went wrong with the AI connection.";
+  }
 }
 
 const MODEL_OPTIONS: ModelOption[] = [
@@ -740,6 +849,17 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [error, setError] = useState("");
 
+  // Connection health (per browser load; drives the gate + nav-lock).
+  const [connectionHealthy, setConnectionHealthy] = useState(false);
+  const [showConnectionGate, setShowConnectionGate] = useState(true);
+  const [isCheckingConnection, setIsCheckingConnection] = useState(false);
+  const [connectionReason, setConnectionReason] = useState<ConnectionReason | null>(
+    null
+  );
+  const [connectionMessage, setConnectionMessage] = useState("");
+  const consecutiveSoftFailures = useRef(0);
+  const initialConnectionCheckStarted = useRef(false);
+
   const [bridgeToken, setBridgeToken] = useState(() => {
     if (typeof window === "undefined") {
       return "";
@@ -757,6 +877,209 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       window.localStorage.removeItem(OSM_BRIDGE_TOKEN_STORAGE_KEY);
     }
   }, [bridgeToken]);
+
+  // Called by generation feeders on success — resets the soft-failure streak.
+  const reportGenerationSuccess = useCallback(() => {
+    consecutiveSoftFailures.current = 0;
+  }, []);
+
+  // Called by generation feeders on failure. Hard reasons re-gate immediately;
+  // soft reasons re-gate after a streak; transient reasons only surface.
+  const reportGenerationFailure = useCallback(
+    (reason: ConnectionReason, opts?: { background?: boolean }) => {
+      const bucket = classifyConnectionReason(reason);
+      if (bucket === "transient") {
+        return;
+      }
+
+      const lock = () => {
+        setConnectionReason(reason);
+        setConnectionMessage(connectionReasonMessage(reason));
+        setConnectionHealthy(false);
+        setShowConnectionGate(false);
+        setActivePage("settings");
+      };
+
+      if (bucket === "hard") {
+        consecutiveSoftFailures.current = 0;
+        lock();
+        return;
+      }
+
+      consecutiveSoftFailures.current += 1;
+      const threshold = opts?.background ? 3 : 2;
+      if (consecutiveSoftFailures.current >= threshold) {
+        lock();
+      }
+    },
+    []
+  );
+
+  // Reusable connection check from saved settings (drives the gate + reconnect).
+  const runConnectionCheck = useCallback(async (): Promise<{
+    ok: boolean;
+    reason?: ConnectionReason;
+    message?: string;
+  }> => {
+    const isLocal =
+      settings.provider === "ollama" && settings.generation_mode === "local";
+
+    if (isLocal) {
+      const bridgeBaseUrl =
+        settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
+      const ollamaBaseUrl =
+        settings.ollama_base_url?.trim() || "http://127.0.0.1:11434";
+
+      if (!bridgeToken.trim()) {
+        return {
+          ok: false,
+          reason: "token_invalid",
+          message:
+            "Paste the token from your OSM Bridge app in Settings, then reconnect.",
+        };
+      }
+
+      try {
+        const healthResponse = await fetch(`${bridgeBaseUrl}/health`);
+        const health = await healthResponse.json();
+        if (!healthResponse.ok || !health.ok) {
+          return {
+            ok: false,
+            reason: "bridge_unreachable",
+            message: connectionReasonMessage("bridge_unreachable"),
+          };
+        }
+      } catch {
+        return {
+          ok: false,
+          reason: "bridge_unreachable",
+          message: connectionReasonMessage("bridge_unreachable"),
+        };
+      }
+
+      try {
+        const diagResponse = await fetch(`${bridgeBaseUrl}/diagnostics`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-OSM-Bridge-Token": bridgeToken.trim(),
+          },
+          body: JSON.stringify({
+            model: settings.model_name,
+            ollama_base_url: ollamaBaseUrl,
+          }),
+        });
+        const diag = await diagResponse.json();
+        if (!diag.token_ok) {
+          return {
+            ok: false,
+            reason: "token_invalid",
+            message: connectionReasonMessage("token_invalid"),
+          };
+        }
+        if (!diag.ollama_reachable) {
+          return {
+            ok: false,
+            reason: "ollama_unreachable",
+            message: connectionReasonMessage("ollama_unreachable"),
+          };
+        }
+        // model_installed === false is a warning, not a block.
+        return { ok: true };
+      } catch {
+        return {
+          ok: false,
+          reason: "bridge_unreachable",
+          message: connectionReasonMessage("bridge_unreachable"),
+        };
+      }
+    }
+
+    // API mode: prove the provider/model/key generate.
+    try {
+      const response = await fetch(`${API_BASE_URL}/settings/test-generation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ settings }),
+      });
+      if (!response.ok) {
+        const reason = reasonFromCloudResponse(
+          response.status,
+          response.headers.get("x-osm-error-reason")
+        );
+        let detail = "";
+        try {
+          detail = (await response.json())?.detail ?? "";
+        } catch {
+          detail = "";
+        }
+        return { ok: false, reason, message: detail || connectionReasonMessage(reason) };
+      }
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        reason: "connect_error",
+        message: connectionReasonMessage("connect_error"),
+      };
+    }
+  }, [settings, bridgeToken]);
+
+  // Runs the check and applies the result to connection state.
+  const attemptConnection = useCallback(async () => {
+    setIsCheckingConnection(true);
+    try {
+      const result = await runConnectionCheck();
+      if (result.ok) {
+        consecutiveSoftFailures.current = 0;
+        setConnectionReason(null);
+        setConnectionMessage("");
+        setConnectionHealthy(true);
+        setShowConnectionGate(false);
+      } else {
+        setConnectionReason(result.reason ?? "unknown");
+        setConnectionMessage(
+          result.message ?? connectionReasonMessage(result.reason ?? "unknown")
+        );
+        setConnectionHealthy(false);
+      }
+      return result;
+    } finally {
+      setIsCheckingConnection(false);
+    }
+  }, [runConnectionCheck]);
+
+  // Auto-run the gate check once, the first time it's shown for a completed setup.
+  useEffect(() => {
+    if (
+      !isInitialLoading &&
+      settings.onboarding_completed &&
+      showConnectionGate &&
+      !connectionHealthy &&
+      !initialConnectionCheckStarted.current
+    ) {
+      initialConnectionCheckStarted.current = true;
+      void attemptConnection();
+    }
+  }, [
+    isInitialLoading,
+    settings.onboarding_completed,
+    showConnectionGate,
+    connectionHealthy,
+    attemptConnection,
+  ]);
+
+  // While the connection is unhealthy, keep the user pinned to Settings.
+  useEffect(() => {
+    if (
+      settings.onboarding_completed &&
+      !connectionHealthy &&
+      !showConnectionGate &&
+      activePage !== "settings"
+    ) {
+      setActivePage("settings");
+    }
+  }, [connectionHealthy, showConnectionGate, activePage, settings.onboarding_completed]);
 
   async function requireCompatibleBridge() {
     const bridgeBaseUrl =
@@ -993,6 +1316,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         modelName: prepared.model_name,
         ollamaBaseUrl: prepared.ollama_base_url,
         options: prepared.options ?? {},
+        background: true,
       });
     } catch (err) {
       const failResponse = await fetch(
@@ -1171,12 +1495,20 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
           );
 
           if (!response.ok) {
+            reportGenerationFailure(
+              reasonFromCloudResponse(
+                response.status,
+                response.headers.get("x-osm-error-reason")
+              ),
+              { background: true }
+            );
             const responseData = await response.json();
             throw new Error(
               responseData.detail ?? "Failed to process comment queue."
             );
           }
 
+          reportGenerationSuccess();
           data = await response.json();
         }
 
@@ -1463,6 +1795,42 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
   }
 
+  async function toggleAgentEnabled(agentId: string, enabled: boolean) {
+    setError("");
+
+    // Optimistic update; revert on failure.
+    setAgents((currentAgents) =>
+      currentAgents.map((agent) =>
+        agent.id === agentId ? { ...agent, enabled } : agent
+      )
+    );
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/agents/${agentId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.detail ?? "Failed to update agent.");
+      }
+
+      const updated = await response.json();
+      setAgents((currentAgents) =>
+        currentAgents.map((agent) => (agent.id === agentId ? updated : agent))
+      );
+    } catch (err) {
+      setAgents((currentAgents) =>
+        currentAgents.map((agent) =>
+          agent.id === agentId ? { ...agent, enabled: !enabled } : agent
+        )
+      );
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
   function isLocalOllamaSelected() {
     return settings.provider === "ollama" && settings.generation_mode === "local";
   }
@@ -1472,35 +1840,52 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     modelName,
     ollamaBaseUrl,
     options,
+    background = false,
   }: {
     prompt: string;
     modelName: string;
     ollamaBaseUrl: string;
     options: Record<string, unknown>;
+    background?: boolean;
   }) {
     const bridgeBaseUrl =
       settings.bridge_base_url?.trim() || "http://127.0.0.1:17645";
 
-    await requireCompatibleBridge();
-      
-    const response = await fetch(`${bridgeBaseUrl}/generate`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-OSM-Bridge-Token": bridgeToken.trim(),
-      },
-      body: JSON.stringify({
-        model: modelName,
-        prompt,
-        stream: false,
-        options,
-        ollama_base_url: ollamaBaseUrl || "http://127.0.0.1:11434",
-      }),
-    });
+    let response: Response;
+    try {
+      await requireCompatibleBridge();
 
-    const data = await response.json();
+      response = await fetch(`${bridgeBaseUrl}/generate`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-OSM-Bridge-Token": bridgeToken.trim(),
+        },
+        body: JSON.stringify({
+          model: modelName,
+          prompt,
+          stream: false,
+          options,
+          ollama_base_url: ollamaBaseUrl || "http://127.0.0.1:11434",
+        }),
+      });
+    } catch (err) {
+      // Couldn't even reach the bridge (closed app / network / incompatible).
+      reportGenerationFailure("bridge_unreachable", { background });
+      throw err;
+    }
+
+    let data: { detail?: string; response?: unknown } = {};
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
 
     if (!response.ok) {
+      reportGenerationFailure(reasonFromBridgeFailure(false, response.status), {
+        background,
+      });
       throw new Error(
         data.detail ??
           "Local bridge generation failed. Make sure OSM Bridge and Ollama are running."
@@ -1511,9 +1896,11 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       typeof data.response === "string" ? data.response.trim() : "";
 
     if (!generatedText) {
+      // Empty output isn't a connection failure — surface it without re-gating.
       throw new Error("The local model returned an empty post. Try again.");
     }
 
+    reportGenerationSuccess();
     return generatedText;
   }
 
@@ -1603,10 +1990,17 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         });
 
         if (!response.ok) {
+          reportGenerationFailure(
+            reasonFromCloudResponse(
+              response.status,
+              response.headers.get("x-osm-error-reason")
+            )
+          );
           const data = await response.json();
           throw new Error(data.detail ?? "Failed to create agent post.");
         }
 
+        reportGenerationSuccess();
         createdPost = await response.json();
       }
 
@@ -1655,20 +2049,52 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
   }
 
-  async function completeOnboarding(updated: AppSettings) {
-    setSettings(updated);
+  async function resetOsmData(): Promise<boolean> {
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/reset-data`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: "RESET" }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        setError(data?.detail ?? "Failed to reset OSM data.");
+        return false;
+      }
+      // Fresh DB: reload so onboarding + settings reload from scratch.
+      window.location.reload();
+      return true;
+    } catch {
+      setError("Failed to reset OSM data. Check your connection and try again.");
+      return false;
+    }
+  }
+
+  async function completeOnboarding(updated: AppSettings): Promise<boolean> {
+    // Do NOT mark onboarding complete locally until the save is confirmed — a
+    // silently-dropped save is what made the wizard reappear forever before.
     try {
       const response = await fetch(`${API_BASE_URL}/settings`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updated),
       });
-      if (response.ok) {
-        const saved = await response.json();
-        setSettings(saved);
+      if (!response.ok) {
+        return false;
       }
+      const saved = await response.json();
+      setSettings(saved);
+      // The wizard's step-2 check already proved the connection works, so seed
+      // the session as healthy and skip the entry gate.
+      consecutiveSoftFailures.current = 0;
+      setConnectionReason(null);
+      setConnectionMessage("");
+      setConnectionHealthy(true);
+      setShowConnectionGate(false);
+      return true;
     } catch {
-      // keep local state even if the save call fails
+      return false;
     }
   }
 
@@ -1762,6 +2188,62 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     );
   }
 
+  // Per-session connection gate: the front door once setup is done but the
+  // connection hasn't been proven yet this load.
+  if (showConnectionGate && !connectionHealthy) {
+    return (
+      <div className="osm-onboard">
+        <div className="onboard-card">
+          <div className="osm-loading-brand">OSM</div>
+          <h2 className="onboard-title">Connecting to your AI</h2>
+
+          {isCheckingConnection ? (
+            <>
+              <div className="osm-spinner" aria-hidden="true" />
+              <p className="onboard-sub">Checking your connection…</p>
+            </>
+          ) : connectionReason ? (
+            <>
+              <p className="onboard-sub" style={{ color: "#b91c1c" }}>
+                {connectionMessage || connectionReasonMessage(connectionReason)}
+              </p>
+              <div className="onboard-nav" style={{ flexWrap: "wrap", gap: "10px" }}>
+                <button
+                  type="button"
+                  onClick={() => void attemptConnection()}
+                  disabled={isCheckingConnection}
+                >
+                  Retry
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => {
+                    setShowConnectionGate(false);
+                    setActivePage("settings");
+                  }}
+                >
+                  Go to Settings
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handleLogout}
+                >
+                  Log out
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="onboard-sub">Preparing…</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const navLocked = !connectionHealthy;
+
   return (
     <div className="osm-shell">
       <div className="osm-topbar">
@@ -1800,7 +2282,9 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         <nav className="side-nav">
           <button
             type="button"
-            className={activePage === "feed" ? "side-link active" : "side-link"}
+            disabled={navLocked}
+            title={navLocked ? "Reconnect to use OSM" : undefined}
+            className={`${activePage === "feed" ? "side-link active" : "side-link"}${navLocked ? " locked" : ""}`}
             onClick={() => {
               setActivePage("feed");
               setSidebarOpen(false);
@@ -1814,7 +2298,9 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
           <button
             type="button"
-            className={activePage === "documents" ? "side-link active" : "side-link"}
+            disabled={navLocked}
+            title={navLocked ? "Reconnect to use OSM" : undefined}
+            className={`${activePage === "documents" ? "side-link active" : "side-link"}${navLocked ? " locked" : ""}`}
             onClick={() => {
               setActivePage("documents");
               setSidebarOpen(false);
@@ -1829,7 +2315,9 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
           <button
             type="button"
-            className={activePage === "agents" ? "side-link active" : "side-link"}
+            disabled={navLocked}
+            title={navLocked ? "Reconnect to use OSM" : undefined}
+            className={`${activePage === "agents" ? "side-link active" : "side-link"}${navLocked ? " locked" : ""}`}
             onClick={() => {
               setActivePage("agents");
               setSidebarOpen(false);
@@ -1878,6 +2366,28 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         <div className="container">
 
         {error && <p className="error">{error}</p>}
+
+        {navLocked && (
+          <div className="connection-lost">
+            <div className="connection-lost-text">
+              <strong>Connection lost.</strong>{" "}
+              {connectionMessage ||
+                (connectionReason
+                  ? connectionReasonMessage(connectionReason)
+                  : "Reconnect to your AI to keep using OSM.")}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowConnectionGate(true);
+                void attemptConnection();
+              }}
+              disabled={isCheckingConnection}
+            >
+              {isCheckingConnection ? "Reconnecting…" : "Reconnect"}
+            </button>
+          </div>
+        )}
 
         {activePage === "feed" && (
           <>
@@ -1981,6 +2491,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             isCreatingAgent={isCreatingAgent}
             createAgent={createAgent}
             deleteAgent={deleteAgent}
+            toggleAgentEnabled={toggleAgentEnabled}
             createAgentPost={createAgentPost}
           />
         )}
@@ -1993,6 +2504,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
           setBridgeToken={setBridgeToken}
           isSavingSettings={isSavingSettings}
           saveSettings={saveSettings}
+          resetOsmData={resetOsmData}
         />
         )}
         </div>
@@ -2667,6 +3179,7 @@ function AgentsPage({
   isCreatingAgent,
   createAgent,
   deleteAgent,
+  toggleAgentEnabled,
   createAgentPost,
 }: {
   agents: Agent[];
@@ -2686,6 +3199,7 @@ function AgentsPage({
   isCreatingAgent: boolean;
   createAgent: (event: React.FormEvent<HTMLFormElement>) => void;
   deleteAgent: (agentId: string) => Promise<void>;
+  toggleAgentEnabled: (agentId: string, enabled: boolean) => Promise<void>;
   createAgentPost: (
     agentId: string,
     documentId: string,
@@ -2808,21 +3322,55 @@ function AgentsPage({
         </form>
       </section>
 
-      <h2 className="feed-title">Agents</h2>
+      {(() => {
+        const starterAgents = agents.filter((agent) => agent.is_default);
+        const yourAgents = agents.filter((agent) => !agent.is_default);
 
-      {agents.length === 0 ? (
-        <p className="empty">No agents yet.</p>
-      ) : (
-        agents.map((agent) => (
-          <AgentCard
-            key={agent.id}
-            agent={agent}
-            documents={documents}
-            deleteAgent={deleteAgent}
-            createAgentPost={createAgentPost}
-          />
-        ))
-      )}
+        return (
+          <>
+            {starterAgents.length > 0 && (
+              <section className="agents-section">
+                <div className="agents-section-head">
+                  <h2 className="feed-title">Starter agents</h2>
+                </div>
+                {starterAgents.map((agent) => (
+                  <AgentCard
+                    key={agent.id}
+                    agent={agent}
+                    documents={documents}
+                    deleteAgent={deleteAgent}
+                    toggleAgentEnabled={toggleAgentEnabled}
+                    createAgentPost={createAgentPost}
+                  />
+                ))}
+              </section>
+            )}
+
+            <section className="agents-section">
+              <div className="agents-section-head">
+                <h2 className="feed-title">Your agents</h2>
+              </div>
+              {yourAgents.length === 0 ? (
+                <p className="empty">
+                  You haven&rsquo;t created any agents yet. Use the form above to
+                  add one.
+                </p>
+              ) : (
+                yourAgents.map((agent) => (
+                  <AgentCard
+                    key={agent.id}
+                    agent={agent}
+                    documents={documents}
+                    deleteAgent={deleteAgent}
+                    toggleAgentEnabled={toggleAgentEnabled}
+                    createAgentPost={createAgentPost}
+                  />
+                ))
+              )}
+            </section>
+          </>
+        );
+      })()}
     </>
   );
 }
@@ -2831,11 +3379,13 @@ function AgentCard({
   agent,
   documents,
   deleteAgent,
+  toggleAgentEnabled,
   createAgentPost,
 }: {
   agent: Agent;
   documents: UploadedDocument[];
   deleteAgent: (agentId: string) => Promise<void>;
+  toggleAgentEnabled: (agentId: string, enabled: boolean) => Promise<void>;
   createAgentPost: (
     agentId: string,
     documentId: string,
@@ -2859,13 +3409,19 @@ function AgentCard({
   }
 
   return (
-    <article className="card">
+    <article
+      className={`card agent-card${agent.is_default ? " is-starter" : ""}${
+        agent.enabled ? "" : " is-disabled"
+      }`}
+    >
       <div className="meta">
+        {agent.is_default && <span className="badge starter-badge">Starter</span>}
         <span className="badge">{agent.role_tag}</span>
         <span className="badge">{agent.gender}</span>
         {agent.disposition !== "neutral" && (
           <span className="badge">{agent.disposition}</span>
         )}
+        {!agent.enabled && <span className="badge off-badge">Off</span>}
         <span>{new Date(agent.created_at).toLocaleString()}</span>
       </div>
 
@@ -2876,61 +3432,84 @@ function AgentCard({
 
       <p className="agent-personality">{agent.personality}</p>
 
-      <div className="agent-action-panel">
-        <h3 className="context-title">Make Agent Post</h3>
+      <div className="agent-controls">
+        <label className="agent-toggle">
+          <input
+            type="checkbox"
+            checked={agent.enabled}
+            onChange={(event) =>
+              toggleAgentEnabled(agent.id, event.target.checked)
+            }
+          />
+          <span>{agent.enabled ? "Enabled" : "Disabled"}</span>
+        </label>
 
-        {documents.length === 0 ? (
-          <p className="mode-help">
-            Upload a PDF document first before asking this agent to make a post.
-          </p>
-        ) : (
-          <>
-            <div className="row">
-              <label htmlFor={`agent-doc-${agent.id}`}>Document</label>
-              <select
-                id={`agent-doc-${agent.id}`}
-                value={selectedDocumentId}
-                onChange={(event) => setSelectedDocumentId(event.target.value)}
-              >
-                {documents.map((document) => (
-                  <option key={document.id} value={document.id}>
-                    {document.filename} — pages {document.context_pages}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="row">
-              <label htmlFor={`agent-post-length-${agent.id}`}>Post Type</label>
-              <select
-                id={`agent-post-length-${agent.id}`}
-                value={postLength}
-                onChange={(event) => setPostLength(event.target.value as PostLength)}
-              >
-                <option value="short">Short post — 60–100 words</option>
-                <option value="long">Long post — 120–200 words</option>
-                <option value="detailed">Detailed post — 220–350 words</option>
-              </select>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleMakePost}
-              disabled={isMakingPost || !selectedDocumentId}
-            >
-              {isMakingPost ? "Making Post..." : "Make Post"}
-            </button>
-          </>
+        {!agent.is_default && (
+          <button
+            type="button"
+            className="danger-button"
+            onClick={() => deleteAgent(agent.id)}
+          >
+            Delete Agent
+          </button>
         )}
       </div>
 
-      <button
-        type="button"
-        className="danger-button"
-        onClick={() => deleteAgent(agent.id)}
-      >
-        Delete Agent
-      </button>
+      {agent.enabled ? (
+        <div className="agent-action-panel">
+          <h3 className="context-title">Make Agent Post</h3>
+
+          {documents.length === 0 ? (
+            <p className="mode-help">
+              Upload a PDF document first before asking this agent to make a post.
+            </p>
+          ) : (
+            <>
+              <div className="row">
+                <label htmlFor={`agent-doc-${agent.id}`}>Document</label>
+                <select
+                  id={`agent-doc-${agent.id}`}
+                  value={selectedDocumentId}
+                  onChange={(event) => setSelectedDocumentId(event.target.value)}
+                >
+                  {documents.map((document) => (
+                    <option key={document.id} value={document.id}>
+                      {document.filename} — pages {document.context_pages}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="row">
+                <label htmlFor={`agent-post-length-${agent.id}`}>Post Type</label>
+                <select
+                  id={`agent-post-length-${agent.id}`}
+                  value={postLength}
+                  onChange={(event) =>
+                    setPostLength(event.target.value as PostLength)
+                  }
+                >
+                  <option value="short">Short post — 60–100 words</option>
+                  <option value="long">Long post — 120–200 words</option>
+                  <option value="detailed">Detailed post — 220–350 words</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleMakePost}
+                disabled={isMakingPost || !selectedDocumentId}
+              >
+                {isMakingPost ? "Making Post..." : "Make Post"}
+              </button>
+            </>
+          )}
+        </div>
+      ) : (
+        <p className="mode-help">
+          This agent is off. It won&rsquo;t post or comment until you enable it.
+        </p>
+      )}
     </article>
   );
 }
@@ -3047,7 +3626,7 @@ function OnboardingWizard({
   setBridgeToken,
 }: {
   initial: AppSettings;
-  onComplete: (updated: AppSettings) => void;
+  onComplete: (updated: AppSettings) => Promise<boolean>;
   bridgeToken: string;
   setBridgeToken: React.Dispatch<React.SetStateAction<string>>;
 }) {
@@ -3072,6 +3651,7 @@ function OnboardingWizard({
 
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const [mode, setMode] = useState<GenerationMode>(initial.generation_mode);
   const [modelValue, setModelValue] = useState(initial.model_name);
@@ -3305,9 +3885,10 @@ function OnboardingWizard({
       ? bridgeConnected
       : apiVerified;
 
-  function finish() {
+  async function finish() {
     if (!selectedModel) return;
     setSaving(true);
+    setSaveError("");
 
     const keyPatch: Partial<AppSettings> = {};
     if (mode === "api") {
@@ -3329,7 +3910,7 @@ function OnboardingWizard({
       }
     }
 
-    onComplete({
+    const ok = await onComplete({
       ...initial,
       ...keyPatch,
       generation_mode: mode,
@@ -3344,6 +3925,15 @@ function OnboardingWizard({
       max_local_context: context,
       onboarding_completed: true,
     });
+
+    if (!ok) {
+      // The save didn't persist — keep the user on the wizard instead of
+      // silently dropping their setup (which made it reappear every visit).
+      setSaving(false);
+      setSaveError(
+        "We couldn't save your setup. Check your connection and click Finish again."
+      );
+    }
   }
 
   function next() {
@@ -3662,6 +4252,12 @@ function OnboardingWizard({
           )}
         </div>
 
+        {saveError && (
+          <p className="field-help" style={{ color: "#b91c1c" }}>
+            {saveError}
+          </p>
+        )}
+
         <div className="onboard-nav">
           {step > 0 ? (
             <button
@@ -3698,6 +4294,7 @@ function SettingsPage({
   setBridgeToken,
   isSavingSettings,
   saveSettings,
+  resetOsmData,
 }: {
   settings: AppSettings;
   setSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
@@ -3705,8 +4302,11 @@ function SettingsPage({
   setBridgeToken: React.Dispatch<React.SetStateAction<string>>;
   isSavingSettings: boolean;
   saveSettings: (event: React.FormEvent<HTMLFormElement>) => void;
+  resetOsmData: () => Promise<boolean>;
 }) {
   const isOllamaCloud = settings.provider === "ollama_cloud";
+  const [resetConfirm, setResetConfirm] = useState("");
+  const [isResetting, setIsResetting] = useState(false);
 
   // Ollama Cloud serves a curated catalog of models that differs from whatever
   // is pulled locally, and that catalog changes over time. So instead of
@@ -4458,8 +5058,45 @@ function SettingsPage({
           {isSavingSettings ? "Saving..." : "Save Settings"}
         </button>
       </form>
+
+      <div className="danger-zone">
+        <h3 className="danger-zone-title">Reset OSM data</h3>
+        <p className="field-help">
+          Starts your OSM database over from scratch in your Drive: deletes all
+          posts, your custom agents, and settings, and resets setup. The five
+          starter agents come back. Use this only if OSM is stuck or behaving
+          oddly. This can&rsquo;t be undone.
+        </p>
+        <label htmlFor="resetConfirm">
+          Type <strong>RESET</strong> to confirm
+        </label>
+        <input
+          id="resetConfirm"
+          type="text"
+          value={resetConfirm}
+          onChange={(event) => setResetConfirm(event.target.value)}
+          placeholder="RESET"
+          autoComplete="off"
+        />
+        <button
+          type="button"
+          className="danger-button"
+          disabled={resetConfirm.trim().toUpperCase() !== "RESET" || isResetting}
+          onClick={async () => {
+            setIsResetting(true);
+            try {
+              await resetOsmData();
+            } finally {
+              setIsResetting(false);
+            }
+          }}
+        >
+          {isResetting ? "Resetting…" : "Reset OSM data"}
+        </button>
+      </div>
     </section>
   );
 }
 
 export default App;
+// OSM app: per-session connection gate + nav-lock + reset-data (Phase 1)
