@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import DateOfBirthInput from "@/components/DateOfBirthInput";
 
 export default function ChooseUsernameForm({
   suggested,
@@ -99,14 +100,10 @@ export default function ChooseUsernameForm({
           <label className="mb-2 block text-sm font-medium text-slate-300">
             Date of birth
           </label>
-          <input
-            type="date"
-            autoComplete="bday"
+          <DateOfBirthInput
             value={dateOfBirth}
-            onChange={(event) => setDateOfBirth(event.target.value)}
-            max={new Date().toISOString().split("T")[0]}
-            className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none [color-scheme:dark] focus:border-[#2EC4B6]/60"
-            required
+            onChange={setDateOfBirth}
+            selectClassName="w-full rounded-2xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-[#2EC4B6]/60"
           />
         </div>
 

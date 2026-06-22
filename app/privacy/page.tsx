@@ -6,11 +6,31 @@ export const metadata: Metadata = {
   title: "Privacy Policy — ConvoSatya",
 };
 
+const sections = [
+  { id: "who-we-are", label: "Who we are" },
+  { id: "information-we-collect", label: "The information we collect" },
+  { id: "how-we-use-information", label: "How we use your information" },
+  { id: "google-user-data", label: "Google user data" },
+  { id: "ai-providers", label: "AI providers and how your content is analyzed" },
+  { id: "where-processed-stored", label: "Where your information is processed and stored" },
+  { id: "how-long-we-keep", label: "How long we keep your information" },
+  { id: "your-rights", label: "Your rights and choices" },
+  { id: "sharing-and-selling", label: "Sharing and selling of information" },
+  { id: "security", label: "Security" },
+  { id: "international-transfers", label: "International data transfers" },
+  { id: "age-requirement", label: "Age requirement" },
+  { id: "changes-and-contact", label: "Changes to this policy and how to contact us" },
+];
+
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" lastUpdated="June 19, 2026">
+    <LegalPage
+      title="Privacy Policy"
+      lastUpdated="June 21, 2026"
+      sections={sections}
+    >
       <p>
-        Effective date: <strong>June 19, 2026</strong>
+        Effective date: <strong>June 21, 2026</strong>
       </p>
       <p>
         ConvoSatya (&ldquo;ConvoSatya,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo;
@@ -20,7 +40,7 @@ export default function PrivacyPage() {
         you have.
       </p>
 
-      <h2>1. Who we are</h2>
+      <h2 id="who-we-are">1. Who we are</h2>
       <p>
         ConvoSatya is operated by ConvoSatya LLC. If you have any questions about
         this policy or your data, you can reach us at:
@@ -28,10 +48,8 @@ export default function PrivacyPage() {
       <p>
         ConvoSatya LLC
         <br />
-        Attn: Yogananda Manjunath
-        <br />
         Email:{" "}
-        <a href="mailto:yogananda@convosatya.com">yogananda@convosatya.com</a>
+        <a href="mailto:support@convosatya.com">support@convosatya.com</a>
       </p>
       <p>
         For the purposes of the EU/UK General Data Protection Regulation (GDPR),
@@ -40,7 +58,7 @@ export default function PrivacyPage() {
         handled.
       </p>
 
-      <h2>2. The information we collect</h2>
+      <h2 id="information-we-collect">2. The information we collect</h2>
       <p>
         We collect only the information we need to provide scam and fraud
         detection.
@@ -68,7 +86,7 @@ export default function PrivacyPage() {
         cookies and similar technologies.
       </p>
 
-      <h2>3. How we use your information</h2>
+      <h2 id="how-we-use-information">3. How we use your information</h2>
       <p>We use your information to:</p>
       <ul>
         <li>
@@ -86,7 +104,7 @@ export default function PrivacyPage() {
         your personal information (see Section 9).
       </p>
 
-      <h2>4. Google user data</h2>
+      <h2 id="google-user-data">4. Google user data</h2>
       <p>
         Because ConvoSatya connects to your Google Account, this section explains
         exactly how we handle data we receive through Google APIs.
@@ -132,7 +150,7 @@ export default function PrivacyPage() {
         .
       </p>
 
-      <h2>5. AI providers and how your content is analyzed</h2>
+      <h2 id="ai-providers">5. AI providers and how your content is analyzed</h2>
       <p>
         ConvoSatya analyzes your content using third-party artificial intelligence
         (&ldquo;AI&rdquo;) providers. You choose which AI provider is used for your
@@ -147,14 +165,14 @@ export default function PrivacyPage() {
         your content sent to a particular provider, do not select that provider.
       </p>
 
-      <h2>6. Where your information is processed and stored</h2>
+      <h2 id="where-processed-stored">6. Where your information is processed and stored</h2>
       <p>
         ConvoSatya is hosted on cloud infrastructure provided by Amazon Web
         Services (AWS). Your information, including the files and content you submit, may be processed and stored on AWS servers in the United States, primarily in the AWS US East (N. Virginia) Region, also known as us-east-1. Content you choose to send to an AI provider is
         processed by that provider on its own infrastructure.
       </p>
 
-      <h2>7. How long we keep your information</h2>
+      <h2 id="how-long-we-keep">7. How long we keep your information</h2>
         <p>
           We keep your personal information only for as long as necessary to provide
           the service, maintain your account, comply with legal obligations, resolve
@@ -184,17 +202,17 @@ export default function PrivacyPage() {
         </p>
         <p>
           You may request deletion of your personal information at any time by emailing
-          yogananda@convosatya.com. We will respond to deletion requests within the
+          support@convosatya.com. We will respond to deletion requests within the
           timeframes required by applicable law.
         </p>
 
-      <h2>8. Your rights and choices</h2>
+      <h2 id="your-rights">8. Your rights and choices</h2>
       <p>You are in control of your data. At any time you can:</p>
       <ul>
         <li>Delete your content directly within ConvoSatya;</li>
         <li>
           Request deletion of your data by emailing{" "}
-          <a href="mailto:yogananda@convosatya.com">yogananda@convosatya.com</a>;
+          <a href="mailto:support@convosatya.com">support@convosatya.com</a>;
         </li>
         <li>Revoke Google Drive access through your Google Account settings.</li>
       </ul>
@@ -216,11 +234,11 @@ export default function PrivacyPage() {
       </ul>
       <p>
         To exercise any of these rights, email us at{" "}
-        <a href="mailto:yogananda@convosatya.com">yogananda@convosatya.com</a>. We
+        <a href="mailto:support@convosatya.com">support@convosatya.com</a>. We
         will respond within the timeframes required by applicable law.
       </p>
 
-      <h2>9. Sharing and selling of information</h2>
+      <h2 id="sharing-and-selling">9. Sharing and selling of information</h2>
       <p>
         We do not sell your personal information, and we do not share it for
         cross-context behavioral advertising.
@@ -246,7 +264,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>10. Security</h2>
+      <h2 id="security">10. Security</h2>
         <p>
           We take the security of your information seriously and use reasonable
           technical and organizational measures designed to protect it. These measures
@@ -268,7 +286,7 @@ export default function PrivacyPage() {
           cannot guarantee absolute security.
         </p>
 
-      <h2>11. International data transfers</h2>
+      <h2 id="international-transfers">11. International data transfers</h2>
       <p>
         ConvoSatya is operated from the United States, and your information may be
         transferred to, stored, and processed in the United States and other
@@ -279,17 +297,17 @@ export default function PrivacyPage() {
         your information may be processed in the United States.
       </p>
 
-      <h2>12. Age requirement</h2>
+      <h2 id="age-requirement">12. Age requirement</h2>
       <p>
         ConvoSatya is intended only for users who are{" "}
         <strong>18 years of age or older</strong>. We do not knowingly collect
         personal information from anyone under 18. If you believe a person under 18
         has provided us with personal information, please contact us at{" "}
-        <a href="mailto:yogananda@convosatya.com">yogananda@convosatya.com</a> and
+        <a href="mailto:support@convosatya.com">support@convosatya.com</a> and
         we will delete it.
       </p>
 
-      <h2>13. Changes to this policy and how to contact us</h2>
+      <h2 id="changes-and-contact">13. Changes to this policy and how to contact us</h2>
       <p>
         We may update this Privacy Policy from time to time. When we make material
         changes, we will update the &ldquo;Last updated&rdquo; date above and,
@@ -300,10 +318,8 @@ export default function PrivacyPage() {
       <p>
         ConvoSatya LLC
         <br />
-        Attn: Yogananda Manjunath
-        <br />
         Email:{" "}
-        <a href="mailto:yogananda@convosatya.com">yogananda@convosatya.com</a>
+        <a href="mailto:support@convosatya.com">support@convosatya.com</a>
       </p>
     </LegalPage>
   );

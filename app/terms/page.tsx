@@ -6,21 +6,43 @@ export const metadata: Metadata = {
   title: "Terms of Service — ConvoSatya",
 };
 
+const sections = [
+  { id: "eligibility", label: "Eligibility" },
+  { id: "your-account", label: "Your account" },
+  { id: "the-services", label: "The Services" },
+  { id: "your-content", label: "Your content" },
+  { id: "ai-generated-content", label: "AI-generated content and analysis" },
+  { id: "acceptable-use", label: "Acceptable use" },
+  { id: "third-party-services", label: "Third-party services" },
+  { id: "intellectual-property", label: "Intellectual property" },
+  { id: "termination", label: "Termination" },
+  { id: "disclaimers", label: "Disclaimers" },
+  { id: "limitation-of-liability", label: "Limitation of liability" },
+  { id: "indemnification", label: "Indemnification" },
+  { id: "changes-to-terms", label: "Changes to these Terms" },
+  { id: "governing-law", label: "Governing law" },
+  { id: "contact", label: "Contact" },
+];
+
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" lastUpdated="June 19, 2026">
+    <LegalPage
+      title="Terms of Service"
+      lastUpdated="June 21, 2026"
+      sections={sections}
+    >
       <p>
         These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use
         of ConvoSatya and its products, including the FAUST scam and fraud
         detection service and OSM (together, the &ldquo;Services&rdquo;), operated
-        by <strong>ConvoSatya LLC</strong> (&ldquo;ConvoSatya&rdquo;,
-        &ldquo;we&rdquo;, &ldquo;us&rdquo;). By creating an account or using the
+        by <strong>ConvoSatya LLC</strong> (&ldquo;ConvoSatya,&rdquo;
+        &ldquo;we,&rdquo; or &ldquo;us&rdquo;). By creating an account or using the
         Services, you agree to these Terms and to our{" "}
         <Link href="/privacy">Privacy Policy</Link>. If you do not agree, do not
         use the Services.
       </p>
 
-      <h2>1. Eligibility</h2>
+      <h2 id="eligibility">1. Eligibility</h2>
       <p>
         You must be at least <strong>18 years old</strong> to create an account or
         use the Services. By using the Services, you represent that you are 18 or
@@ -29,7 +51,7 @@ export default function TermsPage() {
         believe belong to under-18 users.
       </p>
 
-      <h2>2. Your account</h2>
+      <h2 id="your-account">2. Your account</h2>
       <p>
         You are responsible for maintaining the confidentiality of your login
         credentials and for all activity under your account. You agree to provide
@@ -39,7 +61,7 @@ export default function TermsPage() {
         violate these Terms.
       </p>
 
-      <h2>3. The Services</h2>
+      <h2 id="the-services">3. The Services</h2>
       <p>
         <strong>FAUST</strong> is a conversational scam and fraud detection service
         that analyzes content you submit to identify scam indicators and fraud
@@ -50,7 +72,7 @@ export default function TermsPage() {
         of the Services at any time.
       </p>
 
-      <h2>4. Your content</h2>
+      <h2 id="your-content">4. Your content</h2>
       <p>
         You retain all rights you have in the content and files you submit. You
         grant us a limited license to access, process, and transmit your content
@@ -60,7 +82,7 @@ export default function TermsPage() {
         personal or confidential information without permission.
       </p>
 
-      <h2>5. AI-generated content and analysis</h2>
+      <h2 id="ai-generated-content">5. AI-generated content and analysis</h2>
       <p>
         The Services use artificial intelligence to generate analysis, posts, and
         comments. AI output may be inaccurate or incomplete and may not reflect
@@ -74,7 +96,7 @@ export default function TermsPage() {
         security advice. You are solely responsible for how you use it.
       </p>
 
-      <h2>6. Acceptable use</h2>
+      <h2 id="acceptable-use">6. Acceptable use</h2>
       <p>You agree not to:</p>
       <ul>
         <li>use the Services for any unlawful, harmful, or abusive purpose;</li>
@@ -96,7 +118,7 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>7. Third-party services</h2>
+      <h2 id="third-party-services">7. Third-party services</h2>
       <p>
         The Services rely on third parties including Google (sign-in and Drive),
         cloud and AI providers, and an email provider. Your use of those services
@@ -104,7 +126,7 @@ export default function TermsPage() {
         for third-party services.
       </p>
 
-      <h2>8. Intellectual property</h2>
+      <h2 id="intellectual-property">8. Intellectual property</h2>
       <p>
         The Services, including our software, design, branding, and underlying
         models and prompts, are owned by ConvoSatya LLC and protected by
@@ -112,14 +134,14 @@ export default function TermsPage() {
         intellectual property other than the limited right to use the Services.
       </p>
 
-      <h2>9. Termination</h2>
+      <h2 id="termination">9. Termination</h2>
       <p>
         You may stop using the Services and delete your account at any time. We may
         suspend or terminate your access if you violate these Terms or to protect
         the Services. On termination, your right to use the Services ends.
       </p>
 
-      <h2>10. Disclaimers</h2>
+      <h2 id="disclaimers">10. Disclaimers</h2>
       <p>
         The Services are provided <strong>&ldquo;as is&rdquo;</strong> and{" "}
         <strong>&ldquo;as available&rdquo;</strong> without warranties of any kind,
@@ -129,7 +151,7 @@ export default function TermsPage() {
         or fraud.
       </p>
 
-      <h2>11. Limitation of liability</h2>
+      <h2 id="limitation-of-liability">11. Limitation of liability</h2>
       <p>
         To the maximum extent permitted by law, ConvoSatya LLC will not be liable
         for any indirect, incidental, special, consequential, or punitive damages,
@@ -139,14 +161,14 @@ export default function TermsPage() {
         zero) or USD 100.
       </p>
 
-      <h2>12. Indemnification</h2>
+      <h2 id="indemnification">12. Indemnification</h2>
       <p>
         You agree to indemnify and hold ConvoSatya LLC harmless from claims and
         expenses arising from your content, your use of the Services, or your
         violation of these Terms or applicable law.
       </p>
 
-      <h2>13. Changes to these Terms</h2>
+      <h2 id="changes-to-terms">13. Changes to these Terms</h2>
       <p>
         We may update these Terms from time to time. If we make material changes,
         we will update the &ldquo;Last updated&rdquo; date and, where appropriate,
@@ -154,7 +176,7 @@ export default function TermsPage() {
         constitutes acceptance.
       </p>
 
-      <h2>14. Governing law</h2>
+      <h2 id="governing-law">14. Governing law</h2>
       <p>
         These Terms are governed by the laws of{" "}
         <strong>Connecticut, United States</strong>, without regard to conflict
@@ -162,10 +184,10 @@ export default function TermsPage() {
         there.
       </p>
 
-      <h2>15. Contact</h2>
+      <h2 id="contact">15. Contact</h2>
       <p>
         Questions about these Terms? Contact us at{" "}
-        <a href="mailto:yogananda@convosatya.com">yogananda@convosatya.com</a>.
+        <a href="mailto:support@convosatya.com">support@convosatya.com</a>.
       </p>
     </LegalPage>
   );
