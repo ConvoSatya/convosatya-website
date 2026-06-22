@@ -258,7 +258,7 @@
   border-radius: 14px;
 }
 .osm-scope .empty {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(83, 79, 79, 0.9);
   text-align: center;
   padding: 8px 0;
 }
@@ -1335,4 +1335,54 @@
 .osm-scope .danger-zone input {
   width: 100%;
   margin-bottom: 12px;
+}
+
+/* ---- Floating indicator (stays put while scrolling / switching pages) ---- */
+.osm-scope .floating-indicator {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: rgba(47, 39, 35, 0.95);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  animation: osm-floating-in 0.18s ease-out;
+}
+@keyframes osm-floating-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.osm-scope .floating-indicator-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex: none;
+  animation: osm-floating-pulse 1s ease-in-out infinite;
+}
+@keyframes osm-floating-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
 }

@@ -865,6 +865,14 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [error, setError] = useState("");
 
+  // Global "a post is being generated" lock (mutual exclusion). True only while
+  // a post body is being created — by the user OR an agent — and released the
+  // instant the post exists, so the agent comment queue still flows. While true:
+  // every Make Post button, the feed composer, and all comment inputs are
+  // disabled, and a floating indicator explains why.
+  const [isGeneratingPost, setIsGeneratingPost] = useState(false);
+  const [postBusyLabel, setPostBusyLabel] = useState("");
+
   // Connection health (per browser load; drives the gate + nav-lock).
   const [connectionHealthy, setConnectionHealthy] = useState(false);
   const [showConnectionGate, setShowConnectionGate] = useState(true);
@@ -1179,6 +1187,8 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
 
     setIsCreatingPost(true);
+    setIsGeneratingPost(true);
+    setPostBusyLabel("Posting your post…");
     setError("");
 
     try {
@@ -1205,14 +1215,19 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       setBody("");
       setPostDocumentId("");
 
+      // Post exists now → release the global lock before the comment queue runs
+      // (agent comments are fine to flow with the rest of the UI usable).
+      setIsGeneratingPost(false);
+      setPostBusyLabel("");
+
       await loadQueueStatus(newPost.id);
       await processQueueForPost(newPost.id);
-
-
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setIsCreatingPost(false);
+      setIsGeneratingPost(false);
+      setPostBusyLabel("");
     }
   }
 
@@ -1962,6 +1977,11 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
     setError("");
 
+    const postingAgentName =
+      agents.find((agent) => agent.id === agentId)?.name ?? "An agent";
+    setIsGeneratingPost(true);
+    setPostBusyLabel(`${postingAgentName} is writing a post…`);
+
     try {
       let createdPost: Post;
 
@@ -2057,14 +2077,21 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
       setActivePage("feed");
 
+      // Post exists now → release the global lock before the comment queue runs.
+      setIsGeneratingPost(false);
+      setPostBusyLabel("");
+
       await loadQueueStatus(createdPost.id);
       await processQueueForPost(createdPost.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setIsGeneratingPost(false);
+      setPostBusyLabel("");
     }
   }
 
-  
+
   async function saveSettings(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -2291,6 +2318,12 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
   return (
     <div className="osm-shell">
+      {isGeneratingPost && (
+        <div className="floating-indicator" role="status" aria-live="polite">
+          <span className="floating-indicator-dot" aria-hidden="true" />
+          <span>{postBusyLabel || "Writing a post…"}</span>
+        </div>
+      )}
       <div className="osm-topbar">
         <button
           type="button"
@@ -2443,6 +2476,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
                   <textarea
                     id="body"
                     value={body}
+                    disabled={isGeneratingPost}
                     onChange={(event) => setBody(event.target.value)}
                     placeholder="What's on your mind?"
                   />
@@ -2471,7 +2505,10 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
                   claims).
                 </p>
 
-                <button type="submit" disabled={isCreatingPost}>
+                <button
+                  type="submit"
+                  disabled={isCreatingPost || isGeneratingPost}
+                >
                   {isCreatingPost ? "Creating..." : "Create Post"}
                 </button>
               </form>
@@ -2494,6 +2531,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
                   comments={commentsByPostId[post.id] ?? []}
                   queueStatus={queueStatusByPostId[post.id]}
                   isProcessingQueue={Boolean(processingQueuePostIds[post.id])}
+                  postActionsLocked={isGeneratingPost}
                   loadComments={loadComments}
                   loadQueueStatus={loadQueueStatus}
                   createUserComment={createUserComment}
@@ -2538,6 +2576,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             deleteAgent={deleteAgent}
             toggleAgentEnabled={toggleAgentEnabled}
             createAgentPost={createAgentPost}
+            postActionsLocked={isGeneratingPost}
           />
         )}
 
@@ -2588,6 +2627,7 @@ function PostCard({
   comments,
   queueStatus,
   isProcessingQueue,
+  postActionsLocked,
   loadComments,
   loadQueueStatus,
   createUserComment,
@@ -2602,6 +2642,7 @@ function PostCard({
   comments: Comment[];
   queueStatus: CommentQueueStatus | undefined;
   isProcessingQueue: boolean;
+  postActionsLocked: boolean;
   loadComments: (postId: string) => Promise<void>;
   loadQueueStatus: (postId: string) => Promise<CommentQueueStatus | null>;
   createUserComment: (
@@ -2743,6 +2784,10 @@ function PostCard({
 
   const isCommentLocked =
     Boolean(queueStatus?.is_locked) || isProcessingQueue;
+  // Also block the comment box while a post is being generated anywhere (global
+  // mutual-exclusion lock). Kept separate from isCommentLocked so it doesn't
+  // trigger the "agents are commenting" note for unrelated posts.
+  const isCommentInputDisabled = isCommentLocked || postActionsLocked;
 
   return (
     <article className="card">
@@ -2848,7 +2893,7 @@ function PostCard({
           <div className="comment-input-wrap">
             <textarea
               value={commentBody}
-              disabled={isCommentLocked}
+              disabled={isCommentInputDisabled}
               onChange={(event) =>
                 handleCommentBodyChange(
                   event.target.value,
@@ -2856,7 +2901,9 @@ function PostCard({
                 )
               }
               placeholder={
-                isCommentLocked
+                postActionsLocked && !isCommentLocked
+                  ? "A post is being written. Please wait..."
+                  : isCommentLocked
                   ? "Agents are replying. Please wait..."
                   : "Write a comment... Type @ to mention someone."
               }
@@ -2887,7 +2934,10 @@ function PostCard({
             </p>
           )}
 
-          <button type="submit" disabled={isSubmittingComment || isCommentLocked}>
+          <button
+            type="submit"
+            disabled={isSubmittingComment || isCommentInputDisabled}
+          >
             {isSubmittingComment ? "Commenting..." : "Comment"}
           </button>
         </form>
@@ -3230,6 +3280,7 @@ function AgentsPage({
   deleteAgent,
   toggleAgentEnabled,
   createAgentPost,
+  postActionsLocked,
 }: {
   agents: Agent[];
   documents: UploadedDocument[];
@@ -3254,6 +3305,7 @@ function AgentsPage({
     documentId: string,
     postLength: PostLength
   ) => Promise<void>;
+  postActionsLocked: boolean;
 }) {
   return (
     <>
@@ -3390,6 +3442,7 @@ function AgentsPage({
                     deleteAgent={deleteAgent}
                     toggleAgentEnabled={toggleAgentEnabled}
                     createAgentPost={createAgentPost}
+                    postActionsLocked={postActionsLocked}
                   />
                 ))}
               </section>
@@ -3413,6 +3466,7 @@ function AgentsPage({
                     deleteAgent={deleteAgent}
                     toggleAgentEnabled={toggleAgentEnabled}
                     createAgentPost={createAgentPost}
+                    postActionsLocked={postActionsLocked}
                   />
                 ))
               )}
@@ -3430,6 +3484,7 @@ function AgentCard({
   deleteAgent,
   toggleAgentEnabled,
   createAgentPost,
+  postActionsLocked,
 }: {
   agent: Agent;
   documents: UploadedDocument[];
@@ -3440,6 +3495,7 @@ function AgentCard({
     documentId: string,
     postLength: PostLength
   ) => Promise<void>;
+  postActionsLocked: boolean;
 }) {
   const [selectedDocumentId, setSelectedDocumentId] = useState(
     documents[0]?.id ?? ""
@@ -3547,7 +3603,9 @@ function AgentCard({
               <button
                 type="button"
                 onClick={handleMakePost}
-                disabled={isMakingPost || !selectedDocumentId}
+                disabled={
+                  isMakingPost || !selectedDocumentId || postActionsLocked
+                }
               >
                 {isMakingPost ? "Making Post..." : "Make Post"}
               </button>
