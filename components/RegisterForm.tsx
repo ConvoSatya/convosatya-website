@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Check } from "lucide-react";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import DateOfBirthInput from "@/components/DateOfBirthInput";
 
 export default function RegisterForm() {
   const searchParams = useSearchParams();
@@ -326,19 +327,16 @@ export default function RegisterForm() {
             </div>
           </div>
 
+          <div>
+            <label className={labelClass}>Date of birth</label>
+            <DateOfBirthInput
+              value={dateOfBirth}
+              onChange={setDateOfBirth}
+              selectClassName={fieldClass}
+            />
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelClass}>Date of birth</label>
-              <input
-                type="date"
-                autoComplete="bday"
-                value={dateOfBirth}
-                onChange={(event) => setDateOfBirth(event.target.value)}
-                max={new Date().toISOString().split("T")[0]}
-                className={`${fieldClass} [color-scheme:dark]`}
-                required
-              />
-            </div>
             <div>
               <label className={labelClass}>Username</label>
               <input
@@ -352,19 +350,18 @@ export default function RegisterForm() {
                 minLength={3}
               />
             </div>
-          </div>
-
-          <div>
-            <label className={labelClass}>Email</label>
-            <input
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-              className={fieldClass}
-              required
-            />
+            <div>
+              <label className={labelClass}>Email</label>
+              <input
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                className={fieldClass}
+                required
+              />
+            </div>
           </div>
 
           <div>
