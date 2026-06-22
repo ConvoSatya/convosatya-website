@@ -182,13 +182,13 @@ export default function Footer() {
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13px]">
           <Link href="/terms" className="text-white/50 transition-colors hover:text-white/80">
-            Terms
+            Terms of Service
           </Link>
           <Link href="/privacy" className="text-white/50 transition-colors hover:text-white/80">
-            Privacy
+            Privacy Policy
           </Link>
           <Link href="/cookies" className="text-white/50 transition-colors hover:text-white/80">
-            Cookies
+            Cookie Policy
           </Link>
         </div>
       </div>
