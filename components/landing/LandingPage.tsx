@@ -299,13 +299,7 @@ export default function LandingPage() {
                 part of
               </span>
               <div className="flex items-center gap-7">
-                <a
-                  href="https://www.nvidia.com/en-us/startups/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="ConvoSatya is part of the NVIDIA Inception Program"
-                  className="flex items-center opacity-95 transition-opacity duration-300 hover:opacity-100"
-                >
+                <div className="flex items-center" aria-label="ConvoSatya is part of the NVIDIA Inception Program">
                   <Image
                     src="/nvidia.png"
                     alt="NVIDIA Inception Program"
@@ -313,7 +307,7 @@ export default function LandingPage() {
                     height={217}
                     className="h-14 w-auto sm:h-16"
                   />
-                </a>
+                </div>
                 <span className="h-8 w-px bg-white/15" aria-hidden="true" />
                 <a
                   href="https://startups.aws.com/showcase/startup-details/b4af80c2-d21f-4762-9d5b-612733592079"
