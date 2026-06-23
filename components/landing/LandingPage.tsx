@@ -274,62 +274,77 @@ export default function LandingPage() {
               className="mt-11 flex flex-wrap items-center justify-center gap-6"
             >
               <motion.div
-                whileHover={reduce ? undefined : { scale: 1.04 }}
-                whileTap={reduce ? undefined : { scale: 0.98 }}
+                whileHover={reduce ? undefined : { scale: 1.015 }}
+                whileTap={reduce ? undefined : { scale: 0.985 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
                 <a
                   href="#products"
-                  className="group relative inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-8 py-4 text-sm font-medium text-[#F7F3EC] no-underline backdrop-blur-md transition-colors duration-300 hover:border-teal-400/50 hover:bg-white/[0.09] hover:shadow-[0_0_60px_-12px_rgba(45,212,191,0.4),0_0_100px_-22px_rgba(34,211,238,0.38)]"
+                  className="group relative inline-flex items-center rounded-full bg-[#F7F3EC] px-6 py-3 text-[14px] font-semibold tracking-tight text-[#0B1220] no-underline shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_10px_28px_-10px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_0_44px_-8px_rgba(45,212,191,0.55),0_14px_32px_-10px_rgba(0,0,0,0.6)]"
                 >
                   Explore our products
-                  <span className="transition-transform duration-300 group-hover:translate-y-1">
-                    &darr;
-                  </span>
                 </a>
               </motion.div>
             </motion.div>
 
-            {/* Powered by AWS — links to the AWS Startups showcase */}
+            {/* Part of — NVIDIA Inception Program + AWS */}
             <motion.div
               variants={line}
               custom={6}
               initial={reduce ? false : "hidden"}
               animate="show"
-              className="mt-10 flex justify-center"
+              className="mt-10 flex flex-col items-center gap-3"
             >
-              <a
-                href="https://startups.aws.com/showcase/startup-details/b4af80c2-d21f-4762-9d5b-612733592079"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="ConvoSatya on AWS Startups"
-                className="group inline-flex items-center gap-3 no-underline"
-              >
-                <span className="text-[11px] uppercase tracking-[0.3em] text-white/40 transition-colors duration-300 group-hover:text-white/60">
-                  Powered by
-                </span>
-                {/* Two clipped copies: white "aws" wordmark on top, original
-                    orange smile on the bottom. Split sits in the gap between. */}
-                <span className="relative inline-block h-[26px] w-[39px] opacity-90 transition-opacity duration-300 group-hover:opacity-100">
+              <span className="text-[13px] tracking-[0.3em] text-white/40">
+                part of
+              </span>
+              <div className="flex items-center gap-7">
+                <a
+                  href="https://www.nvidia.com/en-us/startups/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="ConvoSatya is part of the NVIDIA Inception Program"
+                  className="flex items-center opacity-95 transition-opacity duration-300 hover:opacity-100"
+                >
                   <Image
-                    src={`${ASSET}/aws.png`}
-                    alt="AWS"
-                    fill
-                    sizes="39px"
-                    className="object-contain brightness-0 invert"
-                    style={{ clipPath: "inset(0 0 41% 0)" }}
+                    src="/nvidia.png"
+                    alt="NVIDIA Inception Program"
+                    width={501}
+                    height={217}
+                    className="h-14 w-auto sm:h-16"
                   />
-                  <Image
-                    src={`${ASSET}/aws.png`}
-                    alt=""
-                    aria-hidden
-                    fill
-                    sizes="39px"
-                    className="object-contain"
-                    style={{ clipPath: "inset(59% 0 0 0)" }}
-                  />
-                </span>
-              </a>
+                </a>
+                <span className="h-8 w-px bg-white/15" aria-hidden="true" />
+                <a
+                  href="https://startups.aws.com/showcase/startup-details/b4af80c2-d21f-4762-9d5b-612733592079"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="ConvoSatya on AWS Startups"
+                  className="group flex items-center opacity-90 transition-opacity duration-300 hover:opacity-100"
+                >
+                  {/* Two clipped copies: white "aws" wordmark on top, original
+                      orange smile on the bottom. Split sits in the gap between. */}
+                  <span className="relative inline-block h-[34px] w-[51px]">
+                    <Image
+                      src={`${ASSET}/aws.png`}
+                      alt="AWS"
+                      fill
+                      sizes="51px"
+                      className="object-contain brightness-0 invert"
+                      style={{ clipPath: "inset(0 0 41% 0)" }}
+                    />
+                    <Image
+                      src={`${ASSET}/aws.png`}
+                      alt=""
+                      aria-hidden
+                      fill
+                      sizes="51px"
+                      className="object-contain"
+                      style={{ clipPath: "inset(59% 0 0 0)" }}
+                    />
+                  </span>
+                </a>
+              </div>
             </motion.div>
           </div>
         </div>
