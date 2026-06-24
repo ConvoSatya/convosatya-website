@@ -2344,6 +2344,14 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
   const navLocked = !connectionHealthy;
 
+  // True while agents are commenting anywhere (the single generation slot is
+  // busy). Used to also block agent "Make Post" — like a post in progress does.
+  const anyCommentQueueActive =
+    Object.values(processingQueuePostIds).some(Boolean) ||
+    Object.values(queueStatusByPostId).some((status) =>
+      Boolean(status?.is_locked)
+    );
+
   return (
     <div className="osm-shell">
       {isGeneratingPost && (
@@ -2614,7 +2622,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             deleteAgent={deleteAgent}
             toggleAgentEnabled={toggleAgentEnabled}
             createAgentPost={createAgentPost}
-            postActionsLocked={isGeneratingPost}
+            postActionsLocked={isGeneratingPost || anyCommentQueueActive}
           />
         )}
 
@@ -3643,6 +3651,11 @@ function AgentCard({
                 onClick={handleMakePost}
                 disabled={
                   isMakingPost || !selectedDocumentId || postActionsLocked
+                }
+                title={
+                  postActionsLocked && !isMakingPost
+                    ? "Please wait — a post or comments are being generated."
+                    : undefined
                 }
               >
                 {isMakingPost ? "Making Post..." : "Make Post"}
