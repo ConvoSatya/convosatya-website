@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import FaqAccordion from "@/components/FaqAccordion";
 
 export const metadata: Metadata = {
   title: "FAQ | FAUST by ConvoSatya",
@@ -120,22 +121,7 @@ export default function FAQPage() {
 
         <section style={{ padding: "0 16px 88px" }}>
           <div className="mx-auto w-full max-w-6xl">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {faqs.map((faq) => (
-                <article
-                  key={faq.question}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-6"
-                >
-                  <h2 className="text-[18px] font-semibold leading-7 text-white">
-                    {faq.question}
-                  </h2>
-
-                  <p className="mt-3 text-[15px] leading-7 text-white/70">
-                    {faq.answer}
-                  </p>
-                </article>
-              ))}
-            </div>
+            <FaqAccordion faqs={faqs} />
 
             <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.04] p-6">
               <h2 className="text-[24px] font-bold text-white">
