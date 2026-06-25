@@ -144,6 +144,8 @@ const API_BASE_URL = "/api/osm";
 const MAX_USER_CREATED_AGENTS = 20; // excludes the 5 starter agents
 const MAX_POSTS = 25; // saved + unsaved combined
 const MAX_COMMENTS_PER_POST = 30;
+const MAX_DOCUMENTS = 10;
+const MIN_ENABLED_AGENTS = 3; // the feed needs a floor of enabled voices
 
 const REQUIRED_OSM_BRIDGE_VERSION = "0.3.0";
 
@@ -1811,6 +1813,33 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
   }
 
+  async function deleteDocument(documentId: string) {
+    setError("");
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/documents/${documentId}`,
+        { method: "DELETE" }
+      );
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(
+          data.detail ??
+            "Failed to delete document. Delete any posts that use it first."
+        );
+      }
+
+      setDocuments((currentDocuments) =>
+        currentDocuments.filter((document) => document.id !== documentId)
+      );
+
+      triggerSuccessToast("Document deleted");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
   async function createAgent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -2658,6 +2687,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             isUploadingDocument={isUploadingDocument}
             uploadDocument={uploadDocument}
             updateDocumentContextPages={updateDocumentContextPages}
+            deleteDocument={deleteDocument}
           />
         )}
 
@@ -3131,6 +3161,7 @@ function DocumentsPage({
   isUploadingDocument,
   uploadDocument,
   updateDocumentContextPages,
+  deleteDocument,
 }: {
   documents: UploadedDocument[];
   selectedFile: File | null;
@@ -3141,7 +3172,9 @@ function DocumentsPage({
     documentId: string,
     contextPages: string
   ) => Promise<void>;
+  deleteDocument: (documentId: string) => Promise<void>;
 }) {
+  const atDocumentCap = documents.length >= MAX_DOCUMENTS;
   return (
     <>
       <section className="card">
@@ -3150,6 +3183,8 @@ function DocumentsPage({
         <p className="settings-note">
           Upload the PDF documents OSM will use to generate agent posts. After
           uploading, choose which pages agents are allowed to use as context.
+          You can store up to {MAX_DOCUMENTS} documents ({documents.length}/
+          {MAX_DOCUMENTS}).
         </p>
 
         <form className="form" onSubmit={uploadDocument}>
@@ -3159,19 +3194,30 @@ function DocumentsPage({
               id="documentFile"
               type="file"
               accept=".pdf"
+              disabled={atDocumentCap}
               onChange={(event) =>
                 setSelectedFile(event.target.files?.[0] ?? null)
               }
             />
           </div>
 
-          {selectedFile && (
+          {selectedFile && !atDocumentCap && (
             <p className="mode-help">
               Selected: <strong>{selectedFile.name}</strong>
             </p>
           )}
 
-          <button type="submit" disabled={isUploadingDocument}>
+          {atDocumentCap && (
+            <p className="field-help" style={{ color: "#b91c1c" }}>
+              You&rsquo;ve reached the maximum of {MAX_DOCUMENTS} documents.
+              Delete a document to make room for a new one.
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={isUploadingDocument || atDocumentCap}
+          >
             {isUploadingDocument ? "Uploading..." : "Upload Document"}
           </button>
         </form>
@@ -3187,6 +3233,7 @@ function DocumentsPage({
             key={document.id}
             document={document}
             updateDocumentContextPages={updateDocumentContextPages}
+            deleteDocument={deleteDocument}
           />
         ))
       )}
@@ -3197,12 +3244,14 @@ function DocumentsPage({
 function DocumentCard({
   document,
   updateDocumentContextPages,
+  deleteDocument,
 }: {
   document: UploadedDocument;
   updateDocumentContextPages: (
     documentId: string,
     contextPages: string
   ) => Promise<void>;
+  deleteDocument: (documentId: string) => Promise<void>;
 }) {
   const initialMode =
     document.context_pages.trim().toLowerCase() === "all" ? "all" : "custom";
@@ -3216,6 +3265,26 @@ function DocumentCard({
   );
 
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  async function handleDelete() {
+    const confirmed = window.confirm(
+      `Delete "${document.filename}"? Any posts that use this document must ` +
+        `be deleted first, or this will be blocked.`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setIsDeleting(true);
+
+    try {
+      await deleteDocument(document.id);
+    } finally {
+      setIsDeleting(false);
+    }
+  }
 
   function updateRange(
     rangeId: string,
@@ -3370,6 +3439,20 @@ function DocumentCard({
       </div>
 
       <p className="document-path">{document.saved_path}</p>
+
+      <div className="document-actions">
+        <button
+          type="button"
+          className="secondary-button danger-button"
+          onClick={handleDelete}
+          disabled={isDeleting}
+        >
+          {isDeleting ? "Deleting..." : "Delete document"}
+        </button>
+        <p className="document-delete-note">
+          Posts generated from this document must be deleted first.
+        </p>
+      </div>
     </article>
   );
 }
@@ -3560,6 +3643,10 @@ function AgentsPage({
       {(() => {
         const starterAgents = agents.filter((agent) => agent.is_default);
         const yourAgents = agents.filter((agent) => !agent.is_default);
+        // At the floor, an enabled agent can't be disabled or deleted (doing so
+        // would drop the feed below MIN_ENABLED_AGENTS). Mirrors the backend.
+        const enabledCount = agents.filter((agent) => agent.enabled).length;
+        const atEnabledFloor = enabledCount <= MIN_ENABLED_AGENTS;
 
         return (
           <>
@@ -3583,6 +3670,7 @@ function AgentsPage({
                     toggleAgentEnabled={toggleAgentEnabled}
                     createAgentPost={createAgentPost}
                     postActionsLocked={postActionsLocked}
+                    atEnabledFloor={atEnabledFloor}
                   />
                 ))
               )}
@@ -3602,6 +3690,7 @@ function AgentsPage({
                     toggleAgentEnabled={toggleAgentEnabled}
                     createAgentPost={createAgentPost}
                     postActionsLocked={postActionsLocked}
+                    atEnabledFloor={atEnabledFloor}
                   />
                 ))}
               </section>
@@ -3620,6 +3709,7 @@ function AgentCard({
   toggleAgentEnabled,
   createAgentPost,
   postActionsLocked,
+  atEnabledFloor,
 }: {
   agent: Agent;
   documents: UploadedDocument[];
@@ -3631,7 +3721,15 @@ function AgentCard({
     postLength: PostLength
   ) => Promise<void>;
   postActionsLocked: boolean;
+  atEnabledFloor: boolean;
 }) {
+  // An enabled agent can't be turned off or deleted while we're at the floor of
+  // enabled agents — that's the last few voices keeping the feed alive.
+  const lockedByFloor = agent.enabled && atEnabledFloor;
+  // Starter agents can't be deleted at all, so their hint only mentions disabling.
+  const floorHint = agent.is_default
+    ? `At least ${MIN_ENABLED_AGENTS} agents must stay enabled. Enable another agent before disabling this one.`
+    : `At least ${MIN_ENABLED_AGENTS} agents must stay enabled. Enable another agent before disabling or deleting this one.`;
   const [selectedDocumentId, setSelectedDocumentId] = useState(
     documents[0]?.id ?? ""
   );
@@ -3668,6 +3766,17 @@ function AgentCard({
       <p className="post-body">
         <strong>{agent.name}</strong>{" "}
         <span className="username">@{agent.username}</span>
+        {lockedByFloor && (
+          <span
+            className="floor-hint"
+            role="img"
+            tabIndex={0}
+            aria-label={floorHint}
+            title={floorHint}
+          >
+            i
+          </span>
+        )}
       </p>
 
       <p className="agent-personality">{agent.personality}</p>
@@ -3677,6 +3786,7 @@ function AgentCard({
           <input
             type="checkbox"
             checked={agent.enabled}
+            disabled={lockedByFloor}
             onChange={(event) =>
               toggleAgentEnabled(agent.id, event.target.checked)
             }
@@ -3689,6 +3799,7 @@ function AgentCard({
             type="button"
             className="danger-button"
             onClick={() => deleteAgent(agent.id)}
+            disabled={lockedByFloor}
           >
             Delete Agent
           </button>

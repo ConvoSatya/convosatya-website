@@ -432,6 +432,44 @@
   font-size: 13px;
   word-break: break-all;
 }
+.osm-scope .floor-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #d8a3a3;
+  background: #fbecec;
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: italic;
+  font-family: Georgia, "Times New Roman", serif;
+  cursor: help;
+  user-select: none;
+  flex-shrink: 0;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.osm-scope .floor-hint:focus-visible {
+  outline: 2px solid #b91c1c;
+  outline-offset: 2px;
+}
+.osm-scope .document-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #efe7df;
+}
+.osm-scope .document-delete-note {
+  color: #a4988d;
+  font-size: 13px;
+  margin: 0;
+}
 .osm-scope .agent-personality {
   color: #4a3f38;
   line-height: 1.55;
