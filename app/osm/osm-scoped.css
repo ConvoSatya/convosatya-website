@@ -432,6 +432,67 @@
   font-size: 13px;
   word-break: break-all;
 }
+.osm-scope .tag-input {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.osm-scope .tag-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #e4dad0;
+  border-radius: 10px;
+  background: #fffdfb;
+  min-height: 44px;
+}
+.osm-scope .tag-chip-row:focus-within {
+  border-color: #c9a98c;
+  box-shadow: 0 0 0 3px rgba(201, 169, 140, 0.18);
+}
+.osm-scope .tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px 3px 10px;
+  border-radius: 999px;
+  background: #f1e7dc;
+  color: #5a4a3b;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.osm-scope .tag-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #8a7a6b;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.osm-scope .tag-chip-remove:hover {
+  background: #e0d2c2;
+  color: #3b2f25;
+}
+.osm-scope .tag-input-field {
+  flex: 1;
+  min-width: 120px;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: 14px;
+  color: #3b2f25;
+}
 .osm-scope .floor-hint {
   display: inline-flex;
   align-items: center;

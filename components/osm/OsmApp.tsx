@@ -149,6 +149,8 @@ const MIN_ENABLED_AGENTS = 3; // the feed needs a floor of enabled voices
 const MAX_AGENT_NAME_CHARS = 50;
 const MAX_AGENT_USERNAME_CHARS = 20;
 const MAX_AGENT_PERSONALITY_CHARS = 500;
+const MAX_ROLE_TAGS = 5;
+const MAX_ROLE_TAG_CHARS = 20;
 
 const REQUIRED_OSM_BRIDGE_VERSION = "0.3.0";
 
@@ -218,6 +220,105 @@ function getUsernameError(username: string) {
 
 function wait(milliseconds: number) {
   return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
+function parseRoleTags(value: string): string[] {
+  return value
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+}
+
+// In-progress token cleanup: spaces -> hyphens, drop disallowed chars, collapse
+// repeated hyphens, cap length. Leading/trailing hyphens are only trimmed on
+// commit so the user can still type "very-" on the way to "very-friendly".
+function sanitizeRoleTagDraft(raw: string): string {
+  return raw
+    .replace(/\s+/g, "-")
+    .replace(/[^A-Za-z0-9-]/g, "")
+    .replace(/-{2,}/g, "-")
+    .slice(0, MAX_ROLE_TAG_CHARS);
+}
+
+function RoleTagInput({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  const tags = parseRoleTags(value);
+  const [draft, setDraft] = useState("");
+  const atTagCap = tags.length >= MAX_ROLE_TAGS;
+
+  function commitToken(token: string) {
+    const cleaned = sanitizeRoleTagDraft(token).replace(/^-+|-+$/g, "");
+    setDraft("");
+    if (!cleaned || tags.length >= MAX_ROLE_TAGS) return;
+    if (tags.some((tag) => tag.toLowerCase() === cleaned.toLowerCase())) return;
+    onChange([...tags, cleaned].join(", "));
+  }
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const raw = event.target.value;
+    if (raw.includes(",")) {
+      const segments = raw.split(",");
+      // Everything before the last comma is committed; the remainder stays draft.
+      segments.slice(0, -1).forEach((segment) => commitToken(segment));
+      setDraft(sanitizeRoleTagDraft(segments[segments.length - 1]));
+      return;
+    }
+    setDraft(sanitizeRoleTagDraft(raw));
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "," || event.key === "Enter") {
+      event.preventDefault();
+      commitToken(draft);
+    } else if (event.key === "Backspace" && draft === "" && tags.length > 0) {
+      onChange(tags.slice(0, -1).join(", "));
+    }
+  }
+
+  function removeTag(index: number) {
+    onChange(tags.filter((_, i) => i !== index).join(", "));
+  }
+
+  return (
+    <div className="tag-input">
+      <div className="tag-chip-row">
+        {tags.map((tag, index) => (
+          <span key={`${tag}-${index}`} className="tag-chip">
+            {tag}
+            <button
+              type="button"
+              className="tag-chip-remove"
+              aria-label={`Remove ${tag}`}
+              onClick={() => removeTag(index)}
+            >
+              ×
+            </button>
+          </span>
+        ))}
+
+        {!atTagCap && (
+          <input
+            className="tag-input-field"
+            value={draft}
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            onBlur={() => commitToken(draft)}
+            placeholder={tags.length === 0 ? "critic, explainer, strategist" : "add tag"}
+            maxLength={MAX_ROLE_TAG_CHARS}
+          />
+        )}
+      </div>
+
+      <p className="field-help">
+        Press comma or enter to add a tag. Up to {MAX_ROLE_TAGS} tags allowed per agent.
+      </p>
+    </div>
+  );
 }
 
 // ---- Connection health ----
@@ -3566,13 +3667,8 @@ function AgentsPage({
           </div>
 
           <div className="row">
-            <label htmlFor="agentRoleTag">Role/Tag</label>
-            <input
-              id="agentRoleTag"
-              value={agentRoleTag}
-              onChange={(event) => setAgentRoleTag(event.target.value)}
-              placeholder="Critic, Explainer, Strategist..."
-            />
+            <label htmlFor="agentRoleTag">Role/Tags</label>
+            <RoleTagInput value={agentRoleTag} onChange={setAgentRoleTag} />
           </div>
 
           <div>
@@ -3762,7 +3858,11 @@ function AgentCard({
     >
       <div className="meta">
         {agent.is_default && <span className="badge starter-badge">Starter</span>}
-        <span className="badge">{agent.role_tag}</span>
+        {parseRoleTags(agent.role_tag).map((tag, index) => (
+          <span key={`${tag}-${index}`} className="badge">
+            {tag}
+          </span>
+        ))}
         <span className="badge">{agent.gender}</span>
         {agent.disposition !== "neutral" && (
           <span className="badge">{agent.disposition}</span>
