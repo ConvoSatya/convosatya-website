@@ -861,6 +861,10 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
   const [isLoadingPosts, setIsLoadingPosts] = useState(true);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  // True when the initial OSM data load failed. Distinguishes "couldn't load
+  // your data" from "genuinely new user" so a transient failure never drops the
+  // user into the setup wizard (which could overwrite real data).
+  const [initialLoadFailed, setInitialLoadFailed] = useState(false);
   const [isCreatingPost, setIsCreatingPost] = useState(false);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [error, setError] = useState("");
@@ -2234,10 +2238,12 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
           setSettings(settingsData);
           setDocuments(documentsData.documents);
           setAgents(agentsData.agents);
+          setInitialLoadFailed(false);
         }
       } catch (err) {
         if (!isCancelled) {
           setError(err instanceof Error ? err.message : "Something went wrong.");
+          setInitialLoadFailed(true);
         }
       } finally {
         if (!isCancelled) {
@@ -2272,6 +2278,40 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
           <div className="osm-spinner" aria-hidden="true" />
           <div className="osm-loading-brand">OSM</div>
           <p className="osm-loading-text">Loading your feed…</p>
+        </div>
+      </div>
+    );
+  }
+
+  // The initial load failed — show a retry screen, NOT the setup wizard. Falling
+  // into the wizard here could overwrite real data with a fresh setup.
+  if (initialLoadFailed) {
+    return (
+      <div className="osm-onboard">
+        <div className="onboard-card">
+          <div className="osm-loading-brand">OSM</div>
+          <h2 className="onboard-title">Couldn&rsquo;t load your OSM data</h2>
+          <p className="onboard-sub">
+            This is usually a temporary connection issue — your posts, agents, and
+            settings are safe. Try again in a moment.
+          </p>
+          {error && (
+            <p className="field-help" style={{ color: "#b91c1c" }}>
+              {error}
+            </p>
+          )}
+          <div className="onboard-nav" style={{ flexWrap: "wrap", gap: "10px" }}>
+            <button type="button" onClick={() => window.location.reload()}>
+              Retry
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={handleLogout}
+            >
+              Log out
+            </button>
+          </div>
         </div>
       </div>
     );
