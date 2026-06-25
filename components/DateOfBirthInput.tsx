@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 const MONTHS = [
   "January",
   "February",
@@ -20,6 +22,21 @@ function daysInMonth(month: number, year: number) {
   return new Date(year || 2000, month, 0).getDate();
 }
 
+function parseDateValue(value: string) {
+  const [yearStr, monthStr, dayStr] = value ? value.split("-") : ["", "", ""];
+
+  return {
+    year: Number(yearStr) || 0,
+    month: Number(monthStr) || 0,
+    day: Number(dayStr) || 0,
+  };
+}
+
+function formatDateValue(year: number, month: number, day: number) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
 export default function DateOfBirthInput({
   value,
   onChange,
@@ -31,10 +48,17 @@ export default function DateOfBirthInput({
   selectClassName: string;
   required?: boolean;
 }) {
-  const [yearStr, monthStr, dayStr] = value ? value.split("-") : ["", "", ""];
-  const year = Number(yearStr) || 0;
-  const month = Number(monthStr) || 0;
-  const day = Number(dayStr) || 0;
+  const parsedValue = parseDateValue(value);
+  const [year, setYear] = useState(parsedValue.year);
+  const [month, setMonth] = useState(parsedValue.month);
+  const [day, setDay] = useState(parsedValue.day);
+
+  useEffect(() => {
+    const nextValue = parseDateValue(value);
+    setYear(nextValue.year);
+    setMonth(nextValue.month);
+    setDay(nextValue.day);
+  }, [value]);
 
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 100 }, (_, i) => currentYear - i);
@@ -42,13 +66,18 @@ export default function DateOfBirthInput({
   const days = Array.from({ length: maxDay }, (_, i) => i + 1);
 
   function emit(nextYear: number, nextMonth: number, nextDay: number) {
-    if (!nextYear || !nextMonth || !nextDay) {
+    const clampedDay = Math.min(nextDay, daysInMonth(nextMonth, nextYear));
+
+    setYear(nextYear);
+    setMonth(nextMonth);
+    setDay(clampedDay || 0);
+
+    if (!nextYear || !nextMonth || !clampedDay) {
       onChange("");
       return;
     }
-    const clampedDay = Math.min(nextDay, daysInMonth(nextMonth, nextYear));
-    const pad = (n: number) => String(n).padStart(2, "0");
-    onChange(`${nextYear}-${pad(nextMonth)}-${pad(clampedDay)}`);
+
+    onChange(formatDateValue(nextYear, nextMonth, clampedDay));
   }
 
   return (
