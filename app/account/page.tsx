@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import AccountForm from "@/components/AccountForm";
 import DriveSettings from "@/components/DriveSettings";
 import AvatarSettings from "@/components/AvatarSettings";
+import DeleteAccountSettings from "@/components/DeleteAccountSettings";
 import { getSessionUsername, getAccount, getDriveStatus } from "@/lib/auth";
 
 export const metadata = {
@@ -18,6 +19,7 @@ export default async function AccountPage() {
 
   const account = await getAccount(username);
   const drive = await getDriveStatus(username);
+  const currentUsername = (account?.username as string) || username;
 
   return (
     <main className="min-h-screen bg-[#020617] text-white">
@@ -29,19 +31,22 @@ export default async function AccountPage() {
             initialAvatarUrl={(account?.avatar_url as string) || ""}
             displayName={
               (account?.first_name as string) ||
-              (account?.username as string) ||
-              username
+              currentUsername
             }
           />
           <AccountForm
             initialFirstName={(account?.first_name as string) || ""}
             initialLastName={(account?.last_name as string) || ""}
-            initialUsername={(account?.username as string) || username}
+            initialUsername={currentUsername}
             email={(account?.email as string) || ""}
           />
           <DriveSettings
             initialConnected={Boolean(drive?.connected)}
             accountEmail={(drive?.google_account_email as string) || ""}
+          />
+          <DeleteAccountSettings
+            username={currentUsername}
+            driveConnected={Boolean(drive?.connected)}
           />
         </div>
       </section>
