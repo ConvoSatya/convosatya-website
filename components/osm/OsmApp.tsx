@@ -146,6 +146,9 @@ const MAX_POSTS = 25; // saved + unsaved combined
 const MAX_COMMENTS_PER_POST = 30;
 const MAX_DOCUMENTS = 10;
 const MIN_ENABLED_AGENTS = 3; // the feed needs a floor of enabled voices
+const MAX_AGENT_NAME_CHARS = 50;
+const MAX_AGENT_USERNAME_CHARS = 20;
+const MAX_AGENT_PERSONALITY_CHARS = 500;
 
 const REQUIRED_OSM_BRIDGE_VERSION = "0.3.0";
 
@@ -186,8 +189,8 @@ function getUsernameError(username: string) {
     return "Username must be at least 3 characters.";
   }
 
-  if (username.length > 24) {
-    return "Username must be 24 characters or fewer.";
+  if (username.length > MAX_AGENT_USERNAME_CHARS) {
+    return `Username must be ${MAX_AGENT_USERNAME_CHARS} characters or fewer.`;
   }
 
   if (username !== username.toLowerCase()) {
@@ -3527,6 +3530,7 @@ function AgentsPage({
               value={agentName}
               onChange={(event) => setAgentName(event.target.value)}
               placeholder="Maya Hart"
+              maxLength={MAX_AGENT_NAME_CHARS}
             />
           </div>
 
@@ -3545,12 +3549,12 @@ function AgentsPage({
                   setAgentUsername(blockedCharactersRemoved);
                 }}
                 placeholder="maya_hart"
-                maxLength={24}
+                maxLength={MAX_AGENT_USERNAME_CHARS}
               />
 
               <p className="field-help">
-                Use 3–24 characters: lowercase letters, numbers, and underscores
-                only. Do not include @.
+                Use 3–{MAX_AGENT_USERNAME_CHARS} characters: lowercase letters,
+                numbers, and underscores only. Do not include @.
               </p>
 
               {agentUsername && getUsernameError(agentUsername) && (
@@ -3578,7 +3582,11 @@ function AgentsPage({
               value={agentPersonality}
               onChange={(event) => setAgentPersonality(event.target.value)}
               placeholder="Sharp, honest, skeptical, and focused on finding weak points."
+              maxLength={MAX_AGENT_PERSONALITY_CHARS}
             />
+            <p className="field-help">
+              {agentPersonality.length}/{MAX_AGENT_PERSONALITY_CHARS} characters
+            </p>
           </div>
 
           <div className="row">
