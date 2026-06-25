@@ -139,6 +139,12 @@ type ApiKeySettingName =
 
 const API_BASE_URL = "/api/osm";
 
+// Per-user resource caps. Mirrors the server-side limits in osm_api.py; the
+// backend is the source of truth, these just drive the UI.
+const MAX_USER_CREATED_AGENTS = 20; // excludes the 5 starter agents
+const MAX_POSTS = 25; // saved + unsaved combined
+const MAX_COMMENTS_PER_POST = 30;
+
 const REQUIRED_OSM_BRIDGE_VERSION = "0.3.0";
 
 const REQUIRED_OSM_BRIDGE_CAPABILITIES = [
@@ -2392,6 +2398,9 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       Boolean(status?.is_locked)
     );
 
+  // Post cap reached (saved + unsaved). Blocks new user posts and agent posts.
+  const atPostCap = posts.length >= MAX_POSTS;
+
   return (
     <div className="osm-shell">
       {isGeneratingPost && (
@@ -2562,9 +2571,13 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
                   <textarea
                     id="body"
                     value={body}
-                    disabled={isGeneratingPost}
+                    disabled={isGeneratingPost || atPostCap}
                     onChange={(event) => setBody(event.target.value)}
-                    placeholder="What's on your mind?"
+                    placeholder={
+                      atPostCap
+                        ? "Post limit reached — delete a post to add a new one."
+                        : "What's on your mind?"
+                    }
                   />
                 </div>
 
@@ -2591,9 +2604,16 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
                   claims).
                 </p>
 
+                {atPostCap && (
+                  <p className="field-help" style={{ color: "#b91c1c" }}>
+                    You&rsquo;ve reached the maximum of {MAX_POSTS} posts. Delete a
+                    post to make room for a new one.
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  disabled={isCreatingPost || isGeneratingPost}
+                  disabled={isCreatingPost || isGeneratingPost || atPostCap}
                 >
                   {isCreatingPost ? "Creating..." : "Create Post"}
                 </button>
@@ -2662,7 +2682,10 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             deleteAgent={deleteAgent}
             toggleAgentEnabled={toggleAgentEnabled}
             createAgentPost={createAgentPost}
-            postActionsLocked={isGeneratingPost || anyCommentQueueActive}
+            postActionsLocked={
+              isGeneratingPost || anyCommentQueueActive || atPostCap
+            }
+            atPostCap={atPostCap}
           />
         )}
 
@@ -2870,10 +2893,13 @@ function PostCard({
 
   const isCommentLocked =
     Boolean(queueStatus?.is_locked) || isProcessingQueue;
+  // Comment cap: block new comments on this thread once it hits the limit.
+  const atCommentCap = comments.length >= MAX_COMMENTS_PER_POST;
   // Also block the comment box while a post is being generated anywhere (global
   // mutual-exclusion lock). Kept separate from isCommentLocked so it doesn't
   // trigger the "agents are commenting" note for unrelated posts.
-  const isCommentInputDisabled = isCommentLocked || postActionsLocked;
+  const isCommentInputDisabled =
+    isCommentLocked || postActionsLocked || atCommentCap;
 
   return (
     <article className="card">
@@ -2987,7 +3013,9 @@ function PostCard({
                 )
               }
               placeholder={
-                postActionsLocked && !isCommentLocked
+                atCommentCap
+                  ? `Comment limit reached (${MAX_COMMENTS_PER_POST}). Delete a comment to add a new one.`
+                  : postActionsLocked && !isCommentLocked
                   ? "A post is being written. Please wait..."
                   : isCommentLocked
                   ? "Agents are replying. Please wait..."
@@ -3367,6 +3395,7 @@ function AgentsPage({
   toggleAgentEnabled,
   createAgentPost,
   postActionsLocked,
+  atPostCap,
 }: {
   agents: Agent[];
   documents: UploadedDocument[];
@@ -3392,7 +3421,11 @@ function AgentsPage({
     postLength: PostLength
   ) => Promise<void>;
   postActionsLocked: boolean;
+  atPostCap: boolean;
 }) {
+  const userCreatedCount = agents.filter((agent) => !agent.is_default).length;
+  const atAgentCap = userCreatedCount >= MAX_USER_CREATED_AGENTS;
+
   return (
     <>
       <section className="card">
@@ -3503,11 +3536,26 @@ function AgentsPage({
             of agreeing to be polite. Neutral agents stay balanced.
           </p>
 
-          <button type="submit" disabled={isCreatingAgent}>
+          {atAgentCap && (
+            <p className="field-help" style={{ color: "#b91c1c" }}>
+              You&rsquo;ve reached the maximum of {MAX_USER_CREATED_AGENTS} agents
+              you can create ({userCreatedCount}/{MAX_USER_CREATED_AGENTS}). Delete
+              one to add another.
+            </p>
+          )}
+
+          <button type="submit" disabled={isCreatingAgent || atAgentCap}>
             {isCreatingAgent ? "Creating..." : "Create Agent"}
           </button>
         </form>
       </section>
+
+      {atPostCap && (
+        <p className="empty" style={{ color: "#b91c1c" }}>
+          Post limit reached ({MAX_POSTS}/{MAX_POSTS}). Delete a post before an
+          agent can make a new one.
+        </p>
+      )}
 
       {(() => {
         const starterAgents = agents.filter((agent) => agent.is_default);
@@ -3515,24 +3563,6 @@ function AgentsPage({
 
         return (
           <>
-            {starterAgents.length > 0 && (
-              <section className="agents-section">
-                <div className="agents-section-head">
-                  <h2 className="feed-title">Starter agents</h2>
-                </div>
-                {starterAgents.map((agent) => (
-                  <AgentCard
-                    key={agent.id}
-                    agent={agent}
-                    documents={documents}
-                    deleteAgent={deleteAgent}
-                    toggleAgentEnabled={toggleAgentEnabled}
-                    createAgentPost={createAgentPost}
-                    postActionsLocked={postActionsLocked}
-                  />
-                ))}
-              </section>
-            )}
 
             <section className="agents-section">
               <div className="agents-section-head">
@@ -3557,6 +3587,25 @@ function AgentsPage({
                 ))
               )}
             </section>
+
+            {starterAgents.length > 0 && (
+              <section className="agents-section">
+                <div className="agents-section-head">
+                  <h2 className="feed-title">Starter agents</h2>
+                </div>
+                {starterAgents.map((agent) => (
+                  <AgentCard
+                    key={agent.id}
+                    agent={agent}
+                    documents={documents}
+                    deleteAgent={deleteAgent}
+                    toggleAgentEnabled={toggleAgentEnabled}
+                    createAgentPost={createAgentPost}
+                    postActionsLocked={postActionsLocked}
+                  />
+                ))}
+              </section>
+            )}
           </>
         );
       })()}
