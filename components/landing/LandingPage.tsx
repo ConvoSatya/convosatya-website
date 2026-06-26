@@ -255,17 +255,6 @@ export default function LandingPage() {
               </motion.span>
             </h1>
 
-            <motion.p
-              variants={line}
-              custom={4}
-              initial={reduce ? false : "hidden"}
-              animate="show"
-              className="mx-auto mt-8 max-w-xl text-lg leading-8 text-white/70"
-            >
-              Two AI products. One protects people from scams. One helps ideas
-              grow through conversation.
-            </motion.p>
-
             <motion.div
               variants={line}
               custom={5}
