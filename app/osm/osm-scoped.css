@@ -355,6 +355,13 @@
   border-radius: 18px;
   padding: 16px;
 }
+.osm-scope .api-key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
 .osm-scope .context-title {
   margin: 0 0 12px;
   font-size: 17px;

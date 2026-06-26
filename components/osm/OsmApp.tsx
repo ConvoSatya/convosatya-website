@@ -83,11 +83,18 @@ type AppSettings = {
   max_local_context: number;
   ollama_base_url: string;
   bridge_base_url: string;
-  ollama_api_key: string;
-  openai_api_key: string;
-  anthropic_api_key: string;
-  google_api_key: string;
-  deepseek_api_key: string;
+  // API keys are write-only: the server never returns the raw value. The client
+  // only learns whether a key is set and a masked preview ("••••a1b2").
+  ollama_api_key_set: boolean;
+  ollama_api_key_masked: string;
+  openai_api_key_set: boolean;
+  openai_api_key_masked: string;
+  anthropic_api_key_set: boolean;
+  anthropic_api_key_masked: string;
+  google_api_key_set: boolean;
+  google_api_key_masked: string;
+  deepseek_api_key_set: boolean;
+  deepseek_api_key_masked: string;
   onboarding_completed: boolean;
 };
 
@@ -136,6 +143,10 @@ type ApiKeySettingName =
   | "anthropic_api_key"
   | "google_api_key"
   | "deepseek_api_key";
+
+// Write-only payload for sending a raw key to PATCH /settings. The raw key is
+// only ever sent up — it's never stored in or read back into client settings.
+type ApiKeyPatch = Partial<Record<ApiKeySettingName, string>>;
 
 const API_BASE_URL = "/api/osm";
 
@@ -963,11 +974,16 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     max_local_context: 8192,
     ollama_base_url: "http://127.0.0.1:11434",
     bridge_base_url: "http://127.0.0.1:17645",
-    ollama_api_key: "",
-    openai_api_key: "",
-    anthropic_api_key: "",
-    google_api_key: "",
-    deepseek_api_key: "",
+    ollama_api_key_set: false,
+    ollama_api_key_masked: "",
+    openai_api_key_set: false,
+    openai_api_key_masked: "",
+    anthropic_api_key_set: false,
+    anthropic_api_key_masked: "",
+    google_api_key_set: false,
+    google_api_key_masked: "",
+    deepseek_api_key_set: false,
+    deepseek_api_key_masked: "",
     onboarding_completed: false,
   });
 
@@ -1017,16 +1033,28 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       return "";
     }
 
-    return window.localStorage.getItem(OSM_BRIDGE_TOKEN_STORAGE_KEY) ?? "";
+    // The bridge token is a credential for the user's local bridge, so we keep
+    // it only for the current session (sessionStorage) rather than persisting it
+    // on the device indefinitely. Migrate + clear any token left in
+    // localStorage by older builds so it doesn't linger.
+    const legacyToken = window.localStorage.getItem(
+      OSM_BRIDGE_TOKEN_STORAGE_KEY
+    );
+    if (legacyToken) {
+      window.localStorage.removeItem(OSM_BRIDGE_TOKEN_STORAGE_KEY);
+      window.sessionStorage.setItem(OSM_BRIDGE_TOKEN_STORAGE_KEY, legacyToken);
+    }
+
+    return window.sessionStorage.getItem(OSM_BRIDGE_TOKEN_STORAGE_KEY) ?? "";
   });
 
   useEffect(() => {
     const trimmedToken = bridgeToken.trim();
 
     if (trimmedToken) {
-      window.localStorage.setItem(OSM_BRIDGE_TOKEN_STORAGE_KEY, trimmedToken);
+      window.sessionStorage.setItem(OSM_BRIDGE_TOKEN_STORAGE_KEY, trimmedToken);
     } else {
-      window.localStorage.removeItem(OSM_BRIDGE_TOKEN_STORAGE_KEY);
+      window.sessionStorage.removeItem(OSM_BRIDGE_TOKEN_STORAGE_KEY);
     }
   }, [bridgeToken]);
 
@@ -2292,6 +2320,34 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
   }
 
+  // Write-only: send a single raw API key up (or "" to remove it). The response
+  // is the masked settings, so the raw key never round-trips back to the client.
+  async function updateApiKey(
+    settingName: ApiKeySettingName,
+    value: string
+  ): Promise<boolean> {
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/settings`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [settingName]: value }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        setError(data?.detail ?? "Failed to save API key.");
+        return false;
+      }
+      const saved = await response.json();
+      setSettings(saved);
+      triggerSuccessToast(value.trim() ? "API key saved" : "API key removed");
+      return true;
+    } catch {
+      setError("Failed to save API key. Check your connection and try again.");
+      return false;
+    }
+  }
+
   async function resetOsmData(): Promise<boolean> {
     setError("");
     try {
@@ -2402,6 +2458,11 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   async function handleLogout() {
+    // Don't leave the local bridge credential behind on a shared machine.
+    if (typeof window !== "undefined") {
+      window.sessionStorage.removeItem(OSM_BRIDGE_TOKEN_STORAGE_KEY);
+      window.localStorage.removeItem(OSM_BRIDGE_TOKEN_STORAGE_KEY);
+    }
     try {
       await fetch("/api/logout", { method: "POST" });
     } catch {
@@ -2831,6 +2892,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
           setBridgeToken={setBridgeToken}
           isSavingSettings={isSavingSettings}
           saveSettings={saveSettings}
+          updateApiKey={updateApiKey}
           resetOsmData={resetOsmData}
         />
         )}
@@ -4255,7 +4317,8 @@ function OnboardingWizard({
       }
 
       if (typeof window !== "undefined") {
-        window.localStorage.setItem(
+        // Session-only: the bridge token is cleared when the tab/browser closes.
+        window.sessionStorage.setItem(
           OSM_BRIDGE_TOKEN_STORAGE_KEY,
           bridgeToken.trim()
         );
@@ -4290,7 +4353,7 @@ function OnboardingWizard({
         throw new Error("Paste your API key first.");
       }
 
-      const keyPatch: Partial<AppSettings> = {};
+      const keyPatch: ApiKeyPatch = {};
       if (selectedModel.provider === "openai") {
         keyPatch.openai_api_key = apiKey.trim();
       } else if (selectedModel.provider === "anthropic") {
@@ -4356,7 +4419,7 @@ function OnboardingWizard({
     setSaving(true);
     setSaveError("");
 
-    const keyPatch: Partial<AppSettings> = {};
+    const keyPatch: ApiKeyPatch = {};
     if (mode === "api") {
       const key = apiKey.trim();
 
@@ -4760,6 +4823,7 @@ function SettingsPage({
   setBridgeToken,
   isSavingSettings,
   saveSettings,
+  updateApiKey,
   resetOsmData,
 }: {
   settings: AppSettings;
@@ -4768,11 +4832,19 @@ function SettingsPage({
   setBridgeToken: React.Dispatch<React.SetStateAction<string>>;
   isSavingSettings: boolean;
   saveSettings: (event: React.FormEvent<HTMLFormElement>) => void;
+  updateApiKey: (
+    settingName: ApiKeySettingName,
+    value: string
+  ) => Promise<boolean>;
   resetOsmData: () => Promise<boolean>;
 }) {
   const isOllamaCloud = settings.provider === "ollama_cloud";
   const [resetConfirm, setResetConfirm] = useState("");
   const [isResetting, setIsResetting] = useState(false);
+  // Write-only API key entry. Holds only what the user just typed; never seeded
+  // from the server (which only sends a masked preview).
+  const [apiKeyInput, setApiKeyInput] = useState("");
+  const [isSavingApiKey, setIsSavingApiKey] = useState(false);
 
   // Ollama Cloud serves a curated catalog of models that differs from whatever
   // is pulled locally, and that catalog changes over time. So instead of
@@ -4794,7 +4866,9 @@ function SettingsPage({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            api_key: settings.ollama_api_key?.trim() || null,
+            // Prefer a freshly-typed key; otherwise null so the server uses the
+            // stored key. The raw saved key is never available to the client.
+            api_key: apiKeyInput.trim() || null,
           }),
         }
       );
@@ -4817,16 +4891,16 @@ function SettingsPage({
     } finally {
       setIsLoadingCloudModels(false);
     }
-  }, [settings.ollama_api_key]);
+  }, [apiKeyInput]);
 
   // Auto-load the cloud catalog the first time the user views the cloud
-  // provider with a key present.
+  // provider with a key present (saved on the server, or freshly typed).
   useEffect(() => {
     if (
       isOllamaCloud &&
       !cloudModelsLoaded &&
       !isLoadingCloudModels &&
-      (settings.ollama_api_key?.trim() ?? "") !== ""
+      (settings.ollama_api_key_set || apiKeyInput.trim() !== "")
     ) {
       loadOllamaCloudModels();
     }
@@ -4834,7 +4908,8 @@ function SettingsPage({
     isOllamaCloud,
     cloudModelsLoaded,
     isLoadingCloudModels,
-    settings.ollama_api_key,
+    settings.ollama_api_key_set,
+    apiKeyInput,
     loadOllamaCloudModels,
   ]);
 
@@ -5357,34 +5432,101 @@ function SettingsPage({
           </div>
         )}
 
-        {apiKeyField && (
-          <div className="api-key-panel">
-            <h3 className="context-title">Connect your AI account</h3>
+        {apiKeyField && (() => {
+          const field = apiKeyField;
+          const hasSavedKey = settings[
+            `${field.settingName}_set` as keyof AppSettings
+          ] as boolean;
+          const maskedValue = settings[
+            `${field.settingName}_masked` as keyof AppSettings
+          ] as string;
 
-            <p className="settings-note">
-              Paste the key for {providerKeyName(settings.provider)}. Your key is
-              saved only for your account.
-            </p>
+          async function handleSaveKey() {
+            const value = apiKeyInput.trim();
+            if (!value) return;
+            setIsSavingApiKey(true);
+            const ok = await updateApiKey(field.settingName, value);
+            setIsSavingApiKey(false);
+            if (ok) setApiKeyInput("");
+          }
 
-            <div className="row">
-              <label htmlFor={apiKeyField.id}>{apiKeyField.label}</label>
-              <input
-                id={apiKeyField.id}
-                type="password"
-                value={settings[apiKeyField.settingName]}
-                onChange={(event) =>
-                  setSettings((current) => ({
-                    ...current,
-                    [apiKeyField.settingName]: event.target.value,
-                  }))
-                }
-                placeholder={apiKeyField.placeholder}
-              />
+          async function handleRemoveKey() {
+            if (
+              !window.confirm(
+                "Remove the saved API key for this provider? Cloud generation will stop working until you add a new key."
+              )
+            ) {
+              return;
+            }
+            setIsSavingApiKey(true);
+            await updateApiKey(field.settingName, "");
+            setIsSavingApiKey(false);
+            setApiKeyInput("");
+          }
+
+          return (
+            <div className="api-key-panel">
+              <h3 className="context-title">Connect your AI account</h3>
+
+              <p className="settings-note">
+                Paste the key for {providerKeyName(settings.provider)}. It&rsquo;s
+                stored securely for your account and never shown again.
+              </p>
+
+              {hasSavedKey && (
+                <p className="field-help">
+                  A key is saved: <strong>{maskedValue}</strong>.{" "}
+                  {apiKeyInput.trim()
+                    ? "Saving will replace it."
+                    : "Enter a new key below to replace it."}
+                </p>
+              )}
+
+              <div className="row">
+                <label htmlFor={field.id}>{field.label}</label>
+                <input
+                  id={field.id}
+                  type="password"
+                  autoComplete="off"
+                  value={apiKeyInput}
+                  onChange={(event) => setApiKeyInput(event.target.value)}
+                  placeholder={
+                    hasSavedKey
+                      ? "Enter a new key to replace the saved one"
+                      : field.placeholder
+                  }
+                />
+              </div>
+
+              <div className="api-key-actions">
+                <button
+                  type="button"
+                  onClick={handleSaveKey}
+                  disabled={isSavingApiKey || apiKeyInput.trim() === ""}
+                >
+                  {isSavingApiKey
+                    ? "Saving…"
+                    : hasSavedKey
+                    ? "Replace key"
+                    : "Save key"}
+                </button>
+
+                {hasSavedKey && (
+                  <button
+                    type="button"
+                    className="secondary-button danger-button"
+                    onClick={handleRemoveKey}
+                    disabled={isSavingApiKey}
+                  >
+                    Remove key
+                  </button>
+                )}
+              </div>
+
+              <p className="field-help">{field.help}</p>
             </div>
-
-            <p className="field-help">{apiKeyField.help}</p>
-          </div>
-        )}
+          );
+        })()}
 
         <div className="row">
           <label htmlFor="postExpiry">How long unsaved posts stay</label>
