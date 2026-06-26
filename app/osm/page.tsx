@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import OsmApp from "@/components/osm/OsmApp";
+import OsmProfileAvatarBridge from "@/components/osm/OsmProfileAvatarBridge";
 import { getSessionUsername, getDriveStatus, getAccount } from "@/lib/auth";
 import "./osm-scoped.css";
 
@@ -26,6 +27,10 @@ export default async function OsmPage() {
           className="osm-scope"
           style={{ flex: 1, minHeight: 0, overflow: "auto" }}
         >
+          <OsmProfileAvatarBridge
+            userAvatarUrl={userAvatarUrl}
+            userUsername={username}
+          />
           <OsmApp userAvatarUrl={userAvatarUrl} />
         </div>
       ) : (
