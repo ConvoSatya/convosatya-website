@@ -2976,15 +2976,26 @@ function PostCard({
     void loadQueueStatus(post.id);
   }, [post.id, loadComments, loadQueueStatus]);
 
+  // Disabled agents can't post or comment, so they shouldn't be mentionable
+  // either — exclude them whether they appear via the agent list or as the
+  // author of an older comment/post made before they were disabled.
+  const disabledAgentUsernames = new Set(
+    agents.filter((agent) => !agent.enabled).map((agent) => agent.username)
+  );
+
   const availableReplyTargets = [
     userUsername,
     post.author_username,
-    ...agents.map((agent) => agent.username),
+    ...agents.filter((agent) => agent.enabled).map((agent) => agent.username),
     ...comments
       .map((comment) => comment.author_username)
       .filter((username): username is string => Boolean(username)),
   ].filter((username, index, list): username is string => {
-    return Boolean(username) && list.indexOf(username) === index;
+    return (
+      Boolean(username) &&
+      list.indexOf(username) === index &&
+      !disabledAgentUsernames.has(username)
+    );
   });
 
   function startReply(username: string | null, commentId: string | null) {
