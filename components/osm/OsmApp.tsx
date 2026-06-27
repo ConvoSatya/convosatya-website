@@ -3219,6 +3219,12 @@ function PostCard({
                   event.target.selectionStart
                 )
               }
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  event.currentTarget.form?.requestSubmit();
+                }
+              }}
               placeholder={
                 atCommentCap
                   ? `Comment limit reached (${MAX_COMMENTS_PER_POST}). Delete a comment to add a new one.`
