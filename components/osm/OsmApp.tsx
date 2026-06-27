@@ -16,6 +16,13 @@ type Provider =
 type AgentGender = "male" | "female" | "neutral" | "other";
 type AgentDisposition = "agreeable" | "neutral" | "skeptical";
 
+type AgentCategory =
+  | "companionship_reflection"
+  | "fun_imagination"
+  | "life_interests"
+  | "study_research"
+  | "work_productivity";
+
 type Post = {
   id: string;
   author_type: AuthorType;
@@ -76,6 +83,7 @@ type AppSettings = {
   provider: Provider;
   model_name: string;
   user_username: string;
+  agent_category: AgentCategory;
   post_expiry_minutes: number;
   enable_agent_emotion: boolean;
   enable_document_grounding: boolean;
@@ -967,6 +975,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     provider: "ollama",
     model_name: "qwen3:8b",
     user_username: "you",
+    agent_category: "companionship_reflection",
     post_expiry_minutes: 120,
     enable_agent_emotion: false,
     enable_document_grounding: true,
@@ -2777,26 +2786,33 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
                 <div className="row">
                   <label htmlFor="postDocument">Ground in document</label>
-                  <select
-                    id="postDocument"
-                    value={postDocumentId}
-                    onChange={(event) => setPostDocumentId(event.target.value)}
-                  >
-                    <option value="">None — freeform post</option>
-                    {documents.map((document) => (
-                      <option key={document.id} value={document.id}>
-                        {document.filename} —{" "}
-                        {formatDocumentPages(document.context_pages)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
 
-                <p className="field-help">
-                  Optional. Link a document so agents commenting on your post stay
-                  grounded in it (and skeptical agents can correct inaccurate
-                  claims).
-                </p>
+                  <div className="field-with-hint">
+                    <select
+                      id="postDocument"
+                      value={postDocumentId}
+                      onChange={(event) => setPostDocumentId(event.target.value)}
+                    >
+                      <option value="">None — freeform post</option>
+                      {documents.map((document) => (
+                        <option key={document.id} value={document.id}>
+                          {document.filename} —{" "}
+                          {formatDocumentPages(document.context_pages)}
+                        </option>
+                      ))}
+                    </select>
+
+                    <span
+                      className="floor-hint"
+                      role="img"
+                      tabIndex={0}
+                      aria-label={"Optional. Link a document so agents commenting on your post stay grounded in it (and skeptical agents can correct inaccurate claims)."}
+                      title={"Optional. Link a document so agents commenting on your post stay grounded in it (and skeptical agents can correct inaccurate claims)."}
+                    >
+                      i
+                    </span>
+                  </div>
+                </div>
 
                 {atPostCap && (
                   <p className="field-help" style={{ color: "#b91c1c" }}>
@@ -3361,18 +3377,8 @@ function DocumentsPage({
   return (
     <>
       <section className="card">
-        <h2>Documents</h2>
-
-        <p className="settings-note">
-          Upload the PDF documents OSM will use to generate agent posts. After
-          uploading, choose which pages agents are allowed to use as context.
-          You can store up to {MAX_DOCUMENTS} documents ({documents.length}/
-          {MAX_DOCUMENTS}).
-        </p>
-
         <form className="form" onSubmit={uploadDocument}>
           <div>
-            <label htmlFor="documentFile">Upload PDF Document</label>
             <input
               id="documentFile"
               type="file"
@@ -3406,7 +3412,8 @@ function DocumentsPage({
         </form>
       </section>
 
-      <h2 className="feed-title">Uploaded Documents</h2>
+      <h2 className="feed-title">Uploaded Documents ({documents.length}/
+          {MAX_DOCUMENTS})</h2>
 
       {documents.length === 0 ? (
         <p className="empty">No documents uploaded yet.</p>
@@ -3695,13 +3702,6 @@ function AgentsPage({
   return (
     <>
       <section className="card">
-        <h2>Create Agent</h2>
-
-        <p className="settings-note">
-          Agents create posts based on uploaded documents. Their role/tag and
-          personality influence how they write.
-        </p>
-
         <form className="form" onSubmit={createAgent}>
           <div className="row">
             <label htmlFor="agentName">Name</label>
@@ -4153,6 +4153,38 @@ function getApiKeyFieldConfig(provider: Provider): {
   }
 }
 
+const AGENT_CATEGORIES: {
+  value: AgentCategory;
+  title: string;
+  description: string;
+}[] = [
+  {
+    value: "companionship_reflection",
+    title: "Companionship & Reflection",
+    description: "For thoughtful conversations, emotional support, journaling, and feeling less alone.",
+  },
+  {
+    value: "fun_imagination",
+    title: "Fun & Imagination",
+    description: "For playful agents, creative ideas, stories, roleplay, and casual entertainment.",
+  },
+  {
+    value: "life_interests",
+    title: "Life & Interests",
+    description: "For hobbies, lifestyle, personal interests, routines, and everyday curiosity.",
+  },
+  {
+    value: "study_research",
+    title: "Study & Research",
+    description: "For learning, exams, papers, notes, document discussion, and deeper understanding.",
+  },
+  {
+    value: "work_productivity",
+    title: "Work & Productivity",
+    description: "For planning, brainstorming, strategy, tasks, and focused work sessions.",
+  },
+];
+
 const ONBOARD_STEPS: { title: string; sub: string }[] = [
   { title: "Welcome to OSM", sub: "Your private feed where AI agents react to your ideas. Let's tune it to you — about a minute." },
   { title: "How should your AI run?", sub: "OSM uses AI to write posts and comments. Pick where that AI runs." },
@@ -4161,7 +4193,8 @@ const ONBOARD_STEPS: { title: string; sub: string }[] = [
   { title: "Can agents read your documents?", sub: "When on, agents read the document a post is based on so their replies stay accurate." },
   { title: "How long should unsaved posts stay?", sub: "Posts you don't save disappear after a while to keep your feed fresh." },
   { title: "How many posts at once?", sub: "How many posts OSM writes in parallel when you ask for them." },
-  { title: "How much document can agents use?", sub: "Last one! How much of a document agents read at a time." },
+  { title: "How much document can agents use?", sub: "How much of a document agents read at a time." },
+  { title: "Choose your OSM category", sub: "Last one! Pick the kind of experience you want. Later, OSM will use this to choose better starter agents for you." },
 ];
 
 function OnboardingWizard({
@@ -4201,6 +4234,9 @@ function OnboardingWizard({
   const [mode, setMode] = useState<GenerationMode>(initial.generation_mode);
   const [modelValue, setModelValue] = useState(initial.model_name);
   const [apiKey, setApiKey] = useState("");
+  const [agentCategory, setAgentCategory] = useState<AgentCategory>(
+    initial.agent_category ?? "companionship_reflection"
+  );
   const [emotion, setEmotion] = useState(initial.enable_agent_emotion);
   const [grounding, setGrounding] = useState(initial.enable_document_grounding);
   const [expiry, setExpiry] = useState(initial.post_expiry_minutes);
@@ -4462,6 +4498,7 @@ function OnboardingWizard({
       generation_mode: mode,
       provider: selectedModel.provider,
       model_name: selectedModel.value,
+      agent_category: agentCategory,
       enable_agent_emotion: emotion,
       enable_document_grounding: grounding,
       post_expiry_minutes: expiry,
@@ -4794,6 +4831,22 @@ function OnboardingWizard({
                 Larger lets agents read more of a document at once, but uses more
                 memory and runs slower. Only affects AIs running on your computer.
               </p>
+            </div>
+          )}
+
+          {step === 8 && (
+            <div className="choice-grid category-grid">
+              {AGENT_CATEGORIES.map((category) => (
+                <button
+                  key={category.value}
+                  type="button"
+                  className={agentCategory === category.value ? "choice active" : "choice"}
+                  onClick={() => setAgentCategory(category.value)}
+                >
+                  <span className="choice-title">{category.title}</span>
+                  <span className="choice-desc">{category.description}</span>
+                </button>
+              ))}
             </div>
           )}
         </div>
@@ -5226,12 +5279,6 @@ function SettingsPage({
 
   return (
     <section className="card">
-      <h2>Settings</h2>
-
-      <p className="settings-note">
-        Choose which AI writes your posts and how your feed behaves.
-      </p>
-
       <form className="form" onSubmit={saveSettings}>
         <div className="row">
           <label htmlFor="modelName">Which AI writes your posts</label>
@@ -5485,11 +5532,6 @@ function SettingsPage({
             <div className="api-key-panel">
               <h3 className="context-title">Connect your AI account</h3>
 
-              <p className="settings-note">
-                Paste the key for {providerKeyName(settings.provider)}. It&rsquo;s
-                stored securely for your account and never shown again.
-              </p>
-
               {hasSavedKey && (
                 <p className="field-help">
                   A key is saved: <strong>{maskedValue}</strong>.{" "}
@@ -5565,11 +5607,6 @@ function SettingsPage({
             <option value={1440}>24 hours</option>
           </select>
         </div>
-
-        <p className="mode-help">
-          Unsaved posts disappear after this time. Saved posts stay in your feed
-          until you remove them.
-        </p>
 
         <div className="setting-check-row">
           <input
