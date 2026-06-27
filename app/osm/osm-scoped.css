@@ -507,6 +507,16 @@
   font-size: 14px;
   color: #3b2f25;
 }
+.osm-scope .field-with-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.osm-scope .field-with-hint > select,
+.osm-scope .field-with-hint > input {
+  flex: 1;
+  min-width: 0;
+}
 .osm-scope .floor-hint {
   display: inline-flex;
   align-items: center;
@@ -1505,4 +1515,12 @@
     opacity: 1;
     transform: scale(1.15);
   }
+}
+
+.osm-scope .category-grid {
+  grid-template-columns: 1fr;
+}
+
+.osm-scope .category-grid .choice {
+  padding: 14px 16px;
 }
