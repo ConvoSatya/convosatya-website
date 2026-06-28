@@ -1524,3 +1524,38 @@
 .osm-scope .category-grid .choice {
   padding: 14px 16px;
 }
+
+.osm-scope .category-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+
+.osm-scope .category-chip {
+  border: 1px solid #ffffff;
+  background: rgba(15, 23, 42, 0.62);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.osm-scope .category-chip:hover {
+  border-color: #ffffff;
+  color: #fffb00;
+  transform: translateY(-1px);
+}
+
+.osm-scope .category-chip.active {
+  border-color: #ffffff;
+  background: #fffb00;
+  color: #000000;
+}

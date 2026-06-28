@@ -25,6 +25,8 @@ type AgentCategory =
 
 type AgentStorageCategory = AgentCategory | "custom";
 
+type AgentCategoryFilter = "all" | AgentCategory;
+
 type Post = {
   id: string;
   author_type: AuthorType;
@@ -3668,6 +3670,29 @@ function DocumentCard({
   );
 }
 
+const AGENT_CATEGORY_OPTIONS: { value: AgentCategory; label: string }[] = [
+  {
+    value: "companionship_reflection",
+    label: "Companionship & Reflection",
+  },
+  {
+    value: "fun_imagination",
+    label: "Fun & Imagination",
+  },
+  {
+    value: "life_interests",
+    label: "Life & Interests",
+  },
+  {
+    value: "study_research",
+    label: "Study & Research",
+  },
+  {
+    value: "work_productivity",
+    label: "Work & Productivity",
+  },
+];
+
 function formatAgentCategoryLabel(
   category: AgentStorageCategory | string | undefined
 ): string {
@@ -3687,6 +3712,10 @@ function formatAgentCategoryLabel(
     default:
       return "Default";
   }
+}
+
+function isAgentCategory(value: AgentStorageCategory): value is AgentCategory {
+  return value !== "custom";
 }
 
 function AgentsPage({
@@ -3740,6 +3769,25 @@ function AgentsPage({
 }) {
   const userCreatedCount = agents.filter((agent) => !agent.is_default).length;
   const atAgentCap = userCreatedCount >= MAX_USER_CREATED_AGENTS;
+
+  const [selectedDefaultCategories, setSelectedDefaultCategories] = useState<
+    AgentCategory[]
+  >([]);
+
+  function toggleDefaultCategoryFilter(category: AgentCategoryFilter) {
+    if (category === "all") {
+      setSelectedDefaultCategories([]);
+      return;
+    }
+
+    setSelectedDefaultCategories((current) => {
+      if (current.includes(category)) {
+        return current.filter((item) => item !== category);
+      }
+
+      return [...current, category];
+    });
+  }
 
   return (
     <>
@@ -3867,6 +3915,14 @@ function AgentsPage({
 
       {(() => {
         const starterAgents = agents.filter((agent) => agent.is_default);
+        const visibleStarterAgents =
+          selectedDefaultCategories.length === 0
+            ? starterAgents
+            : starterAgents.filter(
+                (agent) =>
+                  isAgentCategory(agent.category) &&
+                  selectedDefaultCategories.includes(agent.category)
+              );
         const yourAgents = agents.filter((agent) => !agent.is_default);
         // At the floor, an enabled agent can't be disabled or deleted (doing so
         // would drop the feed below MIN_ENABLED_AGENTS). Mirrors the backend.
@@ -3904,20 +3960,62 @@ function AgentsPage({
             {starterAgents.length > 0 && (
               <section className="agents-section">
                 <div className="agents-section-head">
-                  <h2 className="feed-title">Default agents</h2>
+                  <div>
+                    <h2 className="feed-title">Default agents</h2>
+                    <p className="mode-help">
+                      Browse agents by category. Category filters only change what you see —
+                      they do not enable or disable agents.
+                    </p>
+                  </div>
                 </div>
-                {starterAgents.map((agent) => (
-                  <AgentCard
-                    key={agent.id}
-                    agent={agent}
-                    documents={documents}
-                    deleteAgent={deleteAgent}
-                    toggleAgentEnabled={toggleAgentEnabled}
-                    createAgentPost={createAgentPost}
-                    postActionsLocked={postActionsLocked}
-                    atEnabledFloor={atEnabledFloor}
-                  />
-                ))}
+
+                <div className="category-chip-row" aria-label="Filter default agents by category">
+                  <button
+                    type="button"
+                    className={
+                      selectedDefaultCategories.length === 0
+                        ? "category-chip active"
+                        : "category-chip"
+                    }
+                    onClick={() => toggleDefaultCategoryFilter("all")}
+                  >
+                    All categories
+                  </button>
+
+                  {AGENT_CATEGORY_OPTIONS.map((category) => (
+                    <button
+                      key={category.value}
+                      type="button"
+                      className={
+                        selectedDefaultCategories.includes(category.value)
+                          ? "category-chip active"
+                          : "category-chip"
+                      }
+                      onClick={() => toggleDefaultCategoryFilter(category.value)}
+                    >
+                      {category.label}
+                    </button>
+                  ))}
+                </div>
+
+                {visibleStarterAgents.length === 0 ? (
+                  <p className="empty">
+                    No default agents match the selected category filters.
+                  </p>
+                ) : (
+                  visibleStarterAgents.map((agent) => (
+                    <AgentCard
+                      key={agent.id}
+                      agent={agent}
+                      documents={documents}
+                      deleteAgent={deleteAgent}
+                      toggleAgentEnabled={toggleAgentEnabled}
+                      createAgentPost={createAgentPost}
+                      postActionsLocked={postActionsLocked}
+                      atEnabledFloor={atEnabledFloor}
+                    />
+                  ))
+                )}
               </section>
             )}
           </>
