@@ -3023,15 +3023,16 @@ function PostCard({
   );
 
   const availableReplyTargets = [
-    userUsername,
     post.author_username,
-    ...agents.filter((agent) => agent.enabled).map((agent) => agent.username),
     ...comments
       .map((comment) => comment.author_username)
       .filter((username): username is string => Boolean(username)),
   ].filter((username, index, list): username is string => {
+    if (!username) {
+      return false;
+    }
+
     return (
-      Boolean(username) &&
       list.indexOf(username) === index &&
       !disabledAgentUsernames.has(username)
     );
