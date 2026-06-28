@@ -3668,6 +3668,27 @@ function DocumentCard({
   );
 }
 
+function formatAgentCategoryLabel(
+  category: AgentStorageCategory | string | undefined
+): string {
+  switch (category) {
+    case "companionship_reflection":
+      return "Companionship & Reflection";
+    case "fun_imagination":
+      return "Fun & Imagination";
+    case "life_interests":
+      return "Life & Interests";
+    case "study_research":
+      return "Study & Research";
+    case "work_productivity":
+      return "Work & Productivity";
+    case "custom":
+      return "Custom";
+    default:
+      return "Default";
+  }
+}
+
 function AgentsPage({
   agents,
   documents,
@@ -3883,7 +3904,7 @@ function AgentsPage({
             {starterAgents.length > 0 && (
               <section className="agents-section">
                 <div className="agents-section-head">
-                  <h2 className="feed-title">Starter agents</h2>
+                  <h2 className="feed-title">Default agents</h2>
                 </div>
                 {starterAgents.map((agent) => (
                   <AgentCard
@@ -3957,7 +3978,11 @@ function AgentCard({
       }`}
     >
       <div className="meta">
-        {agent.is_default && <span className="badge starter-badge">Starter</span>}
+        {agent.is_default && (
+          <span className="badge starter-badge">
+            {formatAgentCategoryLabel(agent.category)}
+          </span>
+        )}
         {parseRoleTags(agent.role_tag).map((tag, index) => (
           <span key={`${tag}-${index}`} className="badge">
             {tag}
