@@ -1550,12 +1550,12 @@
 
 .osm-scope .category-chip:hover {
   border-color: #ffffff;
-  color: #fffb00;
+  color: #fffb00cb;
   transform: translateY(-1px);
 }
 
 .osm-scope .category-chip.active {
   border-color: #ffffff;
-  background: #fffb00;
+  background: #d258004c;
   color: #000000;
 }

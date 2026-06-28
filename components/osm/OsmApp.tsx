@@ -3962,10 +3962,6 @@ function AgentsPage({
                 <div className="agents-section-head">
                   <div>
                     <h2 className="feed-title">Default agents</h2>
-                    <p className="mode-help">
-                      Browse agents by category. Category filters only change what you see —
-                      they do not enable or disable agents.
-                    </p>
                   </div>
                 </div>
 
