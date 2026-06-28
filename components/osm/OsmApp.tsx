@@ -23,6 +23,8 @@ type AgentCategory =
   | "study_research"
   | "work_productivity";
 
+type AgentStorageCategory = AgentCategory | "custom";
+
 type Post = {
   id: string;
   author_type: AuthorType;
@@ -126,7 +128,9 @@ type Agent = {
   name: string;
   username: string;
   role_tag: string;
+  category: AgentStorageCategory;
   personality: string;
+  personality_prompt: string;
   gender: AgentGender;
   disposition: AgentDisposition;
   created_at: string;
@@ -2388,11 +2392,27 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updated),
       });
+
       if (!response.ok) {
         return false;
       }
+
       const saved = await response.json();
+
+      // Finishing onboarding changes default-agent enabled states on the backend.
+      // Refresh agents before leaving the wizard so the main UI does not briefly
+      // show all starter agents as enabled.
+      const agentsResponse = await fetch(`${API_BASE_URL}/agents`);
+
+      if (!agentsResponse.ok) {
+        return false;
+      }
+
+      const agentsData = await agentsResponse.json();
+
+      setAgents(agentsData.agents);
       setSettings(saved);
+
       // The wizard's step-2 check already proved the connection works, so seed
       // the session as healthy and skip the entry gate.
       consecutiveSoftFailures.current = 0;
@@ -2400,6 +2420,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       setConnectionMessage("");
       setConnectionHealthy(true);
       setShowConnectionGate(false);
+
       return true;
     } catch {
       return false;
