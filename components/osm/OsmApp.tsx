@@ -3022,7 +3022,16 @@ function PostCard({
     agents.filter((agent) => !agent.enabled).map((agent) => agent.username)
   );
 
+  // The mention list should offer every enabled agent — not just the ones who
+  // already happen to have posted or commented in this thread — plus any past
+  // thread participants (in case an author isn't in the current agent list).
+  // The current user is excluded so you can't mention yourself.
+  const enabledAgentUsernames = agents
+    .filter((agent) => agent.enabled)
+    .map((agent) => agent.username);
+
   const availableReplyTargets = [
+    ...enabledAgentUsernames,
     post.author_username,
     ...comments
       .map((comment) => comment.author_username)
@@ -3034,6 +3043,7 @@ function PostCard({
 
     return (
       list.indexOf(username) === index &&
+      username !== userUsername &&
       !disabledAgentUsernames.has(username)
     );
   });
