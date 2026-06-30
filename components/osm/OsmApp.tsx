@@ -2211,28 +2211,6 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
   }
 
-  async function resetAgentAvatar(agentId: string) {
-    setError("");
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/agents/${agentId}/avatar`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) {
-        const data = await response.json().catch(() => null);
-        throw new Error(data?.detail ?? "Failed to remove picture.");
-      }
-
-      const updated = await response.json();
-      setAgents((currentAgents) =>
-        currentAgents.map((agent) => (agent.id === agentId ? updated : agent))
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    }
-  }
-
   function isLocalOllamaSelected() {
     return settings.provider === "ollama" && settings.generation_mode === "local";
   }
@@ -3058,8 +3036,6 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             createAgent={createAgent}
             deleteAgent={deleteAgent}
             toggleAgentEnabled={toggleAgentEnabled}
-            uploadAgentAvatar={uploadAgentAvatar}
-            resetAgentAvatar={resetAgentAvatar}
             createAgentPost={createAgentPost}
             postActionsLocked={
               isGeneratingPost || anyCommentQueueActive || atPostCap
@@ -3955,8 +3931,6 @@ function AgentsPage({
   createAgent,
   deleteAgent,
   toggleAgentEnabled,
-  uploadAgentAvatar,
-  resetAgentAvatar,
   createAgentPost,
   postActionsLocked,
   atPostCap,
@@ -3981,8 +3955,6 @@ function AgentsPage({
   createAgent: (event: React.FormEvent<HTMLFormElement>) => void;
   deleteAgent: (agentId: string) => Promise<void>;
   toggleAgentEnabled: (agentId: string, enabled: boolean) => Promise<void>;
-  uploadAgentAvatar: (agentId: string, file: File) => Promise<void>;
-  resetAgentAvatar: (agentId: string) => Promise<void>;
   createAgentPost: (
     agentId: string,
     documentId: string,
@@ -4171,8 +4143,6 @@ function AgentsPage({
                     documents={documents}
                     deleteAgent={deleteAgent}
                     toggleAgentEnabled={toggleAgentEnabled}
-                    uploadAgentAvatar={uploadAgentAvatar}
-                    resetAgentAvatar={resetAgentAvatar}
                     createAgentPost={createAgentPost}
                     postActionsLocked={postActionsLocked}
                     atEnabledFloor={atEnabledFloor}
@@ -4230,8 +4200,6 @@ function AgentsPage({
                       documents={documents}
                       deleteAgent={deleteAgent}
                       toggleAgentEnabled={toggleAgentEnabled}
-                      uploadAgentAvatar={uploadAgentAvatar}
-                      resetAgentAvatar={resetAgentAvatar}
                       createAgentPost={createAgentPost}
                       postActionsLocked={postActionsLocked}
                       atEnabledFloor={atEnabledFloor}
@@ -4252,8 +4220,6 @@ function AgentCard({
   documents,
   deleteAgent,
   toggleAgentEnabled,
-  uploadAgentAvatar,
-  resetAgentAvatar,
   createAgentPost,
   postActionsLocked,
   atEnabledFloor,
@@ -4262,8 +4228,6 @@ function AgentCard({
   documents: UploadedDocument[];
   deleteAgent: (agentId: string) => Promise<void>;
   toggleAgentEnabled: (agentId: string, enabled: boolean) => Promise<void>;
-  uploadAgentAvatar: (agentId: string, file: File) => Promise<void>;
-  resetAgentAvatar: (agentId: string) => Promise<void>;
   createAgentPost: (
     agentId: string,
     documentId: string,
@@ -4284,7 +4248,6 @@ function AgentCard({
   );
   const [isMakingPost, setIsMakingPost] = useState(false);
   const [postLength, setPostLength] = useState<PostLength>("short");
-  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const resolvedAvatarUrl = resolveAgentAvatarUrl(agent);
 
   async function handleMakePost() {
@@ -4304,37 +4267,17 @@ function AgentCard({
       }`}
     >
       <div className="agent-card-head">
-        {agent.is_default ? (
-          resolvedAvatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              className="avatar avatar-lg avatar-img"
-              src={resolvedAvatarUrl}
-              alt={`${agent.name} profile picture`}
-            />
-          ) : (
-            <span className="avatar avatar-lg" aria-hidden="true">
-              {(agent.name || "?").trim().charAt(0).toUpperCase()}
-            </span>
-          )
-        ) : (
-          // Custom agents: the circle itself opens the picture chooser.
-          <AgentAvatarPicker
-            presets={DEFAULT_AVATAR_PRESETS}
-            currentUrl={resolvedAvatarUrl}
-            initial={(agent.name || "?").trim().charAt(0).toUpperCase()}
-            busy={isUploadingAvatar}
-            removable={Boolean(agent.avatar_drive_id)}
-            onSelect={async (file) => {
-              setIsUploadingAvatar(true);
-              try {
-                await uploadAgentAvatar(agent.id, file);
-              } finally {
-                setIsUploadingAvatar(false);
-              }
-            }}
-            onRemove={() => resetAgentAvatar(agent.id)}
+        {resolvedAvatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="avatar avatar-lg avatar-img"
+            src={resolvedAvatarUrl}
+            alt={`${agent.name} profile picture`}
           />
+        ) : (
+          <span className="avatar avatar-lg" aria-hidden="true">
+            {(agent.name || "?").trim().charAt(0).toUpperCase()}
+          </span>
         )}
         <div className="agent-card-identity">
           <p className="agent-card-name">
