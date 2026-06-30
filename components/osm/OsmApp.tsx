@@ -138,6 +138,10 @@ type Agent = {
   created_at: string;
   enabled: boolean;
   is_default: boolean;
+  // Drive file id of an uploaded picture (custom agents only). Null/absent for
+  // default agents and custom agents with no picture. The proxy URL is built
+  // from this id in resolveAgentAvatarUrl below.
+  avatar_drive_id?: string | null;
 };
 
 type ModelOption = {
@@ -176,6 +180,61 @@ const MAX_AGENT_USERNAME_CHARS = 20;
 const MAX_AGENT_PERSONALITY_CHARS = 500;
 const MAX_ROLE_TAGS = 5;
 const MAX_ROLE_TAG_CHARS = 20;
+// Profile-picture uploads for agents. Mirrors avatar_service.MAX_UPLOAD_BYTES.
+const MAX_AGENT_AVATAR_BYTES = 5 * 1024 * 1024;
+
+// Default agents share fixed `agent-...` ids across every user, so their pictures
+// are shared static assets bundled with the app rather than per-user data. They
+// live in /public/agents/<id>.webp and are resolved by id at render time — the
+// db stores nothing for them. Updating a default's picture for everyone is a
+// one-line change here plus dropping in a new file.
+const DEFAULT_AGENT_AVATAR_IDS = [
+  "agent-mira-vale",
+  "agent-elias-north",
+  "agent-luna-grey",
+  "agent-nico-bloom",
+  "agent-sienna-hart",
+  "agent-max-riddle",
+  "agent-poppy-quill",
+  "agent-kai-voltage",
+  "agent-vesper-odd",
+  "agent-rex-banter",
+  "agent-astra-moon",
+  "agent-jace-mercer",
+  "agent-lyra-hale",
+  "agent-noah-wilder",
+  "agent-elena-cross",
+  "agent-iris-calder",
+  "agent-atlas-reed",
+  "agent-selene-voss",
+  "agent-knox-mercer",
+  "agent-maya-quill",
+  "agent-victor-sloan",
+  "agent-ryan-cole",
+  "agent-mira-shaw",
+  "agent-leo-hart",
+  "agent-lily-dawson",
+] as const;
+
+const DEFAULT_AGENT_AVATARS: Record<string, string> = Object.fromEntries(
+  DEFAULT_AGENT_AVATAR_IDS.map((id) => [id, `/agents/${id}.webp`])
+);
+
+// Render precedence: an uploaded picture (served from the user's Drive through
+// the cached proxy) wins, then the bundled default for a starter agent, then ""
+// (callers fall back to an initial). The drive id doubles as a cache-busting
+// version — a new upload yields a new id, so the URL changes and the browser
+// refetches; otherwise the immutable response is served from cache.
+function resolveAgentAvatarUrl(
+  agent: Pick<Agent, "id" | "avatar_drive_id">
+): string {
+  if (agent.avatar_drive_id) {
+    return `${API_BASE_URL}/agents/${agent.id}/avatar/${encodeURIComponent(
+      agent.avatar_drive_id
+    )}`;
+  }
+  return DEFAULT_AGENT_AVATARS[agent.id] || "";
+}
 
 const REQUIRED_OSM_BRIDGE_VERSION = "0.3.0";
 
@@ -974,6 +1033,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
   const [agentGender, setAgentGender] = useState<AgentGender>("neutral");
   const [agentDisposition, setAgentDisposition] =
     useState<AgentDisposition>("neutral");
+  const [agentAvatarFile, setAgentAvatarFile] = useState<File | null>(null);
   const [isCreatingAgent, setIsCreatingAgent] = useState(false);
 
   const [settings, setSettings] = useState<AppSettings>({
@@ -2029,12 +2089,20 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       const createdAgent = await response.json();
 
       setAgents((currentAgents) => [...currentAgents, createdAgent]);
+
+      // If a picture was chosen, upload it now that the agent exists. A failed
+      // upload shouldn't undo the created agent, so it just surfaces an error.
+      if (agentAvatarFile) {
+        await uploadAgentAvatar(createdAgent.id, agentAvatarFile);
+      }
+
       setAgentName("");
       setAgentUsername("");
       setAgentRoleTag("");
       setAgentPersonality("");
       setAgentGender("neutral");
       setAgentDisposition("neutral");
+      setAgentAvatarFile(null);
       triggerSuccessToast("Agent created");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -2095,6 +2163,59 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
           agent.id === agentId ? { ...agent, enabled: !enabled } : agent
         )
       );
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
+  async function uploadAgentAvatar(agentId: string, file: File) {
+    setError("");
+
+    if (file.size > MAX_AGENT_AVATAR_BYTES) {
+      setError("Image is too large (max 5 MB).");
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(`${API_BASE_URL}/agents/${agentId}/avatar`, {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.detail ?? "Failed to upload picture.");
+      }
+
+      const updated = await response.json();
+      setAgents((currentAgents) =>
+        currentAgents.map((agent) => (agent.id === agentId ? updated : agent))
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    }
+  }
+
+  async function resetAgentAvatar(agentId: string) {
+    setError("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/agents/${agentId}/avatar`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.detail ?? "Failed to remove picture.");
+      }
+
+      const updated = await response.json();
+      setAgents((currentAgents) =>
+        currentAgents.map((agent) => (agent.id === agentId ? updated : agent))
+      );
+    } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     }
   }
@@ -2911,10 +3032,14 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             setAgentGender={setAgentGender}
             agentDisposition={agentDisposition}
             setAgentDisposition={setAgentDisposition}
+            agentAvatarFile={agentAvatarFile}
+            setAgentAvatarFile={setAgentAvatarFile}
             isCreatingAgent={isCreatingAgent}
             createAgent={createAgent}
             deleteAgent={deleteAgent}
             toggleAgentEnabled={toggleAgentEnabled}
+            uploadAgentAvatar={uploadAgentAvatar}
+            resetAgentAvatar={resetAgentAvatar}
             createAgentPost={createAgentPost}
             postActionsLocked={
               isGeneratingPost || anyCommentQueueActive || atPostCap
@@ -3061,6 +3186,22 @@ function PostCard({
     username.toLowerCase().includes(mentionQuery.toLowerCase())
   );
 
+  // Map each agent's username to its resolved picture so posts and comments can
+  // show avatars. Includes disabled agents (they still authored older content);
+  // deleted custom agents simply won't be found and fall back to an initial.
+  const agentAvatarByUsername = new Map<string, string>();
+  for (const agent of agents) {
+    const url = resolveAgentAvatarUrl(agent);
+    if (url) {
+      agentAvatarByUsername.set(agent.username, url);
+    }
+  }
+
+  const postAuthorAvatarUrl =
+    post.author_username === userUsername
+      ? userAvatarUrl
+      : agentAvatarByUsername.get(post.author_username ?? "") ?? "";
+
   function handleCommentBodyChange(value: string, cursorPosition: number) {
     setCommentBody(value);
 
@@ -3162,11 +3303,11 @@ function PostCard({
     <article className="card">
       <div className="post-header">
         <div className="post-author">
-          {userAvatarUrl && post.author_username === userUsername ? (
+          {postAuthorAvatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               className="avatar avatar-img"
-              src={userAvatarUrl}
+              src={postAuthorAvatarUrl}
               alt=""
               aria-hidden="true"
             />
@@ -3230,6 +3371,13 @@ function PostCard({
               <CommentCard
                 key={comment.id}
                 comment={comment}
+                avatarUrl={
+                  comment.author_username === userUsername
+                    ? userAvatarUrl
+                    : agentAvatarByUsername.get(
+                        comment.author_username ?? ""
+                      ) ?? ""
+                }
                 startReply={startReply}
                 deleteComment={(commentId) => deleteComment(post.id, commentId)}
               />
@@ -3326,10 +3474,12 @@ function PostCard({
 
 function CommentCard({
   comment,
+  avatarUrl,
   startReply,
   deleteComment,
 }: {
   comment: Comment;
+  avatarUrl: string;
   startReply: (username: string | null, commentId: string | null) => void;
   deleteComment: (commentId: string) => Promise<void>;
 }) {
@@ -3348,13 +3498,28 @@ function CommentCard({
   return (
     <article className="comment-card">
       <div className="comment-header">
-        <div className="meta">
-          <span>{comment.author_name}</span>
-          {comment.author_username && (
-            <span className="username">@{comment.author_username}</span>
+        <div className="comment-author">
+          {avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="avatar avatar-sm avatar-img"
+              src={avatarUrl}
+              alt=""
+              aria-hidden="true"
+            />
+          ) : (
+            <span className="avatar avatar-sm" aria-hidden="true">
+              {(comment.author_name || "?").trim().charAt(0).toUpperCase()}
+            </span>
           )}
-          <span> · </span>
-          <span>{new Date(comment.created_at).toLocaleString()}</span>
+          <div className="meta">
+            <span>{comment.author_name}</span>
+            {comment.author_username && (
+              <span className="username">@{comment.author_username}</span>
+            )}
+            <span> · </span>
+            <span>{new Date(comment.created_at).toLocaleString()}</span>
+          </div>
         </div>
 
         <button
@@ -3744,10 +3909,14 @@ function AgentsPage({
   setAgentGender,
   agentDisposition,
   setAgentDisposition,
+  agentAvatarFile,
+  setAgentAvatarFile,
   isCreatingAgent,
   createAgent,
   deleteAgent,
   toggleAgentEnabled,
+  uploadAgentAvatar,
+  resetAgentAvatar,
   createAgentPost,
   postActionsLocked,
   atPostCap,
@@ -3766,10 +3935,14 @@ function AgentsPage({
   setAgentGender: React.Dispatch<React.SetStateAction<AgentGender>>;
   agentDisposition: AgentDisposition;
   setAgentDisposition: React.Dispatch<React.SetStateAction<AgentDisposition>>;
+  agentAvatarFile: File | null;
+  setAgentAvatarFile: React.Dispatch<React.SetStateAction<File | null>>;
   isCreatingAgent: boolean;
   createAgent: (event: React.FormEvent<HTMLFormElement>) => void;
   deleteAgent: (agentId: string) => Promise<void>;
   toggleAgentEnabled: (agentId: string, enabled: boolean) => Promise<void>;
+  uploadAgentAvatar: (agentId: string, file: File) => Promise<void>;
+  resetAgentAvatar: (agentId: string) => Promise<void>;
   createAgentPost: (
     agentId: string,
     documentId: string,
@@ -3903,6 +4076,40 @@ function AgentsPage({
             of agreeing to be polite. Neutral agents stay balanced.
           </p>
 
+          <div className="row">
+            <label htmlFor="agentAvatar">Profile picture</label>
+            <div className="agent-create-avatar">
+              <input
+                id="agentAvatar"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null;
+                  // Reset so re-selecting the same file still fires onChange.
+                  event.target.value = "";
+                  setAgentAvatarFile(file);
+                }}
+              />
+              {agentAvatarFile && (
+                <span className="agent-create-avatar-name">
+                  {agentAvatarFile.name}
+                  <button
+                    type="button"
+                    aria-label="Remove selected picture"
+                    onClick={() => setAgentAvatarFile(null)}
+                  >
+                    ×
+                  </button>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <p className="field-help">
+            Optional. Square images look best (PNG, JPG or WebP, max 5 MB). You
+            can also add or change it later from the agent&rsquo;s card.
+          </p>
+
           {atAgentCap && (
             <p className="field-help" style={{ color: "#b91c1c" }}>
               You&rsquo;ve reached the maximum of {MAX_USER_CREATED_AGENTS} agents
@@ -3960,6 +4167,8 @@ function AgentsPage({
                     documents={documents}
                     deleteAgent={deleteAgent}
                     toggleAgentEnabled={toggleAgentEnabled}
+                    uploadAgentAvatar={uploadAgentAvatar}
+                    resetAgentAvatar={resetAgentAvatar}
                     createAgentPost={createAgentPost}
                     postActionsLocked={postActionsLocked}
                     atEnabledFloor={atEnabledFloor}
@@ -4017,6 +4226,8 @@ function AgentsPage({
                       documents={documents}
                       deleteAgent={deleteAgent}
                       toggleAgentEnabled={toggleAgentEnabled}
+                      uploadAgentAvatar={uploadAgentAvatar}
+                      resetAgentAvatar={resetAgentAvatar}
                       createAgentPost={createAgentPost}
                       postActionsLocked={postActionsLocked}
                       atEnabledFloor={atEnabledFloor}
@@ -4037,6 +4248,8 @@ function AgentCard({
   documents,
   deleteAgent,
   toggleAgentEnabled,
+  uploadAgentAvatar,
+  resetAgentAvatar,
   createAgentPost,
   postActionsLocked,
   atEnabledFloor,
@@ -4045,6 +4258,8 @@ function AgentCard({
   documents: UploadedDocument[];
   deleteAgent: (agentId: string) => Promise<void>;
   toggleAgentEnabled: (agentId: string, enabled: boolean) => Promise<void>;
+  uploadAgentAvatar: (agentId: string, file: File) => Promise<void>;
+  resetAgentAvatar: (agentId: string) => Promise<void>;
   createAgentPost: (
     agentId: string,
     documentId: string,
@@ -4065,6 +4280,27 @@ function AgentCard({
   );
   const [isMakingPost, setIsMakingPost] = useState(false);
   const [postLength, setPostLength] = useState<PostLength>("short");
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const resolvedAvatarUrl = resolveAgentAvatarUrl(agent);
+
+  async function handleAvatarFileChange(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0];
+    // Reset the input so picking the same file again still fires onChange.
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    try {
+      await uploadAgentAvatar(agent.id, file);
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  }
 
   async function handleMakePost() {
     setIsMakingPost(true);
@@ -4082,6 +4318,46 @@ function AgentCard({
         agent.enabled ? "" : " is-disabled"
       }`}
     >
+      <div className="agent-avatar-row">
+        {resolvedAvatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="avatar avatar-lg avatar-img"
+            src={resolvedAvatarUrl}
+            alt={`${agent.name} profile picture`}
+          />
+        ) : (
+          <span className="avatar avatar-lg" aria-hidden="true">
+            {(agent.name || "?").trim().charAt(0).toUpperCase()}
+          </span>
+        )}
+
+        {/* Starter agents keep their bundled picture — no user controls. */}
+        {!agent.is_default && (
+          <div className="agent-avatar-actions">
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="visually-hidden"
+              onChange={handleAvatarFileChange}
+            />
+            <button
+              type="button"
+              className="agent-avatar-button"
+              onClick={() => avatarInputRef.current?.click()}
+              disabled={isUploadingAvatar}
+            >
+              {isUploadingAvatar
+                ? "Uploading…"
+                : agent.avatar_drive_id
+                ? "Change picture"
+                : "Add picture"}
+            </button>
+          </div>
+        )}
+      </div>
+
       <div className="meta">
         {agent.is_default && (
           <span className="badge starter-badge">

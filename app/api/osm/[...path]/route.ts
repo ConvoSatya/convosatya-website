@@ -63,6 +63,14 @@ async function handle(
   const respHeaders = new Headers();
   const respType = backendResponse.headers.get("content-type");
   if (respType) respHeaders.set("content-type", respType);
+  // Forward caching headers so binary media (e.g. agent pictures, which carry an
+  // immutable Cache-Control) can be cached by the browser instead of re-fetched
+  // on every render. Most JSON endpoints set no Cache-Control, so this is a no-op
+  // for them.
+  const cacheControl = backendResponse.headers.get("cache-control");
+  if (cacheControl) respHeaders.set("cache-control", cacheControl);
+  const etag = backendResponse.headers.get("etag");
+  if (etag) respHeaders.set("etag", etag);
   // Forward the machine-readable failure reason so the client can classify
   // connection health without string-matching the message.
   const reason = backendResponse.headers.get("x-osm-error-reason");
@@ -79,4 +87,3 @@ export const POST = handle;
 export const PUT = handle;
 export const PATCH = handle;
 export const DELETE = handle;
-// osm proxy: forwards x-osm-error-reason for connection-health classification
