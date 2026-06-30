@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import AgentAvatarPicker from "./AgentAvatarPicker";
 
 type AuthorType = "user" | "agent";
 type GenerationMode = "local" | "api";
@@ -219,6 +220,10 @@ const DEFAULT_AGENT_AVATAR_IDS = [
 const DEFAULT_AGENT_AVATARS: Record<string, string> = Object.fromEntries(
   DEFAULT_AGENT_AVATAR_IDS.map((id) => [id, `/agents/${id}.webp`])
 );
+
+// Bundled default images offered as quick-pick options for custom agents.
+const DEFAULT_AVATAR_PRESETS: { id: string; url: string }[] =
+  DEFAULT_AGENT_AVATAR_IDS.map((id) => ({ id, url: `/agents/${id}.webp` }));
 
 // Render precedence: an uploaded picture (served from the user's Drive through
 // the cached proxy) wins, then the bundled default for a starter agent, then ""
@@ -3976,55 +3981,57 @@ function AgentsPage({
   return (
     <>
       <section className="card">
-        <form className="form" onSubmit={createAgent}>
-          <div className="row">
-            <label htmlFor="agentName">Name</label>
-            <input
-              id="agentName"
-              value={agentName}
-              onChange={(event) => setAgentName(event.target.value)}
-              placeholder="Maya Hart"
-              maxLength={MAX_AGENT_NAME_CHARS}
+        <form className="form agent-create-form" onSubmit={createAgent}>
+          <div className="acf-head">
+            <AgentAvatarPicker
+              presets={DEFAULT_AVATAR_PRESETS}
+              value={agentAvatarFile}
+              removable={Boolean(agentAvatarFile)}
+              onSelect={(file) => setAgentAvatarFile(file)}
+              onRemove={() => setAgentAvatarFile(null)}
             />
-          </div>
-
-          <div className="row">
-            <label htmlFor="agentUsername">Username</label>
-            <div>
-              <input
-                id="agentUsername"
-                value={agentUsername}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  const blockedCharactersRemoved = value.replace(
-                    /[^a-z0-9_]/g,
-                    ""
-                  );
-                  setAgentUsername(blockedCharactersRemoved);
-                }}
-                placeholder="maya_hart"
-                maxLength={MAX_AGENT_USERNAME_CHARS}
-              />
-
-              <p className="field-help">
-                Use 3–{MAX_AGENT_USERNAME_CHARS} characters: lowercase letters,
-                numbers, and underscores only. Do not include @.
-              </p>
-
-              {agentUsername && getUsernameError(agentUsername) && (
-                <p className="field-warning">
-                  {getUsernameError(agentUsername)}
-                </p>
-              )}
+            <div className="acf-pair">
+              <div className="acf-field">
+                <label htmlFor="agentName">Name</label>
+                <input
+                  id="agentName"
+                  value={agentName}
+                  onChange={(event) => setAgentName(event.target.value)}
+                  placeholder="Maya Hart"
+                  maxLength={MAX_AGENT_NAME_CHARS}
+                />
+              </div>
+              <div className="acf-field">
+                <label htmlFor="agentUsername">Username</label>
+                <input
+                  id="agentUsername"
+                  value={agentUsername}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    const blockedCharactersRemoved = value.replace(
+                      /[^a-z0-9_]/g,
+                      ""
+                    );
+                    setAgentUsername(blockedCharactersRemoved);
+                  }}
+                  placeholder="maya_hart"
+                  maxLength={MAX_AGENT_USERNAME_CHARS}
+                />
+                {agentUsername && getUsernameError(agentUsername) && (
+                  <p className="field-warning">
+                    {getUsernameError(agentUsername)}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="row">
+          <div className="acf-field">
             <label htmlFor="agentRoleTag">Role/Tags</label>
             <RoleTagInput value={agentRoleTag} onChange={setAgentRoleTag} />
           </div>
 
-          <div>
+          <div className="acf-field">
             <label htmlFor="agentPersonality">Personality</label>
             <textarea
               id="agentPersonality"
@@ -4038,77 +4045,39 @@ function AgentsPage({
             </p>
           </div>
 
-          <div className="row">
-            <label htmlFor="agentGender">Gender</label>
-            <select
-              id="agentGender"
-              value={agentGender}
-              onChange={(event) =>
-                setAgentGender(event.target.value as AgentGender)
-              }
-            >
-              <option value="neutral">Neutral</option>
-              <option value="female">Female</option>
-              <option value="male">Male</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-
-          <div className="row">
-            <label htmlFor="agentDisposition">Disposition</label>
-            <select
-              id="agentDisposition"
-              value={agentDisposition}
-              onChange={(event) =>
-                setAgentDisposition(event.target.value as AgentDisposition)
-              }
-            >
-              <option value="neutral">Neutral — balanced</option>
-              <option value="skeptical">
-                Skeptical — challenges and corrects weak claims
-              </option>
-              <option value="agreeable">Agreeable — warm and supportive</option>
-            </select>
-          </div>
-
-          <p className="field-help">
-            Skeptical agents push back on inaccurate or unsupported claims instead
-            of agreeing to be polite. Neutral agents stay balanced.
-          </p>
-
-          <div className="row">
-            <label htmlFor="agentAvatar">Profile picture</label>
-            <div className="agent-create-avatar">
-              <input
-                id="agentAvatar"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(event) => {
-                  const file = event.target.files?.[0] ?? null;
-                  // Reset so re-selecting the same file still fires onChange.
-                  event.target.value = "";
-                  setAgentAvatarFile(file);
-                }}
-              />
-              {agentAvatarFile && (
-                <span className="agent-create-avatar-name">
-                  {agentAvatarFile.name}
-                  <button
-                    type="button"
-                    aria-label="Remove selected picture"
-                    onClick={() => setAgentAvatarFile(null)}
-                  >
-                    ×
-                  </button>
-                </span>
-              )}
+          <div className="acf-pair">
+            <div className="acf-field">
+              <label htmlFor="agentGender">Gender</label>
+              <select
+                id="agentGender"
+                value={agentGender}
+                onChange={(event) =>
+                  setAgentGender(event.target.value as AgentGender)
+                }
+              >
+                <option value="neutral">Neutral</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div className="acf-field">
+              <label htmlFor="agentDisposition">Disposition</label>
+              <select
+                id="agentDisposition"
+                value={agentDisposition}
+                onChange={(event) =>
+                  setAgentDisposition(event.target.value as AgentDisposition)
+                }
+              >
+                <option value="neutral">Neutral — balanced</option>
+                <option value="skeptical">
+                  Skeptical — challenges and corrects weak claims
+                </option>
+                <option value="agreeable">Agreeable — warm and supportive</option>
+              </select>
             </div>
           </div>
-
-          <p className="field-help">
-            Optional. Square images look best (PNG, JPG or WebP, max 5 MB). You
-            can also add or change it later from the agent&rsquo;s card.
-          </p>
 
           {atAgentCap && (
             <p className="field-help" style={{ color: "#b91c1c" }}>
@@ -4281,26 +4250,7 @@ function AgentCard({
   const [isMakingPost, setIsMakingPost] = useState(false);
   const [postLength, setPostLength] = useState<PostLength>("short");
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
-  const avatarInputRef = useRef<HTMLInputElement>(null);
   const resolvedAvatarUrl = resolveAgentAvatarUrl(agent);
-
-  async function handleAvatarFileChange(
-    event: React.ChangeEvent<HTMLInputElement>
-  ) {
-    const file = event.target.files?.[0];
-    // Reset the input so picking the same file again still fires onChange.
-    event.target.value = "";
-    if (!file) {
-      return;
-    }
-
-    setIsUploadingAvatar(true);
-    try {
-      await uploadAgentAvatar(agent.id, file);
-    } finally {
-      setIsUploadingAvatar(false);
-    }
-  }
 
   async function handleMakePost() {
     setIsMakingPost(true);
@@ -4319,42 +4269,37 @@ function AgentCard({
       }`}
     >
       <div className="agent-avatar-row">
-        {resolvedAvatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            className="avatar avatar-lg avatar-img"
-            src={resolvedAvatarUrl}
-            alt={`${agent.name} profile picture`}
-          />
-        ) : (
-          <span className="avatar avatar-lg" aria-hidden="true">
-            {(agent.name || "?").trim().charAt(0).toUpperCase()}
-          </span>
-        )}
-
-        {/* Starter agents keep their bundled picture — no user controls. */}
-        {!agent.is_default && (
-          <div className="agent-avatar-actions">
-            <input
-              ref={avatarInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="visually-hidden"
-              onChange={handleAvatarFileChange}
+        {agent.is_default ? (
+          resolvedAvatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="avatar avatar-lg avatar-img"
+              src={resolvedAvatarUrl}
+              alt={`${agent.name} profile picture`}
             />
-            <button
-              type="button"
-              className="agent-avatar-button"
-              onClick={() => avatarInputRef.current?.click()}
-              disabled={isUploadingAvatar}
-            >
-              {isUploadingAvatar
-                ? "Uploading…"
-                : agent.avatar_drive_id
-                ? "Change picture"
-                : "Add picture"}
-            </button>
-          </div>
+          ) : (
+            <span className="avatar avatar-lg" aria-hidden="true">
+              {(agent.name || "?").trim().charAt(0).toUpperCase()}
+            </span>
+          )
+        ) : (
+          // Custom agents: the circle itself opens the picture chooser.
+          <AgentAvatarPicker
+            presets={DEFAULT_AVATAR_PRESETS}
+            currentUrl={resolvedAvatarUrl}
+            initial={(agent.name || "?").trim().charAt(0).toUpperCase()}
+            busy={isUploadingAvatar}
+            removable={Boolean(agent.avatar_drive_id)}
+            onSelect={async (file) => {
+              setIsUploadingAvatar(true);
+              try {
+                await uploadAgentAvatar(agent.id, file);
+              } finally {
+                setIsUploadingAvatar(false);
+              }
+            }}
+            onRemove={() => resetAgentAvatar(agent.id)}
+          />
         )}
       </div>
 
