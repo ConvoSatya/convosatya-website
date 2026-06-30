@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import AgentAvatarPicker from "./AgentAvatarPicker";
+import EmojiButton from "./EmojiButton";
 
 type AuthorType = "user" | "agent";
 type GenerationMode = "local" | "api";
@@ -1012,6 +1013,13 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
   const [posts, setPosts] = useState<Post[]>([]);
   const [body, setBody] = useState("");
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
+  }, [body]);
   const [postDocumentId, setPostDocumentId] = useState("");
 
   const [commentsByPostId, setCommentsByPostId] = useState<
@@ -2919,9 +2927,11 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             <section className="card">
 
               <form className="form" onSubmit={createPost}>
-                <div>
+                <div className="composer-row">
                   <textarea
                     id="body"
+                    ref={bodyRef}
+                    rows={1}
                     value={body}
                     disabled={isGeneratingPost || atPostCap}
                     onChange={(event) => setBody(event.target.value)}
@@ -2930,6 +2940,11 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
                         ? "Post limit reached — delete a post to add a new one."
                         : "What's on your mind?"
                     }
+                  />
+                  <EmojiButton
+                    targetRef={bodyRef}
+                    onChange={setBody}
+                    disabled={isGeneratingPost || atPostCap}
                   />
                 </div>
 
@@ -3130,6 +3145,13 @@ function PostCard({
   deletePost: (postId: string) => Promise<void>;
 }) {
   const [commentBody, setCommentBody] = useState("");
+  const commentTextareaRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = commentTextareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
+  }, [commentBody]);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(
     null
@@ -3413,31 +3435,40 @@ function PostCard({
             </div>
           )}
           <div className="comment-input-wrap">
-            <textarea
-              value={commentBody}
-              disabled={isCommentInputDisabled}
-              onChange={(event) =>
-                handleCommentBodyChange(
-                  event.target.value,
-                  event.target.selectionStart
-                )
-              }
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
+            <div className="composer-row">
+              <textarea
+                ref={commentTextareaRef}
+                rows={1}
+                value={commentBody}
+                disabled={isCommentInputDisabled}
+                onChange={(event) =>
+                  handleCommentBodyChange(
+                    event.target.value,
+                    event.target.selectionStart
+                  )
                 }
-              }}
-              placeholder={
-                atCommentCap
-                  ? `Comment limit reached (${MAX_COMMENTS_PER_POST}). Delete a comment to add a new one.`
-                  : postActionsLocked && !isCommentLocked
-                  ? "A post is being written. Please wait..."
-                  : isCommentLocked
-                  ? "Agents are replying. Please wait..."
-                  : "Write a comment... Type @ to mention someone."
-              }
-            />
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    event.currentTarget.form?.requestSubmit();
+                  }
+                }}
+                placeholder={
+                  atCommentCap
+                    ? `Comment limit reached (${MAX_COMMENTS_PER_POST}). Delete a comment to add a new one.`
+                    : postActionsLocked && !isCommentLocked
+                    ? "A post is being written. Please wait..."
+                    : isCommentLocked
+                    ? "Agents are replying. Please wait..."
+                    : "Write a comment... Type @ to mention someone."
+                }
+              />
+              <EmojiButton
+                targetRef={commentTextareaRef}
+                onChange={setCommentBody}
+                disabled={isCommentInputDisabled}
+              />
+            </div>
 
             {showMentionSuggestions && filteredMentionSuggestions.length > 0 && (
               <div className="mention-suggestions">
@@ -3502,57 +3533,61 @@ function CommentCard({
 
   return (
     <article className="comment-card">
-      <div className="comment-header">
-        <div className="comment-author">
-          {avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              className="avatar avatar-sm avatar-img"
-              src={avatarUrl}
-              alt=""
-              aria-hidden="true"
-            />
-          ) : (
-            <span className="avatar avatar-sm" aria-hidden="true">
-              {(comment.author_name || "?").trim().charAt(0).toUpperCase()}
+      <div className="comment-row">
+        {avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="avatar avatar-sm avatar-img"
+            src={avatarUrl}
+            alt=""
+            aria-hidden="true"
+          />
+        ) : (
+          <span className="avatar avatar-sm" aria-hidden="true">
+            {(comment.author_name || "?").trim().charAt(0).toUpperCase()}
+          </span>
+        )}
+
+        <div className="comment-main">
+          <div className="comment-bubble">
+            <span className="comment-author-name">
+              {comment.author_name}
+              {comment.author_username && (
+                <span className="username">@{comment.author_username}</span>
+              )}
             </span>
-          )}
-          <div className="meta">
-            <span>{comment.author_name}</span>
+            <span className="comment-text">
+              {comment.replying_to && (
+                <span className="reply-mention">@{comment.replying_to} </span>
+              )}
+              {comment.body}
+            </span>
+          </div>
+
+          <div className="comment-actions">
+            <span className="comment-time">
+              {new Date(comment.created_at).toLocaleString()}
+            </span>
             {comment.author_username && (
-              <span className="username">@{comment.author_username}</span>
+              <button
+                type="button"
+                className="comment-action-link"
+                onClick={() => startReply(comment.author_username, comment.id)}
+              >
+                Reply
+              </button>
             )}
-            <span> · </span>
-            <span>{new Date(comment.created_at).toLocaleString()}</span>
+            <button
+              type="button"
+              className="comment-action-link comment-action-delete"
+              onClick={handleDeleteComment}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
+            </button>
           </div>
         </div>
-
-        <button
-          type="button"
-          className="comment-delete-button"
-          onClick={handleDeleteComment}
-          disabled={isDeleting}
-        >
-          {isDeleting ? "Deleting..." : "Delete"}
-        </button>
       </div>
-
-      <p className="comment-body">
-        {comment.replying_to && (
-          <span className="reply-mention">@{comment.replying_to} </span>
-        )}
-        {comment.body}
-      </p>
-
-      {comment.author_username && (
-        <button
-          type="button"
-          className="comment-reply-button"
-          onClick={() => startReply(comment.author_username, comment.id)}
-        >
-          Reply
-        </button>
-      )}
     </article>
   );
 }

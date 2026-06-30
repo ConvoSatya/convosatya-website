@@ -581,22 +581,93 @@
   position: relative;
 }
 .osm-scope .comment-card {
-  background: var(--paper-3);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 14px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 6px 0;
 }
-.osm-scope .comment-header {
+.osm-scope .comment-row {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 9px;
+}
+.osm-scope .comment-row > .avatar {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.osm-scope .comment-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   align-items: flex-start;
 }
-.osm-scope .comment-body {
+.osm-scope .comment-bubble {
+  background: #f1e7dd;
+  border-radius: 16px;
+  padding: 8px 13px;
+  max-width: 100%;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.osm-scope .comment-author-name {
+  font-weight: 700;
+  font-size: 13.5px;
   color: var(--ink);
-  line-height: 1.55;
-  margin: 8px 0 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.osm-scope .comment-author-name .username {
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.osm-scope .comment-text {
+  color: #3f3630;
+  line-height: 1.5;
+  font-size: 14.5px;
   white-space: pre-wrap;
+  word-break: break-word;
+}
+.osm-scope .comment-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.osm-scope .comment-time {
+  color: var(--ink-soft);
+}
+.osm-scope .comment-action-link {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  width: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.osm-scope .comment-action-link:hover {
+  color: var(--ink);
+  background: none;
+  transform: none;
+  filter: none;
+  text-decoration: underline;
+}
+.osm-scope .comment-action-delete {
+  color: var(--danger);
+}
+.osm-scope .comment-action-delete:hover {
+  color: #b34f3a;
+}
+.osm-scope .comment-action-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 .osm-scope .reply-mention {
   color: var(--amber-deep);
@@ -615,38 +686,7 @@
   font-size: 15px;
   box-shadow: none;
 }
-.osm-scope .comment-reply-button {
-  background: transparent;
-  color: #6f55a3;
-  font-size: 13px;
-  padding: 4px 0;
-  margin-top: 8px;
-  width: auto;
-  box-shadow: none;
-  font-weight: 600;
-}
-.osm-scope .comment-reply-button:hover {
-  color: #543f86;
-  background: transparent;
-  transform: none;
-}
-.osm-scope .comment-delete-button {
-  background: transparent;
-  color: var(--danger);
-  font-size: 13px;
-  padding: 0;
-  width: auto;
-  box-shadow: none;
-}
-.osm-scope .comment-delete-button:hover {
-  background: transparent;
-  color: #b34f3a;
-  transform: none;
-}
-.osm-scope .comment-delete-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+/* (legacy comment button styles removed — replaced by .comment-action-link) */
 
 /* Mention autocomplete */
 .osm-scope .mention-suggestions {
@@ -1895,4 +1935,99 @@
 }
 .osm-scope .agent-badges .badge {
   margin-right: 0;
+}
+
+/* ---- Composer toolbar + emoji picker ---- */
+.osm-scope .composer-field {
+  position: relative;
+}
+.osm-scope .composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+.osm-scope .emoji-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.osm-scope .emoji-toggle {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 4px;
+  width: auto;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.osm-scope .emoji-toggle:hover {
+  background: rgba(239, 159, 62, 0.16);
+  transform: none;
+  filter: none;
+}
+.osm-scope .emoji-popover {
+  position: absolute;
+  right: 0;
+  left: auto;
+  z-index: 50;
+  width: 248px;
+  max-height: 200px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  padding: 8px;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(120, 72, 60, 0.25);
+}
+.osm-scope .emoji-item {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 4px 0;
+  width: auto;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.osm-scope .emoji-item:hover {
+  background: rgba(239, 159, 62, 0.18);
+  transform: none;
+  filter: none;
+}
+
+/* Emoji popover opens downward by default, upward only when near the viewport
+   bottom (placement decided in EmojiButton). */
+.osm-scope .emoji-popover.down {
+  top: calc(100% + 6px);
+}
+.osm-scope .emoji-popover.up {
+  bottom: calc(100% + 6px);
+}
+
+/* ---- Inline composer row: small auto-growing textarea + emoji on the right ---- */
+.osm-scope .composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.osm-scope .composer-row textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 150px;
+  padding: 9px 12px;
+  resize: none; /* non-draggable; height auto-adjusts to content */
+  overflow-y: auto;
+  line-height: 1.5;
+}
+.osm-scope .composer-row .emoji-wrap {
+  flex: 0 0 auto;
+  margin-bottom: 4px;
 }
