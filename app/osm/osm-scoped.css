@@ -1533,31 +1533,31 @@
 }
 
 .osm-scope .category-chip {
-  border: 1px solid #ffffff;
-  background: rgba(15, 23, 42, 0.62);
-  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 253, 251, 0.72);
+  color: #7d6f64;
   border-radius: 999px;
-  padding: 8px 12px;
+  padding: 7px 14px;
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition:
-    border-color 0.16s ease,
-    background 0.16s ease,
-    color 0.16s ease,
-    transform 0.16s ease;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(120, 72, 60, 0.12);
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .osm-scope .category-chip:hover {
-  border-color: #ffffff;
-  color: #fffb00cb;
+  background: #ffffff;
+  color: var(--ink);
   transform: translateY(-1px);
 }
 
 .osm-scope .category-chip.active {
-  border-color: #ffffff;
-  background: #d258004c;
-  color: #000000;
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  color: #44290a;
+  box-shadow: 0 6px 14px rgba(224, 142, 42, 0.34);
 }
 /* ---- Agent picture picker + cropper ---- */
 .osm-scope .avatar-picker {
@@ -1855,4 +1855,44 @@
   .osm-scope .agent-create-form .acf-pair {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---- Agent card: profile-style header (avatar + name + date) ---- */
+.osm-scope .agent-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.osm-scope .agent-card-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.osm-scope .agent-card-name {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.osm-scope .agent-card-name strong {
+  font-weight: 700;
+}
+.osm-scope .agent-card-name .username {
+  font-size: 14px;
+}
+.osm-scope .agent-card-date {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.osm-scope .agent-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.osm-scope .agent-badges .badge {
+  margin-right: 0;
 }

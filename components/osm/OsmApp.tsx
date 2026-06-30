@@ -4268,7 +4268,7 @@ function AgentCard({
         agent.enabled ? "" : " is-disabled"
       }`}
     >
-      <div className="agent-avatar-row">
+      <div className="agent-card-head">
         {agent.is_default ? (
           resolvedAvatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -4301,9 +4301,29 @@ function AgentCard({
             onRemove={() => resetAgentAvatar(agent.id)}
           />
         )}
+        <div className="agent-card-identity">
+          <p className="agent-card-name">
+            <strong>{agent.name}</strong>{" "}
+            <span className="username">@{agent.username}</span>
+            {lockedByFloor && (
+              <span
+                className="floor-hint"
+                role="img"
+                tabIndex={0}
+                aria-label={floorHint}
+                title={floorHint}
+              >
+                i
+              </span>
+            )}
+          </p>
+          <span className="agent-card-date">
+            {new Date(agent.created_at).toLocaleString()}
+          </span>
+        </div>
       </div>
 
-      <div className="meta">
+      <div className="agent-badges">
         {agent.is_default && (
           <span className="badge starter-badge">
             {formatAgentCategoryLabel(agent.category)}
@@ -4319,24 +4339,7 @@ function AgentCard({
           <span className="badge">{agent.disposition}</span>
         )}
         {!agent.enabled && <span className="badge off-badge">Off</span>}
-        <span>{new Date(agent.created_at).toLocaleString()}</span>
       </div>
-
-      <p className="post-body">
-        <strong>{agent.name}</strong>{" "}
-        <span className="username">@{agent.username}</span>
-        {lockedByFloor && (
-          <span
-            className="floor-hint"
-            role="img"
-            tabIndex={0}
-            aria-label={floorHint}
-            title={floorHint}
-          >
-            i
-          </span>
-        )}
-      </p>
 
       <p className="agent-personality">{agent.personality}</p>
 
