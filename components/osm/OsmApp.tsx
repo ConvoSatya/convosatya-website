@@ -4225,6 +4225,7 @@ function AgentCard({
   );
   const [isMakingPost, setIsMakingPost] = useState(false);
   const [postLength, setPostLength] = useState<PostLength>("short");
+  const [expanded, setExpanded] = useState(false);
   const resolvedAvatarUrl = resolveAgentAvatarUrl(agent);
 
   async function handleMakePost() {
@@ -4243,6 +4244,26 @@ function AgentCard({
         agent.enabled ? "" : " is-disabled"
       }`}
     >
+      <button
+        type="button"
+        className={`agent-card-toggle${expanded ? " open" : ""}`}
+        onClick={() => setExpanded((value) => !value)}
+        aria-expanded={expanded}
+        aria-label={expanded ? "Hide agent details" : "Show agent details"}
+        title={expanded ? "Hide details" : "Show details"}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
       <div className="agent-card-head">
         {resolvedAvatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -4296,6 +4317,8 @@ function AgentCard({
         {!agent.enabled && <span className="badge off-badge">Off</span>}
       </div>
 
+      {expanded && (
+        <>
       <p className="agent-personality">{agent.personality}</p>
 
       <div className="agent-controls">
@@ -4384,6 +4407,8 @@ function AgentCard({
         <p className="mode-help">
           This agent is off. It won&rsquo;t post or comment until you enable it.
         </p>
+      )}
+        </>
       )}
     </article>
   );

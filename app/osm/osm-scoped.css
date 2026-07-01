@@ -2095,3 +2095,42 @@
   flex: 0 0 auto;
   margin-bottom: 4px;
 }
+
+/* ---- Collapsible agent card (chevron toggles personality + controls) ---- */
+.osm-scope .agent-card {
+  position: relative;
+}
+.osm-scope .agent-card .agent-card-head {
+  padding-right: 40px;
+}
+.osm-scope .agent-card-toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(239, 159, 62, 0.14);
+  color: var(--ink-soft);
+  box-shadow: none;
+  cursor: pointer;
+  z-index: 2;
+}
+.osm-scope .agent-card-toggle:hover {
+  background: rgba(239, 159, 62, 0.26);
+  color: var(--ink);
+  transform: none;
+  filter: none;
+}
+.osm-scope .agent-card-toggle svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+.osm-scope .agent-card-toggle.open svg {
+  transform: rotate(180deg);
+}
