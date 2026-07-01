@@ -811,23 +811,64 @@
   top: 0;
   align-self: flex-start;
   height: 100vh;
-  flex: 0 0 250px;
-  width: 250px;
+  flex: 0 0 76px;
+  width: 76px;
+}
+/* Instagram-style rail: icons only by default, expands to reveal labels on
+   hover. The inner panel is absolutely positioned so the expansion overlays the
+   content instead of reflowing it. */
+.osm-scope .sidebar-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 76px;
   display: flex;
   flex-direction: column;
   padding: 22px 14px;
-  background: rgba(255, 253, 251, 0.6);
+  background: rgba(255, 253, 251, 0.78);
   backdrop-filter: blur(14px);
   border-right: 1px solid rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+  z-index: 40;
+  transition: width 0.22s ease, box-shadow 0.22s ease;
+}
+.osm-scope .sidebar:hover .sidebar-inner {
+  width: 250px;
+  box-shadow: 0 16px 44px rgba(60, 30, 30, 0.22);
+}
+/* After navigating, keep the rail collapsed even while the cursor is still over
+   it; normal hover resumes once the cursor leaves (rail-collapsed class). */
+.osm-scope .sidebar.rail-collapsed:hover .sidebar-inner {
+  width: 76px;
+  box-shadow: none;
 }
 .osm-scope .brand {
-  font-family: Georgia, "Iowan Old Style", serif;
-  font-weight: 800;
-  font-size: 27px;
-  letter-spacing: -0.01em;
-  color: #fff;
-  padding: 4px 12px 18px;
-  text-shadow: 0 2px 14px rgba(60, 30, 30, 0.28);
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding-left: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.osm-scope .brand-logo {
+  height: 34px;
+  width: 34px;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+}
+/* Labels stay clipped in the collapsed rail and fade in when expanded. */
+.osm-scope .side-link > span {
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.18s ease;
+}
+.osm-scope .sidebar:hover .side-link > span {
+  opacity: 1;
+}
+.osm-scope .sidebar.rail-collapsed:hover .side-link > span {
+  opacity: 0;
 }
 .osm-scope .side-nav {
   flex: 1 1 auto;
@@ -936,6 +977,11 @@
     font-size: 22px;
     color: var(--ink);
   }
+  .osm-scope .osm-topbar-logo {
+    height: 26px;
+    width: auto;
+    display: block;
+  }
 
   /* sidebar becomes an off-canvas drawer */
   .osm-scope .sidebar {
@@ -958,8 +1004,26 @@
   .osm-scope .sidebar.open {
     transform: translateX(0);
   }
-  .osm-scope .brand {
-    display: block;
+  /* In the mobile drawer the panel is fully expanded; no rail collapse. */
+  .osm-scope .sidebar {
+    display: flex;
+  }
+  .osm-scope .sidebar-inner {
+    position: static;
+    width: 100%;
+    flex: 1;
+    overflow: visible;
+    box-shadow: none;
+    background: transparent;
+    border-right: none;
+    backdrop-filter: none;
+  }
+  .osm-scope .side-link > span {
+    opacity: 1;
+  }
+  .osm-scope .brand-logo {
+    width: auto;
+    max-width: 72%;
   }
   .osm-scope .side-nav {
     flex: 1 1 auto;
@@ -2020,7 +2084,7 @@
 .osm-scope .composer-row textarea {
   flex: 1;
   min-width: 0;
-  min-height: 42px;
+  min-height: 48px;
   max-height: 150px;
   padding: 9px 12px;
   resize: none; /* non-draggable; height auto-adjusts to content */

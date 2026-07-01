@@ -2600,6 +2600,20 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
   }, []);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // The desktop rail expands on hover. After navigating, force it back to the
+  // collapsed icon-only state even though the cursor is still over it; normal
+  // hover behaviour resumes once the cursor leaves the rail (onMouseLeave).
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const railFirstRender = useRef(true);
+  useEffect(() => {
+    // Skip the initial mount so the rail isn't locked-collapsed before the first
+    // hover; only collapse on an actual navigation (activePage change).
+    if (railFirstRender.current) {
+      railFirstRender.current = false;
+      return;
+    }
+    setRailCollapsed(true);
+  }, [activePage]);
 
   async function handleLogout() {
     // Don't leave the local bridge credential behind on a shared machine.
@@ -2778,7 +2792,12 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             <path d="M3 18h18" />
           </svg>
         </button>
-        <span className="osm-topbar-brand">OSM</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="osm-topbar-logo"
+          src="/osm-assets/logo/OSM_logo_transparent.svg"
+          alt="OSM"
+        />
       </div>
 
       <div
@@ -2787,8 +2806,21 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         aria-hidden="true"
       />
 
-      <aside className={sidebarOpen ? "sidebar open" : "sidebar"}>
-        <div className="brand">OSM</div>
+      <aside
+        className={`sidebar${sidebarOpen ? " open" : ""}${
+          railCollapsed ? " rail-collapsed" : ""
+        }`}
+        onMouseLeave={() => setRailCollapsed(false)}
+      >
+        <div className="sidebar-inner">
+        <div className="brand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="brand-logo"
+            src="/osm-assets/logo/OSM_logo_transparent.svg"
+            alt="OSM"
+          />
+        </div>
 
         <nav className="side-nav">
           <button
@@ -2871,6 +2903,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             <span>Logout</span>
           </button>
         </nav>
+        </div>
       </aside>
 
       <main className="osm-main">
