@@ -1485,36 +1485,6 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     }
   }
 
-  async function togglePostSaved(postId: string, isSaved: boolean) {
-    setError("");
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/posts/${postId}/saved`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          is_saved: isSaved,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to update post save status.");
-      }
-
-      const updatedPost = await response.json();
-
-      setPosts((currentPosts) =>
-        currentPosts.map((post) =>
-          post.id === updatedPost.id ? updatedPost : post
-        )
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    }
-  }
-
   async function deletePost(postId: string) {
     setError("");
 
@@ -3027,7 +2997,6 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
                   loadQueueStatus={loadQueueStatus}
                   createUserComment={createUserComment}
                   deleteComment={deleteComment}
-                  togglePostSaved={togglePostSaved}
                   deletePost={deletePost}
                 />
               ))
@@ -3130,7 +3099,6 @@ function PostCard({
   loadQueueStatus,
   createUserComment,
   deleteComment,
-  togglePostSaved,
   deletePost,
 }: {
   post: Post;
@@ -3150,7 +3118,6 @@ function PostCard({
     replyingToCommentId: string | null
   ) => Promise<void>;
   deleteComment: (postId: string, commentId: string) => Promise<void>;
-  togglePostSaved: (postId: string, isSaved: boolean) => Promise<void>;
   deletePost: (postId: string) => Promise<void>;
 }) {
   const [commentBody, setCommentBody] = useState("");
@@ -3365,19 +3332,6 @@ function PostCard({
         <div className="post-actions">
           <button
             type="button"
-            className={post.is_saved ? "save-button saved" : "save-button"}
-            onClick={() => togglePostSaved(post.id, !post.is_saved)}
-            title={
-              post.is_saved
-                ? "Saved posts will not disappear"
-                : "Save this post to keep it"
-            }
-          >
-            {post.is_saved ? "🔖 Saved" : "🔖 Save"}
-          </button>
-
-          <button
-            type="button"
             className="delete-post-button"
             onClick={() => deletePost(post.id)}
             title="Delete this post"
@@ -3388,16 +3342,6 @@ function PostCard({
       </div>
 
       <p className="post-body">{post.body}</p>
-
-      {!post.is_saved && (
-        <p className="expiry-note">
-          Expires at: {new Date(post.expires_at).toLocaleString()}
-        </p>
-      )}
-
-      {post.is_saved && (
-        <p className="saved-note">Saved — this post will stay in your feed.</p>
-      )}
 
       <div className="comments-content">
           {comments.length === 0 ? (
@@ -5732,7 +5676,7 @@ function SettingsPage({
           <p className="field-help">
             {selectedModel.description}{" "}
             {selectedModel.isCloud
-              ? "Runs online, so it may have usage limits or costs, and your document text is sent to the provider."
+              ? "Runs online, so it may have usage limits or costs."
               : "Runs on your own computer through OSM Bridge. Make sure OSM Bridge, Ollama, and the selected model are ready before you generate posts."}
           </p>
         )}
@@ -5972,27 +5916,6 @@ function SettingsPage({
             </div>
           );
         })()}
-
-        <div className="row">
-          <label htmlFor="postExpiry">How long unsaved posts stay</label>
-          <select
-            id="postExpiry"
-            value={settings.post_expiry_minutes}
-            onChange={(event) =>
-              setSettings((current) => ({
-                ...current,
-                post_expiry_minutes: Number(event.target.value),
-              }))
-            }
-          >
-            <option value={30}>30 minutes</option>
-            <option value={60}>1 hour</option>
-            <option value={120}>2 hours</option>
-            <option value={360}>6 hours</option>
-            <option value={720}>12 hours</option>
-            <option value={1440}>24 hours</option>
-          </select>
-        </div>
 
         <div className="setting-check-row">
           <input
