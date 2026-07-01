@@ -4113,7 +4113,7 @@ function AgentsPage({
                   add one.
                 </p>
               ) : (
-                yourAgents.map((agent) => (
+                yourAgents.map((agent, index) => (
                   <AgentCard
                     key={agent.id}
                     agent={agent}
@@ -4123,6 +4123,7 @@ function AgentsPage({
                     createAgentPost={createAgentPost}
                     postActionsLocked={postActionsLocked}
                     atEnabledFloor={atEnabledFloor}
+                    defaultExpanded={index === 0}
                   />
                 ))
               )}
@@ -4170,7 +4171,7 @@ function AgentsPage({
                     No default agents match the selected category filters.
                   </p>
                 ) : (
-                  visibleStarterAgents.map((agent) => (
+                  visibleStarterAgents.map((agent, index) => (
                     <AgentCard
                       key={agent.id}
                       agent={agent}
@@ -4180,6 +4181,7 @@ function AgentsPage({
                       createAgentPost={createAgentPost}
                       postActionsLocked={postActionsLocked}
                       atEnabledFloor={atEnabledFloor}
+                      defaultExpanded={index === 0}
                     />
                   ))
                 )}
@@ -4200,6 +4202,7 @@ function AgentCard({
   createAgentPost,
   postActionsLocked,
   atEnabledFloor,
+  defaultExpanded,
 }: {
   agent: Agent;
   documents: UploadedDocument[];
@@ -4212,6 +4215,7 @@ function AgentCard({
   ) => Promise<void>;
   postActionsLocked: boolean;
   atEnabledFloor: boolean;
+  defaultExpanded?: boolean;
 }) {
   // An enabled agent can't be turned off or deleted while we're at the floor of
   // enabled agents — that's the last few voices keeping the feed alive.
@@ -4225,7 +4229,7 @@ function AgentCard({
   );
   const [isMakingPost, setIsMakingPost] = useState(false);
   const [postLength, setPostLength] = useState<PostLength>("short");
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(Boolean(defaultExpanded));
   const resolvedAvatarUrl = resolveAgentAvatarUrl(agent);
 
   async function handleMakePost() {
@@ -4244,26 +4248,6 @@ function AgentCard({
         agent.enabled ? "" : " is-disabled"
       }`}
     >
-      <button
-        type="button"
-        className={`agent-card-toggle${expanded ? " open" : ""}`}
-        onClick={() => setExpanded((value) => !value)}
-        aria-expanded={expanded}
-        aria-label={expanded ? "Hide agent details" : "Show agent details"}
-        title={expanded ? "Hide details" : "Show details"}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
       <div className="agent-card-head">
         {resolvedAvatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -4297,6 +4281,39 @@ function AgentCard({
             {new Date(agent.created_at).toLocaleString()}
           </span>
         </div>
+        <div className="agent-card-topright">
+          <label className="agent-toggle">
+            <input
+              type="checkbox"
+              checked={agent.enabled}
+              disabled={lockedByFloor}
+              onChange={(event) =>
+                toggleAgentEnabled(agent.id, event.target.checked)
+              }
+            />
+            <span>{agent.enabled ? "Enabled" : "Disabled"}</span>
+          </label>
+          <button
+            type="button"
+            className={`agent-card-toggle${expanded ? " open" : ""}`}
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            aria-label={expanded ? "Hide agent details" : "Show agent details"}
+            title={expanded ? "Hide details" : "Show details"}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <div className="agent-badges">
@@ -4321,20 +4338,8 @@ function AgentCard({
         <>
       <p className="agent-personality">{agent.personality}</p>
 
-      <div className="agent-controls">
-        <label className="agent-toggle">
-          <input
-            type="checkbox"
-            checked={agent.enabled}
-            disabled={lockedByFloor}
-            onChange={(event) =>
-              toggleAgentEnabled(agent.id, event.target.checked)
-            }
-          />
-          <span>{agent.enabled ? "Enabled" : "Disabled"}</span>
-        </label>
-
-        {!agent.is_default && (
+      {!agent.is_default && (
+        <div className="agent-controls">
           <button
             type="button"
             className="danger-button"
@@ -4343,8 +4348,8 @@ function AgentCard({
           >
             Delete Agent
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {agent.enabled ? (
         <div className="agent-action-panel">

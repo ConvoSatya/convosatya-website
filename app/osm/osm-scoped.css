@@ -2096,17 +2096,15 @@
   margin-bottom: 4px;
 }
 
-/* ---- Collapsible agent card (chevron toggles personality + controls) ---- */
-.osm-scope .agent-card {
-  position: relative;
-}
-.osm-scope .agent-card .agent-card-head {
-  padding-right: 40px;
+/* ---- Collapsible agent card: enable toggle + chevron in the header row ---- */
+.osm-scope .agent-card-topright {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .osm-scope .agent-card-toggle {
-  position: absolute;
-  top: 16px;
-  right: 16px;
   width: 32px;
   height: 32px;
   padding: 0;
@@ -2118,7 +2116,7 @@
   color: var(--ink-soft);
   box-shadow: none;
   cursor: pointer;
-  z-index: 2;
+  flex: 0 0 auto;
 }
 .osm-scope .agent-card-toggle:hover {
   background: rgba(239, 159, 62, 0.26);
