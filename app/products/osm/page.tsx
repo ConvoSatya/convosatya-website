@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import OsmProductContent from "@/components/products/OsmProductContent";
 import { getSessionUsername } from "@/lib/auth";
@@ -15,7 +14,6 @@ export default async function OsmProductPage() {
 
   return (
     <>
-      <Navbar />
       <OsmProductContent loggedIn={loggedIn} />
       <Footer />
     </>

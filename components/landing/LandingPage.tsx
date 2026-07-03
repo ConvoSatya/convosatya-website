@@ -3,11 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import { useEffect, useState } from "react";
 import {
   motion,
-  useMotionValue,
-  useSpring,
   useTransform,
   useScroll,
   useReducedMotion,
@@ -28,158 +25,58 @@ const MARQUEE = [
 const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 const line = {
-  hidden: { opacity: 0, y: 26, filter: "blur(12px)" },
+  hidden: { opacity: 0, y: 26 },
   show: (i: number) => ({
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.9, delay: 0.12 * i, ease: EASE },
+    transition: { duration: 0.7, delay: 0.1 * i, ease: EASE },
   }),
 };
 
 export default function LandingPage() {
   const reduce = useReducedMotion();
 
-  // Lighter hero on phones: skip parallax, continuous animation, and the
-  // heavy decorative image layers so it loads fast and stays smooth.
-  const [isMobile, setIsMobile] = useState(false);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
-    const apply = () => setIsMobile(mq.matches);
-    apply();
-    setReady(true);
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, []);
-  const lite = reduce || isMobile;
-  const showDecor = ready && !isMobile;
-
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 55, damping: 18, mass: 0.7 });
-  const sy = useSpring(my, { stiffness: 55, damping: 18, mass: 0.7 });
-  const lx = useSpring(px, { stiffness: 130, damping: 26 });
-  const ly = useSpring(py, { stiffness: 130, damping: 26 });
+  // Gentle scroll parallax only — transform-based and cheap. The old mouse
+  // tracking, giant blur layers, and infinite decorative loops were cut:
+  // they dominated GPU time and made the page feel slow, not premium.
   const { scrollY } = useScroll();
-
-  const bgX = useTransform(sx, [-0.5, 0.5], [-10, 10]);
-  const bgY = useTransform(sy, [-0.5, 0.5], [-10, 10]);
   const bgScroll = useTransform(scrollY, [0, 900], [0, 60]);
-  const floatX = useTransform(sx, [-0.5, 0.5], [-30, 30]);
-  const floatY = useTransform(sy, [-0.5, 0.5], [-30, 30]);
-  const floatScroll = useTransform(scrollY, [0, 900], [0, 150]);
-  const humanX = useTransform(sx, [-0.5, 0.5], [-18, 18]);
-  const humanY = useTransform(sy, [-0.5, 0.5], [-12, 12]);
   const humanScroll = useTransform(scrollY, [0, 900], [0, 90]);
-  const glowX = useTransform(sx, [-0.5, 0.5], [14, -14]);
-  const glowY = useTransform(sy, [-0.5, 0.5], [14, -14]);
-
-  function handleMove(e: React.MouseEvent) {
-    if (reduce) return;
-    mx.set(e.clientX / window.innerWidth - 0.5);
-    my.set(e.clientY / window.innerHeight - 0.5);
-    px.set(e.clientX);
-    py.set(e.clientY);
-  }
 
   return (
     <div className="bg-[#060509] text-[#F7F3EC]">
-      <section
-        onMouseMove={handleMove}
-        className="relative flex min-h-[100svh] flex-col overflow-hidden"
-      >
+      <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
         {/* ===== Layer stack ===== */}
         <div className="pointer-events-none absolute inset-0 z-0">
-          {/* Aurora (desktop only — heavy blur) */}
-          {showDecor && (
-            <motion.div
-              aria-hidden
-              animate={reduce ? undefined : { rotate: [0, 360] }}
-              transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
-              className="absolute left-1/2 top-[34%] h-[130vmax] w-[130vmax] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.16] blur-[140px]"
-              style={{
-                background:
-                  "conic-gradient(from 0deg, rgba(34,197,94,0.24), rgba(45,212,191,0.24), rgba(34,211,238,0.18), rgba(34,197,94,0.24))",
-              }}
-            />
-          )}
-
           {/* Background */}
-          <motion.div style={lite ? undefined : { y: bgScroll }} className="absolute inset-[-6%]">
-            <motion.div style={lite ? undefined : { x: bgX, y: bgY }} className="absolute inset-0">
-              <Image
-                src={`${ASSET}/convosatya_hero_background.webp`}
-                alt=""
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover"
-              />
-            </motion.div>
+          <motion.div
+            style={reduce ? undefined : { y: bgScroll }}
+            className="absolute inset-[-6%]"
+          >
+            <Image
+              src={`${ASSET}/convosatya_hero_background.webp`}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
+            />
           </motion.div>
-
-          {/* Floating elements (desktop only) */}
-          {showDecor && (
-            <motion.div
-              style={{ y: floatScroll }}
-              className="absolute inset-[-8%] opacity-40"
-            >
-              <motion.div style={{ x: floatX, y: floatY }} className="absolute inset-0">
-                <Image
-                  src={`${ASSET}/hero-floating-elements.png`}
-                  alt=""
-                  fill
-                  sizes="100vw"
-                  className="object-cover"
-                />
-              </motion.div>
-            </motion.div>
-          )}
 
           {/* Human / device */}
           <motion.div
-            style={lite ? undefined : { y: humanScroll }}
+            style={reduce ? undefined : { y: humanScroll }}
             className="absolute bottom-0 right-[-6%] top-0 w-[72%] opacity-60 md:w-[56%] md:opacity-90"
           >
-            <motion.div style={lite ? undefined : { x: humanX, y: humanY }} className="absolute inset-0">
-              <motion.div
-                animate={lite ? undefined : { y: [0, -14, 0] }}
-                transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute inset-0"
-              >
-                <Image
-                  src={`${ASSET}/hero-human-device.png`}
-                  alt=""
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 80vw, 60vw"
-                  className="object-contain object-bottom"
-                />
-              </motion.div>
-            </motion.div>
+            <Image
+              src={`${ASSET}/hero-human-device.png`}
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 768px) 80vw, 60vw"
+              className="object-contain object-bottom"
+            />
           </motion.div>
-
-          {/* Soft protective glow (desktop only) */}
-          {showDecor && (
-            <motion.div
-              aria-hidden
-              style={{ x: glowX, y: glowY }}
-              animate={reduce ? undefined : { opacity: [0.6, 0.9, 0.6] }}
-              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute inset-[-6%] mix-blend-screen"
-            >
-              <Image
-                src={`${ASSET}/hero-glow-overlay.png`}
-                alt=""
-                fill
-                sizes="100vw"
-                className="object-cover"
-              />
-            </motion.div>
-          )}
 
           {/* Color grade + vignette for legibility */}
           <div
@@ -197,19 +94,6 @@ export default function LandingPage() {
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#060509]/40 via-transparent to-[#060509]" />
-
-          {/* Cursor protective light */}
-          {showDecor && !reduce && (
-            <motion.div style={{ x: lx, y: ly }} className="absolute left-0 top-0">
-              <div
-                className="h-[42rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.14] blur-[64px]"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(236,253,245,0.5), rgba(45,212,191,0.22) 38%, transparent 66%)",
-                }}
-              />
-            </motion.div>
-          )}
         </div>
 
         {/* Site navbar */}

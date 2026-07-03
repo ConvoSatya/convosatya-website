@@ -112,12 +112,20 @@ export default function FaustProductPage() {
             Walk through a live scam conversation and watch FAUST reason about it
             in real time.
           </p>
-          <Link
-            href="/faust-demo"
-            className="mt-7 inline-flex items-center justify-center rounded-xl bg-[#2EC4B6] px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd]"
-          >
-            Try the FAUST demo
-          </Link>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/platform"
+              className="inline-flex items-center justify-center rounded-xl border border-[#2EC4B6]/40 px-6 py-3 text-sm font-semibold text-[#2EC4B6] transition hover:border-[#2EC4B6]/70 hover:bg-[#2EC4B6]/10"
+            >
+              Request access
+            </Link>
+            <Link
+              href="/faust-demo"
+              className="inline-flex items-center justify-center rounded-xl bg-[#2EC4B6] px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd]"
+            >
+              Try the FAUST demo
+            </Link>
+          </div>
           <p className="mt-3 text-xs text-white/40">
             The demo is invite-only for now — sign in to check your access.
           </p>

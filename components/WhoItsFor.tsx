@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Landmark, RadioTower, Shield, GraduationCap } from "lucide-react";
 import Reveal from "./Reveal";
-import AuthAwareRequestAccess from "./AuthAwareRequestAccess";
 
 /* Audience + business-model section. The layout mirrors the headline:
    two columns — people (warm, carries the consumer CTA) and institutions
@@ -46,9 +45,6 @@ export default function WhoItsFor() {
               <p className="mt-3 text-[14px] leading-6 text-white/55">
                 Inside the conversations where scams actually begin.
               </p>
-              <div className="mt-8 lg:mt-auto lg:pt-8">
-                <AuthAwareRequestAccess />
-              </div>
             </div>
           </Reveal>
 

@@ -31,7 +31,12 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const response = NextResponse.redirect(data.authorization_url);
+    // Always show Google's account chooser so users can pick any
+    // account already signed in on their device.
+    const authorizationUrl = new URL(data.authorization_url);
+    authorizationUrl.searchParams.set("prompt", "select_account");
+
+    const response = NextResponse.redirect(authorizationUrl.toString());
     const opts = {
       httpOnly: true,
       sameSite: "lax" as const,

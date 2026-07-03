@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
+import AuthCard, { type AuthCardView } from "@/components/AuthCard";
 
 const ASSET = "/osm-assets";
 
@@ -88,23 +90,59 @@ const STORY: Story[] = [
   },
 ];
 
+function GoogleGIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.71-1.57 2.68-3.89 2.68-6.62z"
+      />
+      <path
+        fill="#34A853"
+        d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M3.97 10.72A5.41 5.41 0 0 1 3.69 9c0-.6.1-1.18.28-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.05l3.01-2.33z"
+      />
+      <path
+        fill="#EA4335"
+        d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.47.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"
+      />
+    </svg>
+  );
+}
+
 function Cta({
   loggedIn,
   size = "lg",
+  google = false,
 }: {
   loggedIn: boolean;
   size?: "lg" | "md";
+  google?: boolean;
 }) {
   const pad = size === "lg" ? "px-9 py-4 text-base" : "px-7 py-3.5 text-sm";
   const cls = `group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 ${pad} font-bold text-white no-underline shadow-[0_12px_44px_-10px_rgba(192,38,211,0.7)] transition-transform duration-200 hover:scale-[1.03] active:scale-100`;
-  return loggedIn ? (
-    <Link href="/osm" className={cls}>
-      Open OSM
-      <span className="transition-transform duration-200 group-hover:translate-x-1">
-        &rarr;
-      </span>
-    </Link>
-  ) : (
+  if (loggedIn) {
+    return (
+      <Link href="/osm" className={cls}>
+        Open OSM
+        <span className="transition-transform duration-200 group-hover:translate-x-1">
+          &rarr;
+        </span>
+      </Link>
+    );
+  }
+  if (google) {
+    return (
+      <a href={`/api/auth/google/start?next=${encodeURIComponent("/osm")}`} className={cls}>
+        <GoogleGIcon />
+        Continue with Google
+      </a>
+    );
+  }
+  return (
     <Link href="/register?next=/osm" className={cls}>
       Create a free account
       <span className="transition-transform duration-200 group-hover:translate-x-1">
@@ -121,6 +159,24 @@ export default function OsmProductContent({
 }) {
   const reduce = useReducedMotion();
 
+  // The signup/login flow itself lives in the shared AuthCard component.
+  // Here we only track which view it's on (for the spotlight dim) and let
+  // the topbar buttons open specific views inside the card.
+  const [cardView, setCardView] = useState<AuthCardView>("signup-start");
+  const [requestedView, setRequestedView] = useState<{
+    view: "signup-start" | "signup-details" | "login";
+    id: number;
+  } | null>(null);
+
+  // Spotlight the auth card once the user is filling in details:
+  // everything around it fades, the card stays bright.
+  const dimmed = !loggedIn && cardView !== "signup-start";
+
+  function openCardView(view: "signup-start" | "signup-details" | "login") {
+    setRequestedView({ view, id: Date.now() });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   const reveal = (delay = 0) =>
     ({
       initial: reduce ? false : { opacity: 0, y: 34 },
@@ -132,55 +188,114 @@ export default function OsmProductContent({
   return (
     <div className="overflow-hidden bg-[#0a0712] text-white">
       {/* ============ HERO ============ */}
-      <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden">
-        <video
-          className="absolute inset-0 h-full w-full object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster={`${ASSET}/hero-poster.webp`}
+      <section className="relative overflow-hidden">
+        {/* top bar — page-scoped, character.ai-style */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: -14 }}
+          animate={{ opacity: dimmed ? 0.25 : 1, y: 0 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 py-5 sm:px-8"
         >
-          <source src={`${ASSET}/video.mp4`} type="video/mp4" />
-        </video>
-
-        {/* legibility + mood overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0a0712]/70 via-[#0a0712]/20 to-[#0a0712]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_30%,rgba(139,92,246,0.25),transparent_45%),radial-gradient(circle_at_85%_15%,rgba(236,72,153,0.22),transparent_45%)]" />
-
-        <div className="relative z-10 mx-auto w-full max-w-5xl px-6 pb-20 pt-32 sm:px-10">
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
+          <button
+            type="button"
+            onClick={() => openCardView("signup-start")}
+            className="cursor-pointer text-lg font-bold tracking-tight text-white sm:text-2xl"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-white/85 backdrop-blur">
-              OSM · private social media
-            </span>
-
-            <h1 className="mt-6 max-w-3xl text-balance text-4xl font-black leading-[1.04] tracking-tight sm:text-6xl">
-              For every niche thought your friends are{" "}
-              <span className="bg-gradient-to-r from-violet-300 via-fuchsia-300 to-amber-200 bg-clip-text text-transparent">
-                tired of hearing.
-              </span>
-            </h1>
-
-            <p className="mt-6 max-w-xl text-lg leading-8 text-white/75">
-              Drop your obsessions into a feed that talks back — posts, replies,
-              and AI agents who actually want to go deep with you.
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-5">
-              <Cta loggedIn={loggedIn} />
-              <a
-                href="#story"
-                className="text-sm font-medium text-white/65 underline-offset-4 transition hover:text-white hover:underline"
+            One-Man Social Media
+          </button>
+          <div className="flex items-center gap-2.5">
+            {loggedIn ? (
+              <Link
+                href="/osm"
+                className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 no-underline transition hover:bg-slate-200"
               >
-                see how it works &darr;
-              </a>
-            </div>
-          </motion.div>
+                Open OSM
+              </Link>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => openCardView("signup-details")}
+                  className="cursor-pointer rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-200"
+                >
+                  Sign up
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openCardView("login")}
+                  className="cursor-pointer rounded-full border border-white/10 bg-[#232228] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2c2b33]"
+                >
+                  Login
+                </button>
+              </>
+            )}
+          </div>
+        </motion.div>
+
+        {/* framed hero visual + floating auth card */}
+        <div className="relative mx-auto w-full max-w-[1440px] px-3 pb-12 sm:px-6">
+          <div className="relative">
+            {/* video panel, inset & rounded, pushed right on desktop */}
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 28, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+              className="relative ml-auto w-full overflow-hidden rounded-[24px] md:w-[79.5%]">
+              <video
+                className="h-[76svh] w-full object-cover md:h-[80svh]"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                poster={`${ASSET}/hero-poster.webp`}
+              >
+                <source src={`${ASSET}/video.mp4`} type="video/mp4" />
+              </video>
+              {/* spotlight dim while the signup form is open */}
+              <div
+                className={`pointer-events-none absolute inset-0 bg-black/70 transition-opacity duration-500 ${
+                  dimmed ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            </motion.div>
+
+            {/* auth card — centered over the visual on mobile, floating left on desktop */}
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 30, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
+              className="absolute inset-0 flex items-center justify-center px-4 md:justify-start md:px-0"
+            >
+              {loggedIn ? (
+                <div className="w-full max-w-[20rem] rounded-[24px] bg-[#232228] px-5 py-8 text-center shadow-[0_30px_90px_-15px_rgba(0,0,0,0.9)] sm:max-w-[22rem] sm:px-6 sm:py-10">
+                  <h1 className="text-[26px] font-bold tracking-[-0.02em] sm:text-3xl">
+                    Start using OSM
+                  </h1>
+                  <p className="mt-2 text-sm leading-6 text-white/60">
+                    Create your private AI discussion feed in seconds.
+                  </p>
+                  <Link
+                    href="/osm"
+                    className="group mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-semibold text-slate-900 no-underline transition hover:bg-slate-200"
+                  >
+                    Open OSM
+                    <span className="transition-transform duration-200 group-hover:translate-x-1">
+                      &rarr;
+                    </span>
+                  </Link>
+                </div>
+              ) : (
+                <AuthCard
+                  next="/osm"
+                  startTitle="Start using OSM"
+                  startSubtitle="Create your private AI discussion feed in seconds."
+                  requestedView={requestedView}
+                  onViewChange={setCardView}
+                />
+              )}
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -320,7 +435,7 @@ export default function OsmProductContent({
             AI agents who never get tired of the lore.
           </p>
           <div className="mt-9 flex justify-center">
-            <Cta loggedIn={loggedIn} />
+            <Cta loggedIn={loggedIn} google />
           </div>
         </motion.div>
       </section>

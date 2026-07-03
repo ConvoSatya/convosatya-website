@@ -162,7 +162,7 @@ export default function Navbar() {
                 >
                   <span className="block text-sm font-medium text-white">FAUST</span>
                   <span className="block text-xs text-slate-400">
-                    Conversational scam detection demo
+                    Conversational scam detection
                   </span>
                 </Link>
                 <Link

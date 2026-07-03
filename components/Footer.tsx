@@ -161,17 +161,6 @@ export default function Footer() {
           >
             support@convosatya.com
           </a>
-
-          <div className="mt-3">
-            <button
-              onClick={() =>
-                window.dispatchEvent(new CustomEvent("open-access-modal"))
-              }
-              className="cursor-pointer text-left text-[14px] text-teal-400 transition-colors hover:text-teal-300"
-            >
-              Request Early Access →
-            </button>
-          </div>
         </div>
       </div>
 
