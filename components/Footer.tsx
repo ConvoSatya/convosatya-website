@@ -46,10 +46,13 @@ function XIcon({ size = 18 }: { size?: number }) {
 }
 
 const navLinkClasses =
-  "text-[14px] text-white/75 hover:text-white no-underline transition-colors";
+  "text-[14px] text-white/60 hover:text-white no-underline transition-colors";
 
 const socialLinkClasses =
   "flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition-all duration-300 hover:border-teal-400/50 hover:bg-teal-400/10 hover:text-teal-300";
+
+const columnHeadingClasses =
+  "mt-0 mb-5 text-[11px] font-medium uppercase tracking-[0.3em] text-white/35";
 
 export default function Footer() {
   const scrollToTop = (e: React.MouseEvent) => {
@@ -63,37 +66,50 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="border-t border-white/[0.06] bg-[#02050A] px-6 pb-8 pt-14"
+      className="relative overflow-hidden border-t border-white/[0.06] bg-[#02050A]"
     >
-      {/* Top: 3 columns */}
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr]">
+      {/* ambient glow behind the closing statement */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[26rem]"
+        style={{
+          background:
+            "radial-gradient(ellipse 55% 65% at 50% 0%, rgba(45,212,191,0.08), transparent 70%)",
+        }}
+      />
+
+      
+
+      {/* ===== Columns ===== */}
+      <div className="relative mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         {/* Brand */}
         <div>
           <Link
             href="/"
             onClick={scrollToTop}
-            className="flex items-center gap-[10px] no-underline group cursor-pointer opacity-80 hover:opacity-100 transition-all"
+            className="group flex cursor-pointer items-center gap-[10px] no-underline opacity-90 transition-all hover:opacity-100"
           >
             <Image
               src="/ConvoSatya.png"
               alt="ConvoSatya logo"
               width={28}
               height={28}
-              className="group-hover:scale-105 transition-transform"
+              className="transition-transform group-hover:scale-105"
             />
             <span className="text-[18px] tracking-tight">
               <span className="font-semibold text-white">Convo</span>
-              <span className="font-bold bg-gradient-to-r from-green-500 to-teal-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-green-500 to-teal-400 bg-clip-text font-bold text-transparent">
                 Satya
               </span>
             </span>
           </Link>
 
-          <p className="mt-3 max-w-[240px] text-[14px] leading-relaxed text-white/60">
-            Making digital conversations safer, smarter, and more meaningful.
+          <p className="mt-4 max-w-[250px] text-[14px] leading-relaxed text-white/55">
+            Human-centered AI for conversations that protect people, deepen
+            thinking, and keep users in control.
           </p>
 
-          <div className="mt-5 flex items-center gap-3">
+          <div className="mt-6 flex items-center gap-3">
             <a
               href="https://www.linkedin.com/company/convosatya/"
               target="_blank"
@@ -124,18 +140,34 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Navigation */}
+        {/* Products */}
         <div>
-          <h4 className="mt-0 mb-4 text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">
-            Navigation
-          </h4>
-
-          <div className="grid max-w-[260px] grid-cols-2 gap-x-6 gap-y-2.5">
-            <Link href="/team" className={navLinkClasses}>
-              Team
+          <h4 className={columnHeadingClasses}>Products</h4>
+          <div className="flex flex-col gap-3">
+            <Link href="/products/faust" className={`${navLinkClasses} group`}>
+              FAUST
+              <span className="block text-[12px] text-white/35 transition-colors group-hover:text-white/55">
+                For conversations that need protection
+              </span>
+            </Link>
+            <Link href="/products/osm" className={`${navLinkClasses} group`}>
+              OSM
+              <span className="block text-[12px] text-white/35 transition-colors group-hover:text-white/55">
+                For ideas that need conversation
+              </span>
             </Link>
             <Link href="/faust-demo" className={navLinkClasses}>
               Demo
+            </Link>
+          </div>
+        </div>
+
+        {/* Company */}
+        <div>
+          <h4 className={columnHeadingClasses}>Company</h4>
+          <div className="flex flex-col gap-3">
+            <Link href="/team" className={navLinkClasses}>
+              Team
             </Link>
             <Link href="/careers" className={navLinkClasses}>
               Careers
@@ -151,34 +183,52 @@ export default function Footer() {
 
         {/* Get in touch */}
         <div>
-          <h4 className="mt-0 mb-4 text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">
-            Get in Touch
-          </h4>
-
-          <a
-            href="mailto:support@convosatya.com"
-            className="text-[14px] text-white/75 no-underline transition-colors hover:text-white"
-          >
-            support@convosatya.com
-          </a>
+          <h4 className={columnHeadingClasses}>Get in Touch</h4>
+          <div className="flex flex-col gap-3">
+            <a
+              href="mailto:support@convosatya.com"
+              className="text-[14px] text-white/60 no-underline transition-colors hover:text-white"
+            >
+              support@convosatya.com
+            </a>
+            <button
+              onClick={() =>
+                window.dispatchEvent(new CustomEvent("open-access-modal"))
+              }
+              className="cursor-pointer text-left text-[14px] text-teal-400 transition-colors hover:text-teal-300"
+            >
+              Request Early Access →
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Bottom: Copyright */}
-      <div className="mt-12 border-t border-white/[0.08] pt-6 text-center">
-        <p className="m-0 text-[13px] text-white/50">
-          © 2026 ConvoSatya. All rights reserved.
-        </p>
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13px]">
-          <Link href="/terms" className="text-white/50 transition-colors hover:text-white/80">
-            Terms of Service
-          </Link>
-          <Link href="/privacy" className="text-white/50 transition-colors hover:text-white/80">
-            Privacy Policy
-          </Link>
-          <Link href="/cookies" className="text-white/50 transition-colors hover:text-white/80">
-            Cookie Policy
-          </Link>
+      {/* ===== Bottom bar ===== */}
+      <div className="relative border-t border-white/[0.06]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-6 text-[13px] sm:flex-row">
+          <p className="m-0 text-white/45">
+            © 2026 ConvoSatya. All rights reserved.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+            <Link
+              href="/terms"
+              className="text-white/45 no-underline transition-colors hover:text-white/80"
+            >
+              Terms of Service
+            </Link>
+            <Link
+              href="/privacy"
+              className="text-white/45 no-underline transition-colors hover:text-white/80"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/cookies"
+              className="text-white/45 no-underline transition-colors hover:text-white/80"
+            >
+              Cookie Policy
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
