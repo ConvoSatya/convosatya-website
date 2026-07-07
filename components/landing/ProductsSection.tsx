@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { EASE, Eyebrow } from "./chrome";
+import { EASE } from "./chrome";
 
 /* ---------------------------------------------------------------------------
- * The products.
+ * The products — large editorial cards: media panel on one side,
+ * copy + a single pill CTA on the other, alternating left/right.
  * ------------------------------------------------------------------------- */
 export default function ProductsSection({ reduce }: { reduce: boolean | null }) {
   return (
@@ -19,15 +20,14 @@ export default function ProductsSection({ reduce }: { reduce: boolean | null }) 
         aria-hidden
       />
 
-      <div id="products" className="relative mx-auto max-w-5xl scroll-mt-28">
+      <div id="products" className="relative mx-auto max-w-5xl">
         <div className="text-center">
-          <Eyebrow label="The products" reduce={reduce} tone="light" className="justify-center" />
           <motion.h2
             initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(8px)" }}
             whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             viewport={{ once: true, margin: "-120px" }}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.12 }}
-            className="mt-8 text-balance text-3xl font-semibold tracking-tight text-stone-900 sm:text-[2.6rem] sm:leading-[1.15]"
+            transition={{ duration: 0.9, ease: EASE }}
+            className="text-balance text-3xl font-semibold tracking-tight text-stone-900 sm:text-[2.6rem] sm:leading-[1.15]"
           >
             Two products. One belief:
             <span className="mt-1 block bg-gradient-to-r from-green-600 via-teal-500 to-purple-500 bg-clip-text text-transparent">
@@ -36,42 +36,35 @@ export default function ProductsSection({ reduce }: { reduce: boolean | null }) 
           </motion.h2>
         </div>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-2">
-          <ProductPanel
+        <div className="mt-14 flex flex-col gap-8">
+          <ProductCard
             reduce={reduce}
-            delay={0}
             href="/products/faust"
-            tag="Protect"
             name="FAUST"
             title="For conversations that need protection."
             desc="Real-time protection against scams that no longer look like scams — read right inside the conversation, as it happens."
-            chips={["Real-time", "Conversational", "On your side"]}
-            accent={{
-              text: "#0d9488",
-              border: "rgba(13,148,136,0.45)",
-              glow: "radial-gradient(circle at 50% 0%, rgba(45,212,191,0.18), transparent 70%)",
-              wash: "linear-gradient(160deg, rgba(45,212,191,0.10), transparent 60%)",
-            }}
-            motif={<FaustMotif reduce={reduce} />}
+            cta="Check out FAUST"
+            accentText="#0d9488"
+            button="bg-teal-600 hover:bg-teal-700"
+            panelBg="#07100E"
+            panelGlow="radial-gradient(ellipse 80% 80% at 50% 20%, rgba(45,212,191,0.18), transparent 70%)"
+            media={<FaustMotif reduce={reduce} />}
           />
 
-          <ProductPanel
+          <ProductCard
             reduce={reduce}
-            delay={0.12}
+            flip
             href="/products/osm"
-            tag="Amplify"
             name="OSM"
             expansion="One-Man Social Media"
             title="For ideas that need conversation."
             desc="Turn your documents and ideas into posts debated by a room of AI minds — kept entirely in your own Drive."
-            chips={["Private", "In your Drive", "Multi-agent"]}
-            accent={{
-              text: "#9333ea",
-              border: "rgba(147,51,234,0.4)",
-              glow: "radial-gradient(circle at 50% 0%, rgba(168,85,247,0.16), transparent 70%)",
-              wash: "linear-gradient(160deg, rgba(217,70,239,0.10), transparent 60%)",
-            }}
-            motif={<OsmMotif reduce={reduce} />}
+            cta="Check out OSM"
+            accentText="#9333ea"
+            button="bg-purple-600 hover:bg-purple-700"
+            panelBg="#0D0913"
+            panelGlow="radial-gradient(ellipse 80% 80% at 50% 20%, rgba(168,85,247,0.2), transparent 70%)"
+            media={<OsmMotif reduce={reduce} />}
           />
         </div>
       </div>
@@ -79,118 +72,90 @@ export default function ProductsSection({ reduce }: { reduce: boolean | null }) 
   );
 }
 
-/* ---------------------------------------------------------------------------
- * Product panel — a light card with a dark “screen” motif window.
- * Accent-colored bits use inline styles so each card can theme itself
- * (teal for FAUST, violet for OSM) without dynamic Tailwind class names.
- * ------------------------------------------------------------------------- */
-type Accent = { text: string; border: string; glow: string; wash: string };
-
-function ProductPanel({
+function ProductCard({
   reduce,
-  delay,
+  flip = false,
   href,
-  tag,
   name,
   expansion,
   title,
   desc,
-  chips,
-  accent,
-  motif,
+  cta,
+  accentText,
+  button,
+  panelBg,
+  panelGlow,
+  media,
 }: {
   reduce: boolean | null;
-  delay: number;
+  flip?: boolean;
   href: string;
-  tag: string;
   name: string;
   expansion?: string;
   title: string;
   desc: string;
-  chips: string[];
-  accent: Accent;
-  motif: React.ReactNode;
+  cta: string;
+  accentText: string;
+  button: string;
+  panelBg: string;
+  panelGlow: string;
+  media: React.ReactNode;
 }) {
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 28 }}
+      initial={reduce ? false : { opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.8, ease: EASE, delay }}
-      whileHover={reduce ? undefined : { y: -6 }}
+      transition={{ duration: 0.9, ease: EASE }}
+      className="overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white shadow-[0_28px_70px_-36px_rgba(28,27,34,0.35)]"
     >
-      <Link
-        href={href}
-        className="group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-stone-200/90 bg-white p-6 no-underline shadow-[0_24px_60px_-32px_rgba(28,27,34,0.3)] transition-shadow duration-300 hover:shadow-[0_28px_70px_-30px_rgba(28,27,34,0.4)]"
-      >
-        {/* hover accent border */}
+      <div className="grid md:grid-cols-2">
+        {/* Media panel — a living product vignette */}
         <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[2rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          style={{ boxShadow: `inset 0 0 0 1px ${accent.border}` }}
-        />
-        {/* ambient accent glow, ignites on hover */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -inset-16 opacity-20 blur-xl transition-opacity duration-500 group-hover:opacity-60"
-          style={{ background: accent.glow }}
-        />
-
-        {/* animated motif window — a dark “screen” inside the light card */}
-        <div className="relative mb-5 overflow-hidden rounded-2xl border border-stone-200 bg-[#0B0B10]">
+          className={`relative min-h-[240px] sm:min-h-[300px] ${flip ? "md:order-2" : ""}`}
+          style={{ background: panelBg }}
+        >
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{ background: accent.wash }}
+            className="absolute inset-0"
+            style={{ background: panelGlow }}
           />
-          <div className="relative aspect-[24/9]">{motif}</div>
+          <div className="absolute inset-[6%]">{media}</div>
         </div>
 
-        {/* tag + name */}
-        <div className="relative flex items-center gap-3">
-          <span
-            className="rounded-full border px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em]"
-            style={{ color: accent.text, borderColor: accent.border }}
-          >
-            {tag}
-          </span>
-          <span
-            className="text-xs uppercase tracking-[0.3em]"
-            style={{ color: accent.text }}
-          >
-            {name}
-          </span>
-          {expansion && (
-            <span className="text-xs text-stone-400">{expansion}</span>
-          )}
-        </div>
-
-        <h3 className="relative mt-4 text-balance text-2xl font-semibold text-stone-900">
-          {title}
-        </h3>
-        <p className="relative mt-3 flex-1 text-sm leading-7 text-stone-500">
-          {desc}
-        </p>
-
-        {/* feature chips */}
-        <div className="relative mt-4 flex flex-wrap gap-2">
-          {chips.map((chip) => (
+        {/* Copy */}
+        <div className="flex flex-col items-start justify-center p-8 sm:p-12 lg:p-14">
+          <div className="flex items-baseline gap-3">
             <span
-              key={chip}
-              className="rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs text-stone-500"
+              className="text-sm font-semibold uppercase tracking-[0.3em]"
+              style={{ color: accentText }}
             >
-              {chip}
+              {name}
             </span>
-          ))}
-        </div>
+            {expansion && (
+              <span className="text-xs text-stone-400">{expansion}</span>
+            )}
+          </div>
 
-        <span className="relative mt-5 inline-flex items-center gap-2 text-sm font-medium text-stone-900">
-          Learn about {name}
-          <span className="transition-transform duration-300 group-hover:translate-x-1">
-            &rarr;
-          </span>
-        </span>
-      </Link>
+          <h3 className="mt-4 text-balance text-2xl font-semibold leading-snug tracking-tight text-stone-900 sm:text-[2rem]">
+            {title}
+          </h3>
+
+          <p className="mt-4 max-w-md text-[15px] leading-7 text-stone-500">
+            {desc}
+          </p>
+
+          <Link
+            href={href}
+            className={`mt-8 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-[0_10px_24px_-10px_rgba(28,27,34,0.5)] transition-all duration-300 hover:-translate-y-0.5 ${button}`}
+          >
+            {cta}
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </Link>
+        </div>
+      </div>
     </motion.div>
   );
 }

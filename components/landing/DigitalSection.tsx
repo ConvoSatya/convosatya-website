@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
-import { EASE, Eyebrow } from "./chrome";
+import { EASE } from "./chrome";
 
 /* ---------------------------------------------------------------------------
  * The shift: “More conversations now happen digitally.”
@@ -40,7 +40,6 @@ export default function DigitalSection({
       <div className="relative mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-[1.05fr_1fr]">
         {/* Copy */}
         <div>
-          <Eyebrow label="The shift" reduce={reduce} tone="light" className="mb-6" />
           <motion.h2
             initial={reduce ? false : { opacity: 0, y: 24, filter: "blur(8px)" }}
             whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}

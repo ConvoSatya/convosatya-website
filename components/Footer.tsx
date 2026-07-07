@@ -156,9 +156,6 @@ export default function Footer() {
                 For ideas that need conversation
               </span>
             </Link>
-            <Link href="/faust-demo" className={navLinkClasses}>
-              Demo
-            </Link>
           </div>
         </div>
 
@@ -199,6 +196,52 @@ export default function Footer() {
             >
               Request Early Access →
             </button>
+
+            {/* Partners */}
+            <div className="mt-4">
+              <p className="mb-3 text-[11px] uppercase tracking-[0.3em] text-white/35">
+                part of
+              </p>
+              <div className="flex items-center gap-4">
+                <Image
+                  src="/nvidia.png"
+                  alt="NVIDIA Inception Program"
+                  width={501}
+                  height={217}
+                  className="h-9 w-auto"
+                />
+                <span className="h-6 w-px bg-white/15" aria-hidden />
+                <a
+                  href="https://startups.aws.com/showcase/startup-details/b4af80c2-d21f-4762-9d5b-612733592079"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="ConvoSatya on AWS Startups"
+                  className="opacity-90 transition-opacity hover:opacity-100"
+                >
+                  {/* Two clipped copies: white "aws" wordmark on top, original
+                      orange smile on the bottom, so the logo reads on dark. */}
+                  <span className="relative inline-block h-[30px] w-[45px]">
+                    <Image
+                      src="/convosatya-landing-assets/aws.png"
+                      alt="AWS Startups"
+                      fill
+                      sizes="45px"
+                      className="object-contain brightness-0 invert"
+                      style={{ clipPath: "inset(0 0 41% 0)" }}
+                    />
+                    <Image
+                      src="/convosatya-landing-assets/aws.png"
+                      alt=""
+                      aria-hidden
+                      fill
+                      sizes="45px"
+                      className="object-contain"
+                      style={{ clipPath: "inset(59% 0 0 0)" }}
+                    />
+                  </span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
