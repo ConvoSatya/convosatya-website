@@ -96,8 +96,9 @@ export default function DigitalSection({
           </motion.p>
         </div>
 
-        {/* Parallax stack of digital surfaces */}
-        <div className="relative mx-auto h-[420px] w-full max-w-md sm:h-[460px]" aria-hidden>
+        {/* Parallax stack of digital surfaces — hidden on small screens
+            where it would only add scroll length */}
+        <div className="relative mx-auto hidden h-[420px] w-full max-w-md sm:h-[460px] lg:block" aria-hidden>
           {/* faint grid behind the stack */}
           <div
             className="absolute inset-0 rounded-[2rem]"
@@ -212,7 +213,7 @@ export default function DigitalSection({
           {/* Online vs in-person bars — the proportions tell the story */}
           <div className="mt-7 space-y-6">
             <ComparisonBar
-              reduce={reduce}
+              reduce={lite ? true : reduce}
               label="Time spent online"
               value="4 hrs 45 min / day"
               fraction={1}
@@ -223,7 +224,7 @@ export default function DigitalSection({
               }}
             />
             <ComparisonBar
-              reduce={reduce}
+              reduce={lite ? true : reduce}
               label="Time spent socializing in person"
               value="35 min / day"
               fraction={0.123}
