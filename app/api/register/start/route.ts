@@ -22,6 +22,7 @@ export async function POST(request: NextRequest) {
       ? String(body.date_of_birth).trim()
       : undefined;
     const acceptedTerms = Boolean(body.accepted_terms);
+    const wishlistFaust = Boolean(body.wishlist_faust);
 
     if (!username || !password || !email) {
       return NextResponse.json(
@@ -50,6 +51,7 @@ export async function POST(request: NextRequest) {
         last_name: lastName,
         date_of_birth: dateOfBirth,
         accepted_terms: acceptedTerms,
+        wishlist_faust: wishlistFaust,
       }),
     });
 

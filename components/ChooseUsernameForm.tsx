@@ -12,6 +12,7 @@ export default function ChooseUsernameForm({
   const [username, setUsername] = useState(suggested);
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const [wishlistFaust, setWishlistFaust] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,6 +45,7 @@ export default function ChooseUsernameForm({
           username: trimmed,
           date_of_birth: dateOfBirth,
           accepted_terms: agreed,
+          wishlist_faust: wishlistFaust,
         }),
       });
       const data = await response.json();
@@ -138,6 +140,19 @@ export default function ChooseUsernameForm({
               Privacy Policy
             </Link>
             .
+          </span>
+        </label>
+
+        <label className="flex items-start gap-2.5 text-xs leading-5 text-slate-400">
+          <input
+            type="checkbox"
+            checked={wishlistFaust}
+            onChange={(event) => setWishlistFaust(event.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#2EC4B6]"
+          />
+          <span>
+            Add me to the Faust wishlist &mdash; get an early heads-up when Faust
+            launches.
           </span>
         </label>
 

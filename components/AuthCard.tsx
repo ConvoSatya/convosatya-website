@@ -102,6 +102,7 @@ export default function AuthCard({
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [wishlistFaust, setWishlistFaust] = useState(false);
   const [pendingId, setPendingId] = useState("");
   const [code, setCode] = useState("");
   const [resendNote, setResendNote] = useState<string | null>(null);
@@ -179,6 +180,7 @@ export default function AuthCard({
           email: email.trim(),
           password,
           accepted_terms: agreed,
+          wishlist_faust: wishlistFaust,
         }),
       });
       const data = await response.json();
@@ -546,6 +548,19 @@ export default function AuthCard({
                   Privacy Policy
                 </Link>
                 .
+              </span>
+            </label>
+
+            <label className="flex items-start gap-2.5 text-[11px] leading-4 text-white/45">
+              <input
+                type="checkbox"
+                checked={wishlistFaust}
+                onChange={(event) => setWishlistFaust(event.target.checked)}
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-white"
+              />
+              <span>
+                Add me to the Faust wishlist &mdash; get an early heads-up when
+                Faust launches.
               </span>
             </label>
 
