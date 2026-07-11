@@ -2624,7 +2624,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             settings are safe. Try again in a moment.
           </p>
           {error && (
-            <p className="field-help" style={{ color: "#ff7f8b" }}>
+            <p className="field-help" style={{ color: "#e66a58" }}>
               {error}
             </p>
           )}
@@ -2672,7 +2672,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             </>
           ) : connectionReason ? (
             <>
-              <p className="onboard-sub" style={{ color: "#ff7f8b" }}>
+              <p className="onboard-sub" style={{ color: "#e66a58" }}>
                 {connectionMessage || connectionReasonMessage(connectionReason)}
               </p>
               <div className="onboard-nav" style={{ flexWrap: "wrap", gap: "10px" }}>
@@ -2960,7 +2960,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
                 </div>
 
                 {atPostCap && (
-                  <p className="field-help" style={{ color: "#ff7f8b" }}>
+                  <p className="field-help" style={{ color: "#e66a58" }}>
                     You&rsquo;ve reached the maximum of {MAX_POSTS} posts. Delete a
                     post to make room for a new one.
                   </p>
@@ -3589,7 +3589,7 @@ function DocumentsPage({
           )}
 
           {atDocumentCap && (
-            <p className="field-help" style={{ color: "#ff7f8b" }}>
+            <p className="field-help" style={{ color: "#e66a58" }}>
               You&rsquo;ve reached the maximum of {MAX_DOCUMENTS} documents.
               Delete a document to make room for a new one.
             </p>
@@ -4064,7 +4064,7 @@ function AgentsPage({
           </div>
 
           {atAgentCap && (
-            <p className="field-help" style={{ color: "#ff7f8b" }}>
+            <p className="field-help" style={{ color: "#e66a58" }}>
               You&rsquo;ve reached the maximum of {MAX_USER_CREATED_AGENTS} agents
               you can create ({userCreatedCount}/{MAX_USER_CREATED_AGENTS}). Delete
               one to add another.
@@ -4078,7 +4078,7 @@ function AgentsPage({
       </section>
 
       {atPostCap && (
-        <p className="empty" style={{ color: "#ff7f8b" }}>
+        <p className="empty" style={{ color: "#e66a58" }}>
           Post limit reached ({MAX_POSTS}/{MAX_POSTS}). Delete a post before an
           agent can make a new one.
         </p>
@@ -5007,7 +5007,7 @@ function OnboardingWizard({
                     <p
                       className="field-help"
                       style={{
-                        color: apiStatus === "success" ? "#15803d" : "#ff7f8b",
+                        color: apiStatus === "success" ? "#15803d" : "#e66a58",
                       }}
                     >
                       {apiMessage}
@@ -5072,7 +5072,7 @@ function OnboardingWizard({
                       className="field-help"
                       style={{
                         color:
-                          bridgeStatus === "success" ? "#15803d" : "#ff7f8b",
+                          bridgeStatus === "success" ? "#15803d" : "#e66a58",
                       }}
                     >
                       {bridgeMessage}
@@ -5215,7 +5215,7 @@ function OnboardingWizard({
         </div>
 
         {saveError && (
-          <p className="field-help" style={{ color: "#ff7f8b" }}>
+          <p className="field-help" style={{ color: "#e66a58" }}>
             {saveError}
           </p>
         )}
@@ -5684,7 +5684,7 @@ function SettingsPage({
               {isLoadingCloudModels ? "Loading models..." : "Refresh cloud models"}
             </button>
             {cloudModelsError ? (
-              <p className="field-help" style={{ color: "#ff7f8b" }}>
+              <p className="field-help" style={{ color: "#e66a58" }}>
                 {cloudModelsError}
               </p>
             ) : cloudModelsLoaded ? (
