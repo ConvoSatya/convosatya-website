@@ -253,7 +253,7 @@
   font-weight: 600;
   margin-right: 8px;
   background: rgba(183, 156, 224, 0.22);
-  color: #c65a3a;
+  color: #e06f4f;
 }
 
 /* Status / helper text */
@@ -297,7 +297,7 @@
   margin: 12px 0 0;
 }
 .osm-scope .source-note {
-  color: #c65a3a;
+  color: #e06f4f;
   font-size: 13px;
   margin: 12px 0 0;
 }
@@ -323,7 +323,7 @@
 }
 .osm-scope .save-button.saved {
   background: rgba(232, 128, 107, 0.16);
-  color: #c65a3a;
+  color: #e06f4f;
   border-color: rgba(232, 128, 107, 0.4);
 }
 .osm-scope .delete-post-button,
@@ -674,7 +674,7 @@
   font-weight: 700;
 }
 .osm-scope .replying-status {
-  color: #c65a3a;
+  color: #e06f4f;
   font-size: 13px;
   margin: 0;
 }
@@ -1247,7 +1247,7 @@
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(183, 156, 224, 0.22);
-  color: #c65a3a;
+  color: #e06f4f;
 }
 .osm-scope .model-item-desc {
   font-size: 12.5px;
@@ -1312,7 +1312,7 @@
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
-  color: #c65a3a;
+  color: #e06f4f;
   background: rgba(183, 156, 224, 0.22);
 }
 .osm-scope .osm-connect-card h1 {
@@ -2195,7 +2195,7 @@
 
 .osm-scope button {
   background: #f08040;
-  color: #fff;
+  color: #21130b;
   box-shadow: 0 9px 24px rgba(240, 128, 64, 0.25);
 }
 
@@ -2538,7 +2538,7 @@
 
 .osm-scope .osm-connect-button {
   background: linear-gradient(135deg, #f08040, #e88b55 54%, #d97878);
-  color: #fff;
+  color: #21130b;
   box-shadow: 0 12px 32px rgba(240, 128, 64, 0.28);
 }
 
