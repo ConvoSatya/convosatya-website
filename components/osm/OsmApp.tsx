@@ -4154,6 +4154,7 @@ function AgentsPage({
                     <button
                       key={category.value}
                       type="button"
+                      data-category={category.value}
                       className={
                         selectedDefaultCategories.includes(category.value)
                           ? "category-chip active"
@@ -4247,6 +4248,7 @@ function AgentCard({
       className={`card agent-card${agent.is_default ? " is-starter" : ""}${
         agent.enabled ? "" : " is-disabled"
       }`}
+      data-category={agent.category}
     >
       <div className="agent-card-head">
         {resolvedAvatarUrl ? (
@@ -5200,6 +5202,7 @@ function OnboardingWizard({
                 <button
                   key={category.value}
                   type="button"
+                  data-category={category.value}
                   className={agentCategory === category.value ? "choice active" : "choice"}
                   onClick={() => setAgentCategory(category.value)}
                 >
