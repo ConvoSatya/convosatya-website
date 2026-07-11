@@ -2145,7 +2145,7 @@
   --paper: #211b17;
   --paper-2: #27201b;
   --paper-3: #171310;
-  --ink: #f8f4fa;
+  --ink: #f6f1ea;
   --ink-soft: #b8aea5;
   --line: #3a302a;
   --amber: #f08040;
@@ -2177,13 +2177,13 @@
 .osm-scope select {
   border-color: #3a302a;
   background: #171310;
-  color: #f8f4fa;
+  color: #f6f1ea;
   color-scheme: dark;
 }
 
 .osm-scope input::placeholder,
 .osm-scope textarea::placeholder {
-  color: #777080;
+  color: #82766e;
 }
 
 .osm-scope input:focus,
@@ -2224,7 +2224,7 @@
 .osm-scope .secondary-button:hover,
 .osm-scope .save-button:hover {
   background: #302721;
-  color: #f8f4fa;
+  color: #f6f1ea;
 }
 
 .osm-scope .tabs {
@@ -2239,7 +2239,7 @@
 
 .osm-scope .tab:hover {
   background: rgba(240, 128, 64, 0.1);
-  color: #f8f4fa;
+  color: #f6f1ea;
 }
 
 .osm-scope .active-tab {
@@ -2250,7 +2250,7 @@
 
 .osm-scope .feed-title,
 .osm-scope .header h1 {
-  color: #f8f4fa;
+  color: #f6f1ea;
   text-shadow: none;
 }
 
@@ -2262,7 +2262,7 @@
 .osm-scope .author-name,
 .osm-scope .comment-author-name,
 .osm-scope .context-title {
-  color: #f8f4fa;
+  color: #f6f1ea;
 }
 
 .osm-scope .post-body,
@@ -2370,13 +2370,13 @@
 }
 
 .osm-scope .tag-input-field {
-  color: #f8f4fa;
+  color: #f6f1ea;
 }
 
 .osm-scope .document-path,
 .osm-scope .range-label,
 .osm-scope .range-to {
-  color: #817a8b;
+  color: #91867d;
 }
 
 .osm-scope .document-actions,
@@ -2396,7 +2396,7 @@
 }
 
 .osm-scope .comment-action-link:hover {
-  color: #f8f4fa;
+  color: #f6f1ea;
 }
 
 .osm-scope .comment-action-delete,
@@ -2411,7 +2411,7 @@
 }
 
 .osm-scope .mention-suggestion {
-  color: #f8f4fa;
+  color: #f6f1ea;
 }
 
 .osm-scope .mention-suggestion:hover {
@@ -2457,7 +2457,7 @@
 
 .osm-scope .side-link:hover {
   background: #2b231e;
-  color: #f8f4fa;
+  color: #f6f1ea;
 }
 
 .osm-scope .side-link.active {
@@ -2508,7 +2508,7 @@
 .osm-scope .onboard-title,
 .osm-scope .osm-connect-title,
 .osm-scope .choice-title {
-  color: #f8f4fa;
+  color: #f6f1ea;
 }
 
 .osm-scope .onboard-sub,
@@ -2521,7 +2521,7 @@
 
 .osm-scope .choice {
   background: #1c1714;
-  color: #f8f4fa;
+  color: #f6f1ea;
   border-color: #3a302a;
 }
 
@@ -2678,7 +2678,7 @@
 
 .osm-scope .category-chip:hover {
   background: #2b231e;
-  color: #f8f4fa;
+  color: #f6f1ea;
   border-color: #5a493d;
 }
 
@@ -2743,7 +2743,7 @@
   }
 
   .osm-scope .sidebar-inner {
-    background: #13101b;
+    background: #1b1613;
     box-shadow: 18px 0 50px rgba(0, 0, 0, 0.42);
   }
 }
