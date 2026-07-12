@@ -1365,6 +1365,49 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     wasConnectionHealthy.current = connectionHealthy;
   }, [connectionHealthy, posts, queueStatusByPostId]);
 
+  // Self-healing queue driver.
+  //
+  // The comment queue is normally drained by processQueueForPost(), which is
+  // kicked when a post or comment is created and on reconnect. But that is the
+  // ONLY driver: if it ever stops while jobs are still pending -- an error
+  // mid-generation, the loop's safety cap, navigating away and back -- the post
+  // stays "locked" and the composer is stuck on "Agents are replying..." forever,
+  // because the per-post effect below only *polls* status; it never resumes the
+  // draining. This watchdog restarts draining for any post that is still locked
+  // but has no active driver, so a stalled queue always recovers on its own.
+  //
+  // Refs (not deps) so the single interval always sees the latest state without
+  // being torn down and recreated on every status poll.
+  const processQueueRef = useRef(processQueueForPost);
+  processQueueRef.current = processQueueForPost;
+  const postsRef = useRef(posts);
+  postsRef.current = posts;
+  const queueStatusRef = useRef(queueStatusByPostId);
+  queueStatusRef.current = queueStatusByPostId;
+  const processingQueueRef = useRef(processingQueuePostIds);
+  processingQueueRef.current = processingQueuePostIds;
+  const connectionHealthyRef = useRef(connectionHealthy);
+  connectionHealthyRef.current = connectionHealthy;
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      if (!connectionHealthyRef.current) {
+        return;
+      }
+      for (const post of postsRef.current) {
+        const status = queueStatusRef.current[post.id];
+        const alreadyDraining = processingQueueRef.current[post.id];
+        if (status?.is_locked && !alreadyDraining) {
+          // processQueueForPost re-checks status on entry and exits immediately
+          // if it isn't actually locked, so a spurious kick is cheap.
+          void processQueueRef.current(post.id);
+        }
+      }
+    }, 4000);
+    return () => window.clearInterval(intervalId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Show the success toast on each trigger, then auto-dismiss.
   useEffect(() => {
     if (successToastTick === 0) {
@@ -1739,18 +1782,35 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       [postId]: true,
     }));
 
-    try {
-      // Cap the number of loop iterations as a safety net. This needs enough
-      // headroom to cover several queued agents plus their retries and any
-      // "busy"/"retry" waits, so it is much larger than the per-post agent count.
-      let safetyCounter = 0;
+    // Cap the number of loop iterations as a safety net. This needs enough
+    // headroom to cover several queued agents plus their retries and any
+    // "busy"/"retry" waits, so it is much larger than the per-post agent count.
+    let safetyCounter = 0;
 
+    try {
       while (safetyCounter < 60) {
         safetyCounter += 1;
 
         const statusBefore = await loadQueueStatus(postId);
 
-        if (!statusBefore || !statusBefore.is_locked) {
+        if (statusBefore === null) {
+          // The status fetch failed transiently (e.g. a blip while several posts
+          // poll at once). Do NOT treat that as "queue drained" -- breaking here
+          // would strand any pending jobs and leave the composer stuck on
+          // "Agents are replying...". Wait briefly and retry within the cap.
+          // eslint-disable-next-line no-console
+          console.warn(
+            `[OSM queue] post ${postId} iter ${safetyCounter}: status fetch failed; retrying instead of stopping.`
+          );
+          await wait(1000);
+          continue;
+        }
+
+        if (!statusBefore.is_locked) {
+          // eslint-disable-next-line no-console
+          console.debug(
+            `[OSM queue] post ${postId}: genuinely unlocked at iter ${safetyCounter}, stopping drain.`
+          );
           break;
         }
 
@@ -1783,6 +1843,13 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
           reportGenerationSuccess();
           data = await response.json();
         }
+
+        // eslint-disable-next-line no-console
+        console.debug(
+          `[OSM queue] post ${postId} iter ${safetyCounter}: process result status =`,
+          data?.status,
+          data?.message ?? ""
+        );
 
         if (data.status === "busy") {
           await wait(1500);
@@ -1829,9 +1896,24 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         await wait(700);
       }
 
+      if (safetyCounter >= 60) {
+        // eslint-disable-next-line no-console
+        console.warn(
+          `[OSM queue] post ${postId}: hit 60-iteration safety cap; jobs may still be pending.`
+        );
+      }
+
       await loadComments(postId);
       await loadQueueStatus(postId);
     } catch (err) {
+      // The real cause of a stalled comment queue surfaces here. Log the full
+      // error (message + stack) plus which iteration aborted, so a stuck post is
+      // diagnosable instead of collapsing to a generic "Something went wrong".
+      // eslint-disable-next-line no-console
+      console.error(
+        `[OSM queue] drain loop ABORTED for post ${postId} at iter ${safetyCounter}/60:`,
+        err
+      );
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setProcessingQueuePostIds((current) => ({
@@ -6104,3 +6186,4 @@ function SettingsPage({
 
 export default App;
 // OSM app: connection gate, nav-lock, reset-data, post-lock, saved toast
+// (queue driver: self-healing watchdog + null-status retry, see processQueueForPost)
