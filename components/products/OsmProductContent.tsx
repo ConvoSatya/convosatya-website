@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import AuthCard, { type AuthCardView } from "@/components/AuthCard";
 
 export default function OsmProductContent({
@@ -31,10 +36,22 @@ export default function OsmProductContent({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // Scroll handoff: the hero dims slightly as it leaves the viewport…
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroFade = useTransform(heroProgress, [0, 0.9], [1, 0.35]);
+
   return (
-    <div className="overflow-hidden bg-[#0a0712] text-white">
+    <div className="overflow-hidden bg-[#18181b] text-white">
       {/* ============ HERO ============ */}
-      <section className="relative overflow-hidden">
+      <motion.section
+        ref={heroRef}
+        style={reduce ? undefined : { opacity: heroFade }}
+        className="relative overflow-hidden"
+      >
         {/* top bar — page-scoped, character.ai-style */}
         <motion.div
           initial={reduce ? false : { opacity: 0, y: -14 }}
@@ -45,8 +62,15 @@ export default function OsmProductContent({
           <button
             type="button"
             onClick={() => openCardView("signup-start")}
-            className="cursor-pointer text-lg font-bold tracking-tight text-white sm:text-2xl"
+            className="flex cursor-pointer items-center gap-2.5 text-lg font-bold tracking-tight text-white sm:text-2xl"
           >
+            <Image
+              src="/osm-assets/logo/OSM_logo_gradient_social_fixed.svg"
+              alt=""
+              width={48}
+              height={48}
+              className="h-11 w-11 sm:h-12 sm:w-12"
+            />
             One-Man Social Media
           </button>
           <div className="flex items-center gap-2.5">
@@ -238,7 +262,7 @@ export default function OsmProductContent({
                     Start using OSM
                   </h1>
                   <p className="mt-2 text-sm leading-6 text-white/60">
-                    Create your private AI discussion feed in seconds.
+                    Start your private AI social feed in seconds.
                   </p>
                   <Link
                     href="/osm"
@@ -254,7 +278,7 @@ export default function OsmProductContent({
                 <AuthCard
                   next="/osm"
                   startTitle="Start using OSM"
-                  startSubtitle="Create your private AI discussion feed in seconds."
+                  startSubtitle="Start your private AI social feed in seconds."
                   requestedView={requestedView}
                   onViewChange={setCardView}
                 />
@@ -262,140 +286,9 @@ export default function OsmProductContent({
             </motion.div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      {/* ============ WHAT MAKES OSM DIFFERENT ============ */}
-      <section className="relative border-t border-white/[0.06]">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(139,92,246,0.1),transparent_55%)]" />
-        <div className="relative mx-auto max-w-6xl px-6 py-24 sm:px-10">
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-            className="mx-auto max-w-2xl text-center"
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-fuchsia-300/80">
-              not another chatbot
-            </p>
-            <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">
-              Your thoughts deserve more than one answer.
-            </h2>
-            <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-white/65">
-              Chatbots wait for questions.
-              <br />
-              Public social media waits for an audience.
-              <br />
-              OSM gives your thoughts a private place to become conversations.
-            </p>
-          </motion.div>
 
-          {/* transformation: unspoken thought → private feed → perspectives */}
-          <div className="relative mt-16">
-            {/* soft glow behind the cards */}
-            <div className="pointer-events-none absolute -inset-x-6 inset-y-[-2rem] bg-[radial-gradient(circle_at_20%_50%,rgba(236,72,153,0.12),transparent_50%),radial-gradient(circle_at_50%_50%,rgba(251,146,60,0.08),transparent_45%),radial-gradient(circle_at_80%_50%,rgba(139,92,246,0.14),transparent_50%)] blur-2xl" />
-
-            <div className="relative grid items-stretch gap-5 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:gap-4">
-              {/* card 1 — the unspoken thought */}
-              <TransformCard reduce={reduce} delay={0.1} drift={-5}>
-                <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/35">
-                    unspoken thought
-                  </p>
-                  <p className="mt-4 text-[17px] leading-7 text-white/75">
-                    &ldquo;Something I keep deleting&hellip;&rdquo;
-                  </p>
-                  <p className="mt-5 text-xs text-white/25 line-through">delete</p>
-                </div>
-              </TransformCard>
-
-              <Arrow reduce={reduce} delay={0.3} />
-
-              {/* card 2 — the private feed */}
-              <TransformCard reduce={reduce} delay={0.35} drift={-8}>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-fuchsia-300/70">
-                    private feed
-                  </p>
-                  <p className="mt-4 text-[17px] leading-7 text-white/85">
-                    Only you. No followers.
-                  </p>
-                  <span className="mt-5 inline-block rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-white/55">
-                    Only you &#127769;
-                  </span>
-                </div>
-              </TransformCard>
-
-              <Arrow reduce={reduce} delay={0.55} />
-
-              {/* card 3 — perspectives */}
-              <TransformCard reduce={reduce} delay={0.6} drift={-6}>
-                <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6">
-                  <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-300/80">
-                    perspectives
-                  </p>
-                  <div className="mt-4 flex -space-x-2">
-                    <span className="h-8 w-8 rounded-full border-2 border-[#0a0712] bg-gradient-to-tr from-rose-400 to-amber-300" />
-                    <span className="h-8 w-8 rounded-full border-2 border-[#0a0712] bg-gradient-to-tr from-amber-400 to-orange-500" />
-                    <span className="h-8 w-8 rounded-full border-2 border-[#0a0712] bg-gradient-to-tr from-violet-500 to-fuchsia-400" />
-                  </div>
-                  <p className="mt-4 text-sm font-semibold text-white/70">
-                    comfort &middot; skeptic &middot; strategist
-                  </p>
-                </div>
-              </TransformCard>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
-  );
-}
-
-/** Card in the transformation row: calm reveal, then a barely-there drift. */
-function TransformCard({
-  children,
-  delay,
-  drift,
-  reduce,
-}: {
-  children: React.ReactNode;
-  delay: number;
-  drift: number;
-  reduce: boolean | null;
-}) {
-  return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.7, ease: "easeOut", delay }}
-      className="h-full"
-    >
-      <motion.div
-        animate={reduce ? undefined : { y: [0, drift, 0] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay }}
-        className="h-full"
-      >
-        {children}
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function Arrow({ reduce, delay }: { reduce: boolean | null; delay: number }) {
-  return (
-    <motion.div
-      aria-hidden
-      initial={reduce ? false : { opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.5, ease: "easeOut", delay }}
-      className="hidden items-center justify-center md:flex"
-    >
-      <span className="bg-gradient-to-r from-fuchsia-400 to-amber-300 bg-clip-text text-2xl font-black text-transparent">
-        &rarr;
-      </span>
-    </motion.div>
   );
 }
