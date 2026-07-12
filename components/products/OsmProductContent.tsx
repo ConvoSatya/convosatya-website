@@ -19,22 +19,10 @@ export default function OsmProductContent({
   const reduce = useReducedMotion();
 
   // The signup/login flow itself lives in the shared AuthCard component.
-  // Here we only track which view it's on (for the spotlight dim) and let
-  // the topbar buttons open specific views inside the card.
+  // We only track which view it's on: once the user is filling in details,
+  // the message panel calms down (dims slightly) so the card holds focus.
   const [cardView, setCardView] = useState<AuthCardView>("signup-start");
-  const [requestedView, setRequestedView] = useState<{
-    view: "signup-start" | "signup-details" | "login";
-    id: number;
-  } | null>(null);
-
-  // Spotlight the auth card once the user is filling in details:
-  // everything around it fades, the card stays bright.
   const dimmed = !loggedIn && cardView !== "signup-start";
-
-  function openCardView(view: "signup-start" | "signup-details" | "login") {
-    setRequestedView({ view, id: Date.now() });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
 
   // Scroll handoff: the hero dims slightly as it leaves the viewport…
   const heroRef = useRef<HTMLElement>(null);
@@ -52,66 +40,34 @@ export default function OsmProductContent({
         style={reduce ? undefined : { opacity: heroFade }}
         className="relative overflow-hidden"
       >
-        {/* top bar — page-scoped, character.ai-style */}
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: -14 }}
-          animate={{ opacity: dimmed ? 0.25 : 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 py-5 sm:px-8"
-        >
-          <button
-            type="button"
-            onClick={() => openCardView("signup-start")}
-            className="flex cursor-pointer items-center gap-2.5 text-lg font-bold tracking-tight text-white sm:text-2xl"
+        {/* two-column start page: message left, action right */}
+        <div className="mx-auto grid min-h-svh w-full max-w-[1440px] place-content-center gap-6 px-5 py-8 sm:px-6 lg:grid-cols-[1.55fr_1fr] lg:place-content-stretch lg:items-stretch lg:gap-8 lg:py-4 xl:gap-12">
+          {/* small phones: just the brand, Facebook style */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+            className="flex items-center justify-center gap-2.5 lg:hidden"
           >
             <Image
               src="/osm-assets/logo/OSM_logo_gradient_social_fixed.svg"
-              alt=""
-              width={48}
-              height={48}
-              className="h-11 w-11 sm:h-12 sm:w-12"
+              alt="OSM logo"
+              width={56}
+              height={56}
+              className="h-[52px] w-[52px]"
             />
-            One-Man Social Media
-          </button>
-          <div className="flex items-center gap-2.5">
-            {loggedIn ? (
-              <Link
-                href="/osm"
-                className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 no-underline transition hover:bg-slate-200"
-              >
-                Open OSM
-              </Link>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => openCardView("signup-details")}
-                  className="cursor-pointer rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-200"
-                >
-                  Sign up
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openCardView("login")}
-                  className="cursor-pointer rounded-full border border-white/10 bg-[#232228] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2c2b33]"
-                >
-                  Login
-                </button>
-              </>
-            )}
-          </div>
-        </motion.div>
+            <span className="text-xl font-bold leading-none tracking-tight text-white">
+              One-Man Social Media
+            </span>
+          </motion.div>
 
-        {/* framed hero visual + floating auth card */}
-        <div className="relative mx-auto w-full max-w-[1440px] px-3 pb-12 sm:px-6">
-          <div className="relative">
-            {/* visual panel, inset & rounded, pushed right on desktop */}
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 28, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-              className="relative ml-auto w-full overflow-hidden rounded-[24px] md:w-[79.5%]">
-              <div className="relative h-[76svh] w-full overflow-hidden bg-[#110c1e] md:h-[80svh]">
+          {/* left — the emotional message panel (tablet and up) */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 28, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+            className="relative hidden w-full overflow-hidden rounded-[24px] lg:block">
+              <div className="relative h-full min-h-[calc(100svh-2rem)] w-full overflow-hidden rounded-[24px] bg-[#110c1e]">
                 {/* warm gradient backdrop — ken-burns settle, then a very slow breathe */}
                 <motion.div
                   animate={reduce ? undefined : { scale: [1, 1.025, 1] }}
@@ -129,7 +85,7 @@ export default function OsmProductContent({
                       alt=""
                       fill
                       priority
-                      sizes="(max-width: 768px) 100vw, 80vw"
+                      sizes="(max-width: 1024px) 100vw, 60vw"
                       className="object-cover"
                     />
                   </motion.div>
@@ -165,11 +121,30 @@ export default function OsmProductContent({
                   className="absolute left-[35%] top-[55%] h-64 w-64 rounded-full bg-violet-500/15 blur-3xl"
                 />
 
+                {/* brand lockup, top-left of the panel */}
+                <motion.div
+                  initial={reduce ? false : { opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, ease: "easeOut", delay: 0.35 }}
+                  className="absolute left-5 top-5 flex items-center gap-2.5 sm:left-7 sm:top-6"
+                >
+                  <Image
+                    src="/osm-assets/logo/OSM_logo_gradient_social_fixed.svg"
+                    alt="OSM logo"
+                    width={52}
+                    height={52}
+                    className="h-12 w-12 drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+                  />
+                  <span className="text-xl font-bold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]">
+                    One-Man Social Media
+                  </span>
+                </motion.div>
+
                 {/* panel copy */}
-                <div className="absolute inset-0 flex items-start justify-center px-6 pt-14 md:items-center md:pt-0">
+                <div className="absolute inset-0 flex items-center justify-center px-6">
                   <div className="max-w-xl text-center">
                     {/* word-by-word mask reveal */}
-                    <h2 className="text-[2.6rem] font-black leading-[1.05] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] sm:text-6xl lg:text-[4.2rem]">
+                    <h2 className="text-[2.6rem] font-black leading-[1.05] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)] sm:text-5xl lg:text-6xl xl:text-[4.2rem]">
                       {["What’s", "on", "your", "mind?"].map((word, i) => (
                         <span
                           key={word}
@@ -240,24 +215,26 @@ export default function OsmProductContent({
 
                 {/* glass edge: hairline ring + inner vignette */}
                 <div className="pointer-events-none absolute inset-0 rounded-[24px] shadow-[inset_0_0_110px_rgba(10,7,18,0.55)] ring-1 ring-inset ring-white/15" />
-              </div>
-              {/* spotlight dim while the signup form is open */}
-              <div
-                className={`pointer-events-none absolute inset-0 bg-black/70 transition-opacity duration-500 ${
-                  dimmed ? "opacity-100" : "opacity-0"
-                }`}
-              />
-            </motion.div>
 
-            {/* auth card — centered over the visual on mobile, floating left on desktop */}
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 30, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
-              className="absolute inset-0 flex items-center justify-center px-4 md:justify-start md:px-0"
-            >
+                {/* calm-down dim while the signup form is open */}
+                <div
+                  className={`pointer-events-none absolute inset-0 bg-black/50 transition-opacity duration-500 ${
+                    dimmed ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+              </div>
+          </motion.div>
+
+          {/* right — the action column */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 30, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
+            className="flex items-center justify-center lg:pb-0"
+          >
+            <div className="flex w-[min(24rem,88vw)] flex-col items-center">
               {loggedIn ? (
-                <div className="w-full max-w-[20rem] rounded-[24px] bg-[#232228] px-5 py-8 text-center shadow-[0_30px_90px_-15px_rgba(0,0,0,0.9)] sm:max-w-[22rem] sm:px-6 sm:py-10">
+                <div className="w-full rounded-[24px] bg-[#232228] px-5 py-8 text-center shadow-[0_30px_90px_-15px_rgba(0,0,0,0.9)] sm:px-6 sm:py-10">
                   <h1 className="text-[26px] font-bold tracking-[-0.02em] sm:text-3xl">
                     Start using OSM
                   </h1>
@@ -279,12 +256,28 @@ export default function OsmProductContent({
                   next="/osm"
                   startTitle="Start using OSM"
                   startSubtitle="Start your private AI social feed in seconds."
-                  requestedView={requestedView}
                   onViewChange={setCardView}
                 />
               )}
-            </motion.div>
-          </div>
+
+              {/* from-the-makers mark, Meta style */}
+              <Link
+                href="/"
+                className="mt-7 flex items-center justify-center gap-2 no-underline opacity-75 transition-opacity hover:opacity-100"
+              >
+                <Image
+                  src="/ConvoSatya.png"
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="h-5 w-5"
+                />
+                <span className="text-[15px] font-semibold tracking-tight text-white">
+                  ConvoSatya
+                </span>
+              </Link>
+            </div>
+          </motion.div>
         </div>
       </motion.section>
 
