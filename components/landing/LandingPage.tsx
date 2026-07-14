@@ -12,6 +12,7 @@ import {
 import { EASE } from "./chrome";
 import DigitalSection from "./DigitalSection";
 import ProductsSection from "./ProductsSection";
+import PurposeSection from "./PurposeSection";
 
 const ASSET = "/convosatya-landing-assets";
 
@@ -70,6 +71,7 @@ export default function LandingPage() {
       <div className="relative z-10 rounded-[2rem] bg-[#FAF7F1] text-[#1C1B22] shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] sm:rounded-[3rem]">
         <ThesisSection reduce={reduce} />
         <ProductsSection reduce={reduce} />
+        <PurposeSection reduce={reduce} />
       </div>
     </div>
   );
