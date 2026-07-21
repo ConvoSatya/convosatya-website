@@ -2847,7 +2847,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className="osm-topbar-logo"
-          src="/osm-assets/logo/OSM_logo_transparent.svg"
+          src="/osm-assets/logo/OSM_logo_gradient_social_fixed.svg"
           alt="OSM"
         />
       </div>
@@ -2869,7 +2869,7 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="brand-logo"
-            src="/osm-assets/logo/OSM_logo_transparent.svg"
+            src="/osm-assets/logo/OSM_logo_gradient_social_fixed.svg"
             alt="OSM"
           />
         </div>
