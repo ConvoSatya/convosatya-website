@@ -137,7 +137,7 @@ function HeroSection({
           </div>
 
           {/* Copy */}
-          <div className="relative z-10 flex flex-1 flex-col justify-center px-7 py-14 sm:px-12 md:max-w-[52%] lg:px-16">
+          <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-7 py-14 text-center sm:px-12 md:max-w-[50%] md:items-start md:pl-16 md:pr-8 md:text-left lg:pl-28 lg:pr-10 xl:pl-36">
             <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight text-stone-900 sm:text-6xl lg:text-[4.2rem]">
               <motion.span
                 variants={rise}
@@ -170,7 +170,7 @@ function HeroSection({
               animate="show"
               className="mt-7 max-w-md text-balance text-base leading-8 text-stone-600 sm:text-lg"
             >
-              Billions of conversations happen every day — across families,
+              Billions of conversations happen every day- across families,
               friends, work, communities, strangers, and screens.
             </motion.p>
 
@@ -271,33 +271,27 @@ function QuestionSection({ reduce }: { reduce: boolean | null }) {
  * ------------------------------------------------------------------------- */
 function ThesisSection({ reduce }: { reduce: boolean | null }) {
   return (
-    <section className="relative overflow-hidden px-6 pb-20 pt-24 sm:pb-24 sm:pt-32">
+    <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-6 py-24 sm:px-8 sm:py-28">
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 60% 45% at 50% 40%, rgba(34,197,94,0.08), transparent 70%)",
+            "radial-gradient(ellipse 55% 42% at 50% 46%, rgba(20,184,166,0.11), transparent 72%)",
         }}
         aria-hidden
       />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-teal-900/[0.05] sm:h-[44rem] sm:w-[44rem]"
+      />
 
-      <div id="thesis" className="relative mx-auto max-w-4xl text-center">
-        <motion.p
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-120px" }}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-          className="text-xl font-medium tracking-tight text-stone-400 sm:text-2xl"
-        >
-          We are not just building AI tools.
-        </motion.p>
-
+      <div id="thesis" className="relative mx-auto w-full max-w-5xl text-center">
         <motion.h2
           initial={reduce ? false : { opacity: 0, y: 28, filter: "blur(10px)" }}
           whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           viewport={{ once: true, margin: "-120px" }}
           transition={{ duration: 1, ease: EASE, delay: 0.3 }}
-          className="mt-5 text-balance text-4xl font-semibold leading-[1.12] tracking-tight text-stone-900 sm:text-6xl"
+          className="text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-stone-900 sm:text-6xl lg:text-7xl"
         >
           We are{" "}
           <span className="relative inline-block">
@@ -312,14 +306,14 @@ function ThesisSection({ reduce }: { reduce: boolean | null }) {
               aria-hidden
             >
               <defs>
-                <linearGradient id="underlineGrad" x1="0" y1="0" x2="1" y2="0">
+                <linearGradient id="underlineRethinking" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0" stopColor="#16a34a" />
                   <stop offset="1" stopColor="#14b8a6" />
                 </linearGradient>
               </defs>
               <motion.path
                 d="M6 11 C 62 4, 168 3, 234 9"
-                stroke="url(#underlineGrad)"
+                stroke="url(#underlineRethinking)"
                 strokeWidth="4.5"
                 strokeLinecap="round"
                 initial={reduce ? { pathLength: 1 } : { pathLength: 0 }}
@@ -333,15 +327,69 @@ function ThesisSection({ reduce }: { reduce: boolean | null }) {
         </motion.h2>
 
         <motion.p
-          initial={reduce ? false : { opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-120px" }}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.55 }}
-          className="mx-auto mt-10 max-w-2xl text-balance text-lg leading-8 text-stone-500"
+          initial={reduce ? false : { opacity: 0, y: 30, filter: "blur(14px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          viewport={{ once: true, margin: "-20%" }}
+          transition={{ duration: 1.2, ease: EASE }}
+          className="mt-12 text-balance text-lg font-medium leading-relaxed tracking-tight text-stone-500 sm:mt-16 sm:text-3xl lg:text-4xl"
         >
-          ConvoSatya builds human-centered AI products for conversations that
-          protect people, deepen thinking, and keep users in control.
+          . . . and the <span className="text-stone-900">best </span>part?
         </motion.p>
+
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 28, filter: "blur(10px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          viewport={{ once: true, margin: "-120px" }}
+          transition={{ duration: 1, ease: EASE, delay: 0.3 }}
+          className="mt-3"
+        >
+          <a
+            target="_blank"
+            rel="noreferrer"
+            href="https://arxiv.org/abs/2607.11707"
+            className="group relative inline-flex items-center gap-3 text-balance text-4xl font-semibold leading-[1.12] tracking-[-0.035em] sm:text-6xl lg:text-7xl"
+          >
+            <span className="relative bg-gradient-to-r from-green-600 to-teal-500 bg-clip-text text-transparent">
+              Research-based
+              <svg
+                viewBox="0 0 240 16"
+                className="absolute -bottom-2 left-0 w-full transition-transform duration-300 group-hover:scale-x-[1.03] sm:-bottom-3"
+                fill="none"
+                aria-hidden
+              >
+                <defs>
+                  <linearGradient id="underlineResearch" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stopColor="#16a34a" />
+                    <stop offset="1" stopColor="#14b8a6" />
+                  </linearGradient>
+                </defs>
+                <motion.path
+                  d="M6 11 C 62 4, 168 3, 234 9"
+                  stroke="url(#underlineResearch)"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                  initial={reduce ? { pathLength: 1 } : { pathLength: 0 }}
+                  whileInView={{ pathLength: 1 }}
+                  viewport={{ once: true, margin: "-120px" }}
+                  transition={{ duration: 1.1, ease: EASE, delay: 0.9 }}
+                />
+              </svg>
+            </span>
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5 shrink-0 text-teal-600 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 sm:h-7 sm:w-7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg>
+          </a>{" "}
+        </motion.div>
+
       </div>
     </section>
   );
