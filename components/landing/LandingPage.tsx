@@ -135,6 +135,7 @@ function HeroSection({
 
           {/* Copy */}
           <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-7 py-14 text-center sm:px-12 md:max-w-[50%] md:items-start md:pl-16 md:pr-8 md:text-left lg:pl-28 lg:pr-10 xl:pl-36">
+
             <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight text-stone-900 sm:text-6xl lg:text-[4.2rem]">
               <motion.span
                 variants={rise}
@@ -165,10 +166,10 @@ function HeroSection({
               custom={4}
               initial={reduce ? false : "hidden"}
               animate="show"
-              className="mt-7 max-w-md text-balance text-base leading-8 text-stone-600 sm:text-lg"
+              className="mt-7 max-w-lg text-balance text-base leading-8 text-stone-600 sm:text-lg"
             >
-              Billions of conversations happen every day- across families,
-              friends, work, communities, strangers, and screens.
+              Each and every one of those conversations is precious. At ConvoSatya,
+              we want to protect them and make them more meaningful.
             </motion.p>
 
             <motion.div

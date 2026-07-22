@@ -26,7 +26,10 @@ export default function DigitalSection({
   const fastY = useTransform(scrollYProgress, [0, 1], [140, -140]);
 
   return (
-    <section ref={ref} className="relative overflow-hidden px-6 py-24 sm:px-8 sm:py-32">
+    <section
+      ref={ref}
+      className="relative overflow-hidden px-6 py-20 sm:px-8 sm:py-24 lg:py-28"
+    >
       {/* ambient wash */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -37,7 +40,7 @@ export default function DigitalSection({
         aria-hidden
       />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-[1.05fr_1fr]">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.9fr_1.15fr] lg:gap-20">
         {/* Copy */}
         <div>
           <motion.h2
@@ -80,25 +83,54 @@ export default function DigitalSection({
             </p>
           </motion.div>
 
-          <motion.p
+          
+
+          <motion.div
             initial={reduce ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.28 }}
-            className="mt-8 max-w-md text-balance text-lg leading-8 text-stone-500"
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.9, ease: EASE, delay: 0.4 }}
+            className="mt-10 max-w-xl"
           >
-            Digital spaces are where we{" "}
-            <span className="font-medium text-stone-800">talk</span>,{" "}
-            <span className="font-medium text-stone-800">decide</span>,{" "}
-            <span className="font-medium text-stone-800">learn</span>,{" "}
-            <span className="font-medium text-stone-800">trust</span>, and{" "}
-            <span className="font-medium text-stone-800">create</span>.
-          </motion.p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-stone-400">
+              How conversation is evolving
+            </p>
+
+            <div className="relative mt-5 grid grid-cols-3 gap-2">
+              <div
+                aria-hidden
+                className="absolute left-[14%] right-[14%] top-5 h-px bg-gradient-to-r from-stone-200 via-teal-300 to-teal-500"
+              />
+
+              <ConversationStage
+                number="01"
+                title="In person"
+                description="Limited by place"
+              />
+
+              <ConversationStage
+                number="02"
+                title="Digital"
+                description="Available anywhere"
+                active
+              />
+
+              <ConversationStage
+                number="03"
+                title="AI-assisted"
+                description="Personalized support"
+                active
+              />
+            </div>
+          </motion.div>
         </div>
 
         {/* Parallax stack of digital surfaces — hidden on small screens
             where it would only add scroll length */}
-        <div className="relative mx-auto hidden h-[420px] w-full max-w-md sm:h-[460px] lg:block" aria-hidden>
+        <div
+          className="relative mx-auto hidden h-[500px] w-full max-w-xl lg:block"
+          aria-hidden
+        >
           {/* faint grid behind the stack */}
           <div
             className="absolute inset-0 rounded-[2rem]"
@@ -111,10 +143,39 @@ export default function DigitalSection({
             }}
           />
 
+          {/* visual flow between digital conversation surfaces */}
+          <svg
+            viewBox="0 0 560 500"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            fill="none"
+          >
+            <motion.path
+              d="M165 175 C 210 220, 330 210, 380 270"
+              stroke="rgba(20,184,166,0.25)"
+              strokeWidth="1.5"
+              strokeDasharray="5 7"
+              initial={reduce ? { pathLength: 1 } : { pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.4, ease: EASE, delay: 0.4 }}
+            />
+
+            <motion.path
+              d="M400 330 C 350 390, 270 398, 230 420"
+              stroke="rgba(20,184,166,0.32)"
+              strokeWidth="1.5"
+              strokeDasharray="5 7"
+              initial={reduce ? { pathLength: 1 } : { pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.4, ease: EASE, delay: 0.7 }}
+            />
+          </svg>
+
           {/* Card 1 — a chat thread */}
           <motion.div
             style={lite ? undefined : { y: slowY }}
-            className="absolute left-0 top-6 w-[62%] -rotate-3"
+            className="absolute left-[2%] top-5 w-[66%] -rotate-3"
           >
             <PaperCard>
               <div className="flex items-center gap-2 border-b border-stone-100 pb-2.5">
@@ -147,7 +208,7 @@ export default function DigitalSection({
           {/* Card 2 — inbox / documents */}
           <motion.div
             style={lite ? undefined : { y: midY }}
-            className="absolute right-0 top-[34%] w-[58%] rotate-2"
+            className="absolute right-[1%] top-[36%] w-[62%] rotate-2"
           >
             <PaperCard>
               {[0.9, 0.65, 0.8].map((w, i) => (
@@ -176,7 +237,7 @@ export default function DigitalSection({
           {/* Card 3 — an AI agent replying */}
           <motion.div
             style={lite ? undefined : { y: fastY }}
-            className="absolute bottom-2 left-[10%] w-[56%] -rotate-1"
+            className="absolute bottom-0 left-[6%] w-[72%] -rotate-1"
           >
             <PaperCard accent>
               <div className="flex items-center gap-2">
@@ -187,18 +248,24 @@ export default function DigitalSection({
                   AI agent
                 </span>
               </div>
-              <div className="mt-3 space-y-1.5">
-                <div className="h-1.5 w-full rounded-full bg-stone-300" />
-                <div className="h-1.5 w-[76%] rounded-full bg-stone-300" />
-                <div className="h-1.5 w-[52%] rounded-full bg-stone-200" />
-              </div>
+
+              <p className="mt-3 text-[13px] font-medium leading-5 text-stone-700">
+                Let&apos;s think through this together.
+              </p>
+
+              <p className="mt-1.5 text-[11px] leading-5 text-stone-400">
+                AI can now join digital conversations with context,
+                perspective, and personalized support.
+              </p>
+
+              
             </PaperCard>
           </motion.div>
         </div>
       </div>
 
       {/* ===== An average day, in conversation — cited comparison ===== */}
-      <div className="relative mx-auto mt-20 max-w-6xl sm:mt-24">
+      <div className="relative mx-auto mt-14 max-w-7xl sm:mt-16">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 26 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -350,6 +417,38 @@ function StatTile({
         </a>
       </p>
     </motion.div>
+  );
+}
+
+function ConversationStage({
+  number,
+  title,
+  description,
+  active = false,
+}: {
+  number: string;
+  title: string;
+  description: string;
+  active?: boolean;
+}) {
+  return (
+    <div className="relative z-10">
+      <div
+        className={`flex h-10 w-10 items-center justify-center rounded-full border text-[10px] font-semibold tracking-wider ${
+          active
+            ? "border-teal-500/30 bg-teal-50 text-teal-700"
+            : "border-stone-200 bg-[#FAF7F1] text-stone-400"
+        }`}
+      >
+        {number}
+      </div>
+
+      <p className="mt-3 text-sm font-semibold text-stone-800">{title}</p>
+
+      <p className="mt-1 max-w-[8rem] text-xs leading-5 text-stone-400">
+        {description}
+      </p>
+    </div>
   );
 }
 
