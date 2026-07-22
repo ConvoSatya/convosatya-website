@@ -102,7 +102,7 @@ function HeroSection({
       <Navbar />
 
       {/* ===== Cream editorial card ===== */}
-      <div className="flex flex-1 px-3 pb-3 pt-[4.6rem] sm:px-4 sm:pb-4 sm:pt-[5.2rem]">
+      <div className="mx-auto flex w-full max-w-[1920px] flex-1 px-3 pb-3 pt-[4.6rem] sm:px-4 sm:pb-4 sm:pt-[5.2rem]">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 18, scale: 0.992 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
