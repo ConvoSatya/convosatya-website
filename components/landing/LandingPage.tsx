@@ -71,7 +71,6 @@ export default function LandingPage() {
       <div className="relative z-10 rounded-[2rem] bg-[#FAF7F1] text-[#1C1B22] shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] sm:rounded-[3rem]">
         <ThesisSection reduce={reduce} />
         <ProductsSection reduce={reduce} />
-        <PurposeSection reduce={reduce} />
       </div>
     </div>
   );
@@ -79,8 +78,6 @@ export default function LandingPage() {
 
 /* ---------------------------------------------------------------------------
  * Hero: “The world is always talking.”
- * An editorial cream card inset on the dark frame — photo on the right,
- * copy on the left, live conversation chips floating over the image.
  * ------------------------------------------------------------------------- */
 
 function HeroSection({

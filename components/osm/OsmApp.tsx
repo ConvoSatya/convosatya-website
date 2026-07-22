@@ -272,6 +272,14 @@ const DEFAULT_OLLAMA_CLOUD_MODELS: string[] = [
   "gpt-oss:120b",
 ];
 
+const API_PROVIDER_OPTIONS: { value: Exclude<Provider, "ollama">; label: string }[] = [
+  { value: "openai", label: "OpenAI" },
+  { value: "anthropic", label: "Anthropic (Claude)" },
+  { value: "google", label: "Google (Gemini)" },
+  { value: "deepseek", label: "DeepSeek" },
+  { value: "ollama_cloud", label: "Ollama API" },
+];
+
 function getUsernameError(username: string) {
   if (!username.trim()) {
     return "Username is required.";
@@ -4676,6 +4684,11 @@ function OnboardingWizard({
   const [saveError, setSaveError] = useState("");
 
   const [mode, setMode] = useState<GenerationMode>(initial.generation_mode);
+  const [provider, setProvider] = useState<Provider>(
+    initial.generation_mode === "api" && initial.provider !== "ollama"
+      ? initial.provider
+      : "openai"
+  );
   const [modelValue, setModelValue] = useState(initial.model_name);
   const [apiKey, setApiKey] = useState("");
   const [agentCategory, setAgentCategory] = useState<AgentCategory>(
@@ -4708,9 +4721,16 @@ function OnboardingWizard({
     setApiMessage("");
   }
 
-  const models = mode === "api" ? apiModels : localModels;
+  const apiProviderModels = apiModels.filter(
+    (model) => model.provider === provider
+  );
+  const models = mode === "api" ? apiProviderModels : localModels;
   const selectedModel =
-    models.find((model) => model.value === modelValue) ?? models[0];
+    models.find(
+      (model) =>
+        model.value === modelValue &&
+        (mode === "local" || model.provider === provider)
+    ) ?? models[0];
 
   function applyModelDefaults(nextMode: GenerationMode, value: string) {
     if (nextMode === "api") {
@@ -4725,10 +4745,22 @@ function OnboardingWizard({
   function chooseMode(next: GenerationMode) {
     setMode(next);
     resetConnectionChecks();
-    const list = next === "api" ? apiModels : localModels;
+    const list = next === "api" ? apiProviderModels : localModels;
     const picked = list.find((model) => model.value === modelValue) ?? list[0];
     setModelValue(picked.value);
     applyModelDefaults(next, picked.value);
+  }
+
+  function chooseProvider(nextProvider: Provider) {
+    const list = apiModels.filter((model) => model.provider === nextProvider);
+    const picked = list[0];
+    if (!picked) return;
+
+    setProvider(nextProvider);
+    setModelValue(picked.value);
+    setApiKey("");
+    resetConnectionChecks();
+    applyModelDefaults("api", picked.value);
   }
 
   function chooseModel(value: string) {
@@ -5025,30 +5057,73 @@ function OnboardingWizard({
 
           {step === 2 && (
             <div className="onboard-models">
-              <div className="model-list">
-                {models.map((model) => {
-                  const tier =
-                    mode === "api" ? "Online" : localTier(model.value).label;
-                  return (
-                    <button
-                      type="button"
-                      key={getModelOptionKey(model)}
-                      className={
-                        model.value === modelValue
-                          ? "model-item active"
-                          : "model-item"
+              {mode === "api" ? (
+                <div className="onboard-api-selects">
+                  <div className="onboard-select-group">
+                    <label htmlFor="onboardProvider">Provider</label>
+                    <select
+                      id="onboardProvider"
+                      value={provider}
+                      onChange={(event) =>
+                        chooseProvider(event.target.value as Provider)
                       }
-                      onClick={() => chooseModel(model.value)}
                     >
-                      <span className="model-item-head">
-                        <span className="model-item-name">{model.label}</span>
-                        <span className="tier">{tier}</span>
-                      </span>
-                      <span className="model-item-desc">{model.description}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                      {API_PROVIDER_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="onboard-select-group">
+                    <label htmlFor="onboardModel">Model</label>
+                    <select
+                      id="onboardModel"
+                      value={selectedModel?.value ?? ""}
+                      onChange={(event) => chooseModel(event.target.value)}
+                    >
+                      {models.map((model) => (
+                        <option
+                          key={getModelOptionKey(model)}
+                          value={model.value}
+                        >
+                          {model.label}
+                        </option>
+                      ))}
+                    </select>
+                    {selectedModel && (
+                      <p className="field-help onboard-model-help">
+                        {selectedModel.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="model-list">
+                  {models.map((model) => {
+                    const tier = localTier(model.value).label;
+                    return (
+                      <button
+                        type="button"
+                        key={getModelOptionKey(model)}
+                        className={
+                          model.value === modelValue
+                            ? "model-item active"
+                            : "model-item"
+                        }
+                        onClick={() => chooseModel(model.value)}
+                      >
+                        <span className="model-item-head">
+                          <span className="model-item-name">{model.label}</span>
+                          <span className="tier">{tier}</span>
+                        </span>
+                        <span className="model-item-desc">{model.description}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               {mode === "api" ? (
                 <div className="onboard-key">

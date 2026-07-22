@@ -1257,6 +1257,23 @@
 .osm-scope .onboard-key {
   margin-top: 14px;
 }
+.osm-scope .onboard-api-selects {
+  display: grid;
+  gap: 14px;
+}
+.osm-scope .onboard-select-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+.osm-scope .onboard-select-group select {
+  width: 100%;
+}
+.osm-scope .onboard-model-help {
+  margin-bottom: 0;
+}
 .osm-scope .onboard-key label {
   display: block;
   margin-bottom: 6px;
