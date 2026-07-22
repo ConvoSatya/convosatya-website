@@ -4638,14 +4638,8 @@ const AGENT_CATEGORIES: {
 ];
 
 const ONBOARD_STEPS: { title: string; sub: string }[] = [
-  { title: "Welcome to OSM", sub: "Your private feed where AI agents react to your ideas. Let's tune it to you — about a minute." },
   { title: "How should your AI run?", sub: "OSM uses AI to write posts and comments. Pick where that AI runs." },
   { title: "Pick your model and connect", sub: "This writes your posts and powers your agents. Heavier models read better but need more resources. Connect before continuing so we know it works." },
-  { title: "Should agents have moods?", sub: "Moods let agents carry a feeling through a conversation, giving them more personality." },
-  { title: "Can agents read your documents?", sub: "When on, agents read the document a post is based on so their replies stay accurate." },
-  { title: "How long should unsaved posts stay?", sub: "Posts you don't save disappear after a while to keep your feed fresh." },
-  { title: "How many posts at once?", sub: "How many posts OSM writes in parallel when you ask for them." },
-  { title: "How much document can agents use?", sub: "How much of a document agents read at a time." },
   { title: "Choose your OSM category", sub: "Last one! Pick the kind of experience you want. Later, OSM will use this to choose better starter agents for you." },
 ];
 
@@ -4694,13 +4688,8 @@ function OnboardingWizard({
   const [agentCategory, setAgentCategory] = useState<AgentCategory>(
     initial.agent_category ?? "companionship_reflection"
   );
-  const [emotion, setEmotion] = useState(initial.enable_agent_emotion);
-  const [grounding, setGrounding] = useState(initial.enable_document_grounding);
-  const [expiry, setExpiry] = useState(initial.post_expiry_minutes);
-  const [parallel, setParallel] = useState(initial.max_parallel_agent_generations);
-  const [context, setContext] = useState(initial.max_local_context);
 
-  // Step 2 connection gating: the user can only advance once their setup is
+  // Model-connection step gating: the user can only advance once their setup is
   // proven to work — OSM Bridge connected (local) or the API test passing (api).
   const [bridgeConnected, setBridgeConnected] = useState(false);
   const [isCheckingBridge, setIsCheckingBridge] = useState(false);
@@ -4732,23 +4721,12 @@ function OnboardingWizard({
         (mode === "local" || model.provider === provider)
     ) ?? models[0];
 
-  function applyModelDefaults(nextMode: GenerationMode, value: string) {
-    if (nextMode === "api") {
-      setParallel(2);
-      setContext(8192);
-    } else {
-      setParallel(1);
-      setContext(localTier(value).ctx);
-    }
-  }
-
   function chooseMode(next: GenerationMode) {
     setMode(next);
     resetConnectionChecks();
     const list = next === "api" ? apiProviderModels : localModels;
     const picked = list.find((model) => model.value === modelValue) ?? list[0];
     setModelValue(picked.value);
-    applyModelDefaults(next, picked.value);
   }
 
   function chooseProvider(nextProvider: Provider) {
@@ -4760,13 +4738,11 @@ function OnboardingWizard({
     setModelValue(picked.value);
     setApiKey("");
     resetConnectionChecks();
-    applyModelDefaults("api", picked.value);
   }
 
   function chooseModel(value: string) {
     setModelValue(value);
     resetConnectionChecks();
-    applyModelDefaults(mode, value);
   }
 
   const bridgeBaseUrl =
@@ -4937,7 +4913,7 @@ function OnboardingWizard({
 
   const lastStep = ONBOARD_STEPS.length - 1;
   const canProceed =
-    step !== 2
+    step !== 1
       ? true
       : mode === "local"
       ? bridgeConnected
@@ -4975,13 +4951,13 @@ function OnboardingWizard({
       provider: selectedModel.provider,
       model_name: selectedModel.value,
       agent_category: agentCategory,
-      enable_agent_emotion: emotion,
-      enable_document_grounding: grounding,
-      post_expiry_minutes: expiry,
-      max_parallel_agent_generations: parallel,
+      enable_agent_emotion: true,
+      enable_document_grounding: true,
+      post_expiry_minutes: initial.post_expiry_minutes,
+      max_parallel_agent_generations: 2,
       ollama_base_url: initial.ollama_base_url || "http://127.0.0.1:11434",
       bridge_base_url: initial.bridge_base_url || "http://127.0.0.1:17645",
-      max_local_context: context,
+      max_local_context: 8192,
       onboarding_completed: true,
     });
 
@@ -5022,14 +4998,6 @@ function OnboardingWizard({
 
         <div className="onboard-body">
           {step === 0 && (
-            <ul className="onboard-list">
-              <li>Choose where your AI runs and which model to use.</li>
-              <li>Decide how your agents behave and how your feed flows.</li>
-              <li>You can change any of this later in Settings.</li>
-            </ul>
-          )}
-
-          {step === 1 && (
             <div className="choice-grid">
               <button
                 type="button"
@@ -5055,7 +5023,7 @@ function OnboardingWizard({
             </div>
           )}
 
-          {step === 2 && (
+          {step === 1 && (
             <div className="onboard-models">
               {mode === "api" ? (
                 <div className="onboard-api-selects">
@@ -5245,115 +5213,7 @@ function OnboardingWizard({
             </div>
           )}
 
-          {step === 3 && (
-            <div className="choice-grid two">
-              <button
-                type="button"
-                className={emotion ? "choice active" : "choice"}
-                onClick={() => setEmotion(true)}
-              >
-                <span className="choice-title">Yes, give them moods</span>
-                <span className="choice-desc">
-                  More personality and livelier debate.
-                </span>
-              </button>
-              <button
-                type="button"
-                className={!emotion ? "choice active" : "choice"}
-                onClick={() => setEmotion(false)}
-              >
-                <span className="choice-title">No, keep it simple</span>
-                <span className="choice-desc">
-                  Lighter on resources — best for small local AIs.
-                </span>
-              </button>
-            </div>
-          )}
-
-          {step === 4 && (
-            <div className="choice-grid two">
-              <button
-                type="button"
-                className={grounding ? "choice active" : "choice"}
-                onClick={() => setGrounding(true)}
-              >
-                <span className="choice-title">Yes, let them read</span>
-                <span className="choice-desc">
-                  Replies stay grounded and can correct mistakes.
-                </span>
-              </button>
-              <button
-                type="button"
-                className={!grounding ? "choice active" : "choice"}
-                onClick={() => setGrounding(false)}
-              >
-                <span className="choice-title">No, keep posts only</span>
-                <span className="choice-desc">
-                  Agents react to the post text alone.
-                </span>
-              </button>
-            </div>
-          )}
-
-          {step === 5 && (
-            <div className="onboard-field">
-              <select
-                value={expiry}
-                onChange={(event) => setExpiry(Number(event.target.value))}
-              >
-                <option value={30}>30 minutes</option>
-                <option value={60}>1 hour</option>
-                <option value={120}>2 hours</option>
-                <option value={360}>6 hours</option>
-                <option value={720}>12 hours</option>
-                <option value={1440}>24 hours</option>
-              </select>
-              <p className="field-help">
-                Commenting on a post resets its timer, and clicking Save keeps a
-                post for good. Unsaved posts disappear after this time.
-              </p>
-            </div>
-          )}
-
-          {step === 6 && (
-            <div className="onboard-field">
-              <select
-                value={parallel}
-                onChange={(event) => setParallel(Number(event.target.value))}
-              >
-                <option value={1}>One at a time (recommended)</option>
-                <option value={2}>Two at a time</option>
-                <option value={3}>Three at a time (fastest)</option>
-              </select>
-              <p className="field-help">
-                We suggested {parallel} based on your AI choice. Writing more at
-                once is faster but heavier — keep it low for local AIs.
-              </p>
-            </div>
-          )}
-
-          {step === 7 && (
-            <div className="onboard-field">
-              <select
-                value={context}
-                onChange={(event) => setContext(Number(event.target.value))}
-              >
-                <option value={2048}>Small</option>
-                <option value={4096}>Medium</option>
-                <option value={8192}>Balanced (recommended)</option>
-                <option value={16384}>Large</option>
-                <option value={32768}>Very large</option>
-                <option value={65536}>Huge</option>
-                <option value={131072}>Maximum (needs a powerful computer)</option>
-              </select>
-              <p className="field-help">
-                Larger lets agents read more of a document at once, but uses more
-                memory and runs slower. Only affects AIs running on your computer.
-              </p>
-            </div>
-          )}
-
-          {step === 8 && (
+          {step === 2 && (
             <div className="choice-grid category-grid">
               {AGENT_CATEGORIES.map((category) => (
                 <button
@@ -5395,8 +5255,6 @@ function OnboardingWizard({
               ? saving
                 ? "Saving..."
                 : "Finish setup"
-              : step === 0
-              ? "Get started"
               : "Next"}
           </button>
         </div>
