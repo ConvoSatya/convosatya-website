@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/faq`,
-      lastModified: new Date()
+      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
