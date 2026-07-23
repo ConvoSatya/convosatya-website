@@ -997,7 +997,7 @@
     transition: transform 0.28s ease;
     z-index: 50;
     border-right: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow: 0 0 60px rgba(60, 30, 30, 0.4);
+    box-shadow: 18px 0 50px rgba(0, 0, 0, 0.55);
     background: rgba(252, 246, 240, 0.97);
     backdrop-filter: blur(16px);
   }
@@ -2497,8 +2497,14 @@
   border-bottom-color: rgba(255, 255, 255, 0.07);
 }
 
+/* No dimming while the mobile drawer is closed */
 .osm-scope .sidebar-backdrop {
-  background: rgba(5, 3, 9, 0.7);
+  background: transparent;
+}
+
+/* Darken the page only while the drawer is open */
+.osm-scope .sidebar-backdrop.open {
+  background: rgba(0, 0, 0, 0.62);
 }
 
 .osm-scope .osm-loading-text {

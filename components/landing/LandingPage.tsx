@@ -12,7 +12,6 @@ import {
 import { EASE } from "./chrome";
 import DigitalSection from "./DigitalSection";
 import ProductsSection from "./ProductsSection";
-import PurposeSection from "./PurposeSection";
 
 const ASSET = "/convosatya-landing-assets";
 
@@ -351,7 +350,7 @@ function ThesisSection({ reduce }: { reduce: boolean | null }) {
               Research-based
               <svg
                 viewBox="0 0 240 16"
-                className="absolute -bottom-2 left-0 w-full transition-transform duration-300 group-hover:scale-x-[1.03] sm:-bottom-3"
+                className="absolute -bottom-4 left-0 w-full transition-transform duration-300 group-hover:scale-x-[1.03] sm:-bottom-5"
                 fill="none"
                 aria-hidden
               >
