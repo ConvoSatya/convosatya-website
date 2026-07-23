@@ -272,12 +272,15 @@ const DEFAULT_OLLAMA_CLOUD_MODELS: string[] = [
   "gpt-oss:120b",
 ];
 
-const API_PROVIDER_OPTIONS: { value: Exclude<Provider, "ollama">; label: string }[] = [
+const API_PROVIDER_OPTIONS: {
+  value: Exclude<Provider, "ollama">;
+  label: string;
+}[] = [
+  { value: "google", label: "Google (Gemini)" },
+  { value: "ollama_cloud", label: "Ollama API" },
   { value: "openai", label: "OpenAI" },
   { value: "anthropic", label: "Anthropic (Claude)" },
-  { value: "google", label: "Google (Gemini)" },
   { value: "deepseek", label: "DeepSeek" },
-  { value: "ollama_cloud", label: "Ollama API" },
 ];
 
 function getUsernameError(username: string) {
@@ -4684,7 +4687,7 @@ function OnboardingWizard({
   const [provider, setProvider] = useState<Provider>(
     initial.generation_mode === "api" && initial.provider !== "ollama"
       ? initial.provider
-      : "openai"
+      : "google"
   );
   const [modelValue, setModelValue] = useState(initial.model_name);
   const [apiKey, setApiKey] = useState("");
@@ -4736,7 +4739,7 @@ function OnboardingWizard({
       const preferredProvider: Provider =
         initial.generation_mode === "api" && initial.provider !== "ollama"
           ? initial.provider
-          : "openai";
+          : "google";
 
       const firstOnlineModel = apiModels.find(
         (model) => model.provider === preferredProvider
