@@ -4674,10 +4674,13 @@ function OnboardingWizard({
   ];
 
   const [step, setStep] = useState(0);
+  const [isPhone, setIsPhone] = useState(false);
+  const [deviceChecked, setDeviceChecked] = useState(false);
+
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
-  const [mode, setMode] = useState<GenerationMode>(initial.generation_mode);
+  const [mode, setMode] = useState<GenerationMode>("api");
   const [provider, setProvider] = useState<Provider>(
     initial.generation_mode === "api" && initial.provider !== "ollama"
       ? initial.provider
@@ -4720,6 +4723,48 @@ function OnboardingWizard({
         model.value === modelValue &&
         (mode === "local" || model.provider === provider)
     ) ?? models[0];
+
+  useEffect(() => {
+    const phoneQuery = window.matchMedia("(max-width: 760px)");
+    const phone = phoneQuery.matches;
+
+    setIsPhone(phone);
+
+    if (phone) {
+      // Local Ollama is not practical on a phone, so mobile onboarding begins
+      // with the sensible default: an online AI provider.
+      const preferredProvider: Provider =
+        initial.generation_mode === "api" && initial.provider !== "ollama"
+          ? initial.provider
+          : "openai";
+
+      const firstOnlineModel = apiModels.find(
+        (model) => model.provider === preferredProvider
+      );
+
+      setMode("api");
+      setProvider(preferredProvider);
+
+      if (firstOnlineModel) {
+        setModelValue(firstOnlineModel.value);
+      }
+
+      setBridgeConnected(false);
+      setBridgeStatus("");
+      setBridgeMessage("");
+      setApiVerified(false);
+      setApiStatus("");
+      setApiMessage("");
+
+      // Step 0 is the desktop-only local-vs-online choice.
+      setStep(1);
+    }
+
+    setDeviceChecked(true);
+
+    // This should run only once when onboarding first loads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function chooseMode(next: GenerationMode) {
     setMode(next);
@@ -4912,6 +4957,18 @@ function OnboardingWizard({
   }
 
   const lastStep = ONBOARD_STEPS.length - 1;
+
+  /*
+  * Desktop sees all three onboarding steps.
+  * Phones skip the first local-vs-online choice.
+  */
+  const visibleOnboardingSteps = isPhone
+    ? ONBOARD_STEPS.slice(1)
+    : ONBOARD_STEPS;
+
+  const visibleStepIndex = isPhone ? step - 1 : step;
+  const isFirstVisibleStep = visibleStepIndex === 0;
+
   const canProceed =
     step !== 1
       ? true
@@ -4981,14 +5038,25 @@ function OnboardingWizard({
 
   const header = ONBOARD_STEPS[step];
 
+  if (!deviceChecked) {
+    return (
+      <div className="osm-onboard">
+        <div className="onboard-card">
+          <div className="osm-spinner" aria-hidden="true" />
+          <p className="onboard-sub">Preparing your OSM setup…</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="osm-onboard">
       <div className="onboard-card">
         <div className="onboard-progress">
-          {ONBOARD_STEPS.map((_, index) => (
+          {visibleOnboardingSteps.map((_, index) => (
             <span
               key={index}
-              className={index <= step ? "dot active" : "dot"}
+              className={index <= visibleStepIndex ? "dot active" : "dot"}
             />
           ))}
         </div>
@@ -4997,7 +5065,7 @@ function OnboardingWizard({
         <p className="onboard-sub">{header.sub}</p>
 
         <div className="onboard-body">
-          {step === 0 && (
+          {step === 0 && !isPhone && (
             <div className="choice-grid">
               <button
                 type="button"
@@ -5025,6 +5093,12 @@ function OnboardingWizard({
 
           {step === 1 && (
             <div className="onboard-models">
+              {isPhone && (
+                <p className="field-help" style={{ marginTop: 0, marginBottom: "14px" }}>
+                  Online AI has been selected for this phone. You can switch to local AI
+                  later from Settings when using OSM on a computer.
+                </p>
+              )}
               {mode === "api" ? (
                 <div className="onboard-api-selects">
                   <div className="onboard-select-group">
@@ -5238,7 +5312,7 @@ function OnboardingWizard({
         )}
 
         <div className="onboard-nav">
-          {step > 0 ? (
+          {!isFirstVisibleStep ? (
             <button
               type="button"
               className="secondary-button"
