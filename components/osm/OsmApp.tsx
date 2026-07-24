@@ -5097,10 +5097,25 @@ function OnboardingWizard({
           {step === 1 && (
             <div className="onboard-models">
               {isPhone && (
-                <p className="field-help" style={{ marginTop: 0, marginBottom: "14px" }}>
-                  Online AI has been selected for this phone. You can switch to local AI
-                  later from Settings when using OSM on a computer.
-                </p>
+                <>
+                  <p className="field-help onboard-api-guide">
+                    <a
+                      href="/blog/create-gemini-api-key"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      How to get a free API key
+                      <span aria-hidden="true"> ↗</span>
+                    </a>
+                  </p>
+                  <p
+                    className="field-help"
+                    style={{ marginTop: 0, marginBottom: "14px" }}
+                  >
+                    Online AI has been selected for this phone. You can switch to local AI
+                    later from Settings when using OSM on a computer.
+                  </p>
+                </>
               )}
               {mode === "api" ? (
                 <div className="onboard-api-selects">

@@ -1261,6 +1261,20 @@
   display: grid;
   gap: 14px;
 }
+.osm-scope .onboard-api-guide {
+  margin: 0 0 10px;
+}
+.osm-scope .onboard-api-guide a {
+  color: #f4b183;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(244, 177, 131, 0.45);
+  text-underline-offset: 3px;
+}
+.osm-scope .onboard-api-guide a:hover {
+  color: #f8c7a5;
+  text-decoration-color: currentColor;
+}
 .osm-scope .onboard-select-group label {
   display: block;
   margin-bottom: 6px;
