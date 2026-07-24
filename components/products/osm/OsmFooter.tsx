@@ -9,6 +9,12 @@ export default function OsmFooter() {
       {/* legal links */}
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
         <Link
+          href="/blog"
+          className="text-[13px] text-white/45 no-underline transition-colors hover:text-white/75"
+        >
+          Guide
+        </Link>
+        <Link
           href="/faq"
           className="text-[13px] text-white/45 no-underline transition-colors hover:text-white/75"
         >
