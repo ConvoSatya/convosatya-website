@@ -64,7 +64,7 @@ const websiteSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "FAUST - AI Scam Detection | ConvoSatya",
+  title: "FAUST | AI Scam Detection",
   description:
     "FAUST is ConvoSatya's AI-powered conversational scam detection product that helps identify phishing, impersonation, and social engineering attacks across multi-turn conversations.",
   keywords: [
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
     "social engineering detection",
   ],
   openGraph: {
-    title: "FAUST - AI Scam Detection | ConvoSatya",
+    title: "FAUST | AI Scam Detection",
     description:
       "FAUST by ConvoSatya helps detect conversational scams, phishing, impersonation, and fraud using AI-powered multi-turn analysis.",
     url: "https://www.convosatya.com/products/faust",

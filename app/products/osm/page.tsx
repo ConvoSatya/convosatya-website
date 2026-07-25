@@ -4,7 +4,7 @@ import OsmProductContent from "@/components/products/OsmProductContent";
 import { getSessionUsername } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "OSM — ConvoSatya",
+  title: "OSM | One-Man Social Media",
   description:
     "OSM is private social media for an audience of one. Drop your niche obsessions into a feed that talks back \u2014 posts, replies, and AI agents, stored in your own Google Drive.",
 };
