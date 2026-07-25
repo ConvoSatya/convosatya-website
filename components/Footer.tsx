@@ -22,6 +22,7 @@ export default function Footer() {
     <footer
       id="contact"
       className="relative overflow-hidden border-t border-white/[0.06] bg-[#03050A]"
+      style={{ maxWidth: "100vw" }}
     >
       {/* subtle navy tint, no teal glow */}
       <div
@@ -34,7 +35,7 @@ export default function Footer() {
       />
 
       {/* ===== Columns ===== */}
-      <div className="relative mx-auto grid max-w-[1150px] grid-cols-1 gap-x-8 gap-y-10 px-6 py-11 sm:grid-cols-2 lg:grid-cols-[1.15fr_1fr_1fr_1fr]">
+      <div className="relative mx-auto grid max-w-[1150px] grid-cols-1 gap-x-8 gap-y-10 px-6 py-11 sm:grid-cols-2 lg:grid-cols-[1.15fr_0.85fr_0.85fr_0.85fr_0.5fr]">
         {/* Brand */}
         <div>
           <Link
@@ -65,7 +66,7 @@ export default function Footer() {
         {/* Products */}
         <div>
           <h4 className={columnHeadingClasses}>Products</h4>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3.5">
             <Link href="/products/faust" className={navLinkClasses}>
               FAUST
             </Link>
@@ -78,7 +79,7 @@ export default function Footer() {
         {/* Company */}
         <div>
           <h4 className={columnHeadingClasses}>Company</h4>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3.5">
             <Link href="/team" className={navLinkClasses}>
               Team
             </Link>
@@ -88,13 +89,21 @@ export default function Footer() {
             <Link href="/contact" className={navLinkClasses}>
               Contact
             </Link>
+            <a
+              href="https://arxiv.org/abs/2607.11707"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={navLinkClasses}
+            >
+              Research
+            </a>
           </div>
         </div>
 
         {/* Connect */}
         <div>
           <h4 className={columnHeadingClasses}>Connect</h4>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3.5">
             <a
               href="https://www.instagram.com/convosatya.ai/"
               target="_blank"
@@ -117,10 +126,57 @@ export default function Footer() {
               rel="noopener noreferrer"
               className={navLinkClasses}
             >
-              X
+              X/Twitter
             </a>
             <a href="mailto:support@convosatya.com" className={navLinkClasses}>
               support@convosatya.com
+            </a>
+          </div>
+        </div>
+
+        {/* Part of — right-aligned only on the wide desktop row (lg+), where
+            it lines the logos' right edge up with "Cookie Policy" in the
+            bottom bar below. On phones/tablets everything stacks full-width,
+            so it stays left-aligned like every other section instead of
+            being the only block shoved to the right edge. */}
+        <div className="flex flex-col items-start lg:items-end">
+          <h4 className={columnHeadingClasses}>Part of</h4>
+          <div className="flex flex-col items-start gap-3 lg:items-end">
+            <Image
+              src="/nvidia.png"
+              alt="NVIDIA Inception Program"
+              width={501}
+              height={217}
+              className="h-12 w-auto"
+            />
+            <a
+              href="https://startups.aws.com/showcase/startup-details/b4af80c2-d21f-4762-9d5b-612733592079"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="ConvoSatya on AWS Startups"
+              className="opacity-90 transition-opacity hover:opacity-100"
+            >
+              {/* Two clipped copies: white "aws" wordmark on top, original
+                  orange smile on the bottom, so the logo reads on dark. */}
+              <span className="relative inline-block h-[36px] w-[54px]">
+                <Image
+                  src="/convosatya-landing-assets/aws.png"
+                  alt="AWS Startups"
+                  fill
+                  sizes="54px"
+                  className="object-contain brightness-0 invert"
+                  style={{ clipPath: "inset(0 0 41% 0)" }}
+                />
+                <Image
+                  src="/convosatya-landing-assets/aws.png"
+                  alt=""
+                  aria-hidden
+                  fill
+                  sizes="54px"
+                  className="object-contain"
+                  style={{ clipPath: "inset(59% 0 0 0)" }}
+                />
+              </span>
             </a>
           </div>
         </div>

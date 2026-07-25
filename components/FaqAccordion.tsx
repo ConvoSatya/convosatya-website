@@ -38,14 +38,14 @@ export default function FaqAccordion({ faqs }: { faqs: Faq[] }) {
     "flex w-full items-center justify-between gap-4 px-4 py-2.5 text-left";
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1">
       {faqs.map((faq, index) => {
         const hasAnswer = Boolean(faq.answer);
         const isOpen = hasAnswer && openIndex === index;
 
         const label = (
           <span
-            className={`text-[13.5px] font-semibold leading-5 transition-colors duration-200 ${
+            className={`text-[15px] font-semibold leading-6 transition-colors duration-200 ${
               isOpen ? "text-[#2EC4B6]" : "text-white"
             }`}
           >
@@ -88,7 +88,7 @@ export default function FaqAccordion({ faqs }: { faqs: Faq[] }) {
                 }`}
               >
                 <div className="overflow-hidden">
-                  <p className="px-4 pb-2.5 text-[13px] leading-5 text-white/65">
+                  <p className="px-4 pb-2.5 text-[14px] leading-6 text-white/65">
                     {faq.answer}
                   </p>
                 </div>

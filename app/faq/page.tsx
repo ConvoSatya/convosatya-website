@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import FaqAccordion from "@/components/FaqAccordion";
+import FaqSections from "@/components/FaqSections";
 
 export const metadata: Metadata = {
   title: "FAQ | ConvoSatya",
@@ -124,7 +124,7 @@ export default function FAQPage() {
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-black text-white">
+      <main className="min-h-screen overflow-x-hidden bg-black text-white">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -132,67 +132,38 @@ export default function FAQPage() {
           }}
         />
 
-        <section
-          style={{
-            padding: "76px 16px 18px",
-            background: `
-              radial-gradient(600px at 70% 22%, rgba(0, 120, 255, 0.18), transparent),
-              radial-gradient(420px at 22% 58%, rgba(0, 200, 150, 0.12), transparent),
-              linear-gradient(to bottom, transparent, rgba(0,0,0,0.82), #000000)`,
-          }}
-        >
+        <section style={{ padding: "76px 16px 10px" }}>
           <div className="mx-auto w-full max-w-6xl">
             <div className="mx-auto max-w-2xl text-center">
-              <div className="mb-3 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-3.5 py-1 text-[12px] font-medium text-[#2EC4B6]">
+              <div className="mb-2 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-3.5 py-1 text-[12px] font-medium text-[#2EC4B6]">
                 FAQ
               </div>
 
-              <h1 className="text-[24px] font-bold leading-[1.1] tracking-[-0.02em] text-white sm:text-[30px] md:text-[34px]">
+              <h1 className="text-[22px] font-bold leading-[1.1] tracking-[-0.02em] text-white sm:text-[27px] md:text-[30px]">
                 Frequently asked questions
               </h1>
 
-              <p className="mx-auto mt-2 max-w-xl text-[13.5px] leading-5 text-white/60 sm:text-[14px]">
+              <p className="mx-auto mt-1.5 max-w-xl text-[13.5px] leading-5 text-white/60 sm:text-[14px]">
                 Want to know about our products, privacy and getting started?
               </p>
             </div>
           </div>
         </section>
 
-        <section style={{ padding: "0 16px 16px" }}>
+        <section style={{ padding: "0 16px 12px" }}>
           <div className="mx-auto w-full max-w-6xl">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {/* FAUST — fully designed (left on desktop, first on mobile) */}
-              <div>
-                <div className="mb-2.5">
-                  <div className="flex min-h-7 items-center">
-                    <h2 className="text-[19px] font-bold tracking-[-0.01em] text-white">
-                      FAUST
-                    </h2>
-                  </div>
-                  <p className="mt-1 text-[12.5px] leading-5 text-white/55">
-                    To keep you safe from online scams.
-                  </p>
-                </div>
-
-                <FaqAccordion faqs={faqs} />
-              </div>
-
-              {/* OSM — questions only; answers added in the next step */}
-              <div>
-                <div className="mb-2.5">
-                  <div className="flex min-h-7 items-center">
-                    <h2 className="text-[19px] font-bold tracking-[-0.01em] text-white">
-                      OSM
-                    </h2>
-                  </div>
-                  <p className="mt-1 text-[12.5px] leading-5 text-white/55">
-                    Spend your time more meaningfully online.
-                  </p>
-                </div>
-
-                <FaqAccordion faqs={osmFaqs} />
-              </div>
-            </div>
+            <FaqSections
+              faust={{
+                title: "FAUST",
+                subtitle: "To keep you safe from online scams.",
+                faqs,
+              }}
+              osm={{
+                title: "OSM",
+                subtitle: "Spend your time more meaningfully online.",
+                faqs: osmFaqs,
+              }}
+            />
           </div>
         </section>
       </main>
