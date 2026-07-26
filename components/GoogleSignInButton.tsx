@@ -84,11 +84,17 @@ export default function GoogleSignInButton({
   next = "/",
   label = "Continue with Google",
   oneTap = true,
+  minWidth = 200,
 }: {
   next?: string;
   label?: string;
   /** Also fire the One Tap auto-prompt. */
   oneTap?: boolean;
+  /** Floor for the rendered GIS button's width in px. Default (200) matches
+   *  every existing caller's behavior exactly — pass a smaller value (e.g.
+   *  185) only when the wrapping container is intentionally narrower, so a
+   *  more compact button can render below the usual 200px floor. */
+  minWidth?: number;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [mode, setMode] = useState<"loading" | "gis" | "fallback">(
@@ -138,7 +144,7 @@ export default function GoogleSignInButton({
           auto_select: false,
           cancel_on_tap_outside: true,
         });
-        const width = Math.min(Math.max(el.clientWidth || 320, 200), 400);
+        const width = Math.min(Math.max(el.clientWidth || 320, minWidth), 400);
         id.renderButton(el, {
           type: "standard",
           theme: "outline",
