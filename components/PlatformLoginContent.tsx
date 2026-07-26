@@ -105,7 +105,7 @@ export default function PlatformLoginContent() {
               onClick={() => window.dispatchEvent(new CustomEvent("open-access-modal"))}
               className="mt-4 inline-block px-8 py-2 rounded-full border border-[#2EC4B6] text-[#2EC4B6] hover:bg-[#2EC4B6]/10 transition-all font-semibold text-[14px]"
             >
-              Request Early Platform Access
+              Request access
             </button>
 
             <p className="text-white/50 text-[11px] mt-5 tracking-wide italic">

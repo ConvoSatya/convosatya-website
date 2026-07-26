@@ -81,78 +81,84 @@ export default function RequestAccessModal() {
       />
       
       {/* Modal Content */}
-      <div className="relative w-full max-w-md bg-[#0A0A0A] border border-white/10 rounded-2xl p-8 shadow-2xl animate-in zoom-in-95 duration-300">
-        <button 
+      <div className="relative w-full max-w-[22.5rem] rounded-[26px] bg-gradient-to-b from-white/15 via-white/5 to-transparent p-px animate-in zoom-in-95 duration-300">
+      <div className="rounded-[25px] bg-[#17161d]/95 px-6 py-10 text-center shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+        <button
           onClick={closeModal}
-          className="absolute top-4 right-4 p-2 text-white/50 hover:text-white transition-colors"
+          aria-label="Close"
+          className="absolute right-4 top-4 cursor-pointer p-1.5 text-white/40 transition-colors hover:text-white"
         >
-          <X size={20} />
+          <X size={18} />
         </button>
 
         {isSuccess ? (
-          <div className="text-center py-8">
-            <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+          <>
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10">
+              <svg className="h-7 w-7 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-white mb-3">Thanks — your request has been received.</h2>
-            <p className="text-white/60">We’ll get back to you shortly. We’re onboarding early users gradually.</p>
-            <button 
-              onClick={closeModal}
-              className="mt-8 px-6 py-2 rounded-full bg-white/5 text-white hover:bg-white/10 transition-colors"
-            >
-              Close
-            </button>
-          </div>
+            <h2 className="mt-5 text-[26px] font-bold tracking-[-0.02em] text-white">
+              Request sent
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-white/60">
+              We&apos;ll email you soon.
+            </p>
+          </>
         ) : (
           <>
-            <h2 className="text-2xl font-bold text-white mb-6">Request Early Access to ConvoSatya</h2>
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="block text-sm font-medium text-white/70 mb-2">Full Name</label>
-                <input
-                  required
-                  type="text"
-                  placeholder="Your name"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-green-500/50 transition-colors"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-white/70 mb-2">Work Email</label>
-                <input
-                  required
-                  type="email"
-                  placeholder="name@company.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-green-500/50 transition-colors"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-white/70 mb-2">Use Case (Optional)</label>
-                <textarea
-                  placeholder="How do you plan to use ConvoSatya?"
-                  value={formData.useCase}
-                  onChange={(e) => setFormData({ ...formData, useCase: e.target.value })}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/30 focus:outline-none focus:border-green-500/50 transition-colors h-24 resize-none"
-                />
-              </div>
+            <h2 className="text-[26px] font-bold tracking-[-0.02em] text-white">
+              Request access
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-white/60">
+              We&apos;ll email you when you&apos;re approved.
+            </p>
 
-              {error && <p className="text-red-500 text-sm">{error}</p>}
+            <form onSubmit={handleSubmit} className="mt-7 space-y-3 text-left">
+              <input
+                required
+                type="text"
+                aria-label="Name"
+                placeholder="Your name"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-[#2EC4B6]/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#2EC4B6]/10"
+              />
+              <input
+                required
+                type="email"
+                aria-label="Email"
+                placeholder="Your email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-[#2EC4B6]/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#2EC4B6]/10"
+              />
+              <input
+                type="text"
+                aria-label="Use case (optional)"
+                placeholder="What will you use it for? (optional)"
+                value={formData.useCase}
+                onChange={(e) => setFormData({ ...formData, useCase: e.target.value })}
+                className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-[#2EC4B6]/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-[#2EC4B6]/10"
+              />
+
+              {error && (
+                <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-2.5 text-xs leading-5 text-red-100">
+                  {error}
+                </div>
+              )}
 
               <button
                 disabled={isSubmitting}
                 type="submit"
-                className="w-full py-4 rounded-xl bg-green-500 hover:bg-green-400 text-white font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-1 w-full cursor-pointer rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 shadow-[0_10px_30px_-8px_rgba(255,255,255,0.25)] transition hover:-translate-y-0.5 hover:bg-slate-100 hover:shadow-[0_14px_36px_-8px_rgba(255,255,255,0.3)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSubmitting ? "Sending..." : "Submit Request"}
+                {isSubmitting ? "Sending..." : "Request access"}
               </button>
             </form>
           </>
         )}
+      </div>
       </div>
     </div>
   );

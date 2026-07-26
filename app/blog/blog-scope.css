@@ -1,0 +1,711 @@
+/* OSM Guides blog theme. Everything is scoped under .blog-scope so it cannot
+   leak into the rest of the ConvoSatya site. Deep black/plum background with
+   the warm OSM orange accent (--amber matches the OSM setup wizard). */
+
+.blog-scope {
+  --bg: #0d0910;
+  --card: #17111c;
+  --card-2: #1c1522;
+  --ink: #f6f1ea;
+  --ink-soft: #c3b4bf;
+  --ink-faint: #9a8a95;
+  --amber: #f08040;
+  --amber-deep: #d9652f;
+  --amber-soft: rgba(240, 128, 64, 0.12);
+  --line: rgba(246, 241, 234, 0.09);
+  --line-strong: rgba(240, 128, 64, 0.28);
+  --danger: #e88a6d;
+  --danger-soft: rgba(230, 106, 88, 0.1);
+  --ok: #9cbf7c;
+  --ok-soft: rgba(134, 166, 103, 0.1);
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image: radial-gradient(
+      900px 520px at 14% -12%,
+      rgba(94, 42, 74, 0.38),
+      transparent 60%
+    ),
+    radial-gradient(
+      760px 520px at 100% -6%,
+      rgba(240, 128, 64, 0.08),
+      transparent 55%
+    );
+  background-attachment: fixed;
+  font-family: var(--font-geist-sans), -apple-system, "Segoe UI", system-ui,
+    Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.blog-scope * {
+  box-sizing: border-box;
+}
+
+/* Nothing may push the page wider than the viewport. */
+.blog-scope img,
+.blog-scope svg,
+.blog-scope iframe {
+  max-width: 100%;
+}
+
+.blog-scope p,
+.blog-scope li,
+.blog-scope h1,
+.blog-scope h2,
+.blog-scope h3 {
+  overflow-wrap: break-word;
+}
+
+.blog-scope h1,
+.blog-scope h2,
+.blog-scope h3 {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+/* ---------- Layout ---------- */
+
+.blog-topbar {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 22px) clamp(18px, 5vw, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+
+.blog-topbar__sep {
+  color: var(--ink-faint);
+  opacity: 0.6;
+  font-size: 15px;
+  user-select: none;
+}
+
+.blog-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: Georgia, "Iowan Old Style", serif;
+  font-size: clamp(16px, 4vw, 18px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.blog-wordmark span {
+  color: var(--amber);
+}
+
+.blog-topbar a.blog-toplink {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.18s ease;
+}
+
+.blog-topbar a.blog-toplink:hover {
+  color: var(--ink);
+}
+
+.blog-wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 28px) clamp(18px, 5vw, 24px) clamp(28px, 5vw, 40px);
+}
+
+.blog-wrap.blog-wrap--narrow {
+  max-width: 820px;
+}
+
+/* ---------- Headings / hero ---------- */
+
+.blog-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin: 0 0 14px;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--ink);
+}
+
+.blog-sub {
+  font-size: clamp(16px, 2.2vw, 18px);
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin: 16px 0 0;
+  max-width: 620px;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* ---------- Breadcrumb ---------- */
+
+.blog-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-faint);
+  margin-bottom: 22px;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-breadcrumb a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.blog-breadcrumb a:hover {
+  color: var(--amber);
+}
+
+.blog-breadcrumb .sep {
+  color: var(--ink-faint);
+  opacity: 0.6;
+}
+
+.blog-breadcrumb .current {
+  color: var(--ink);
+}
+
+/* ---------- Badges ---------- */
+
+.blog-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.blog-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  line-height: 1;
+}
+
+.blog-badge--accent {
+  border-color: var(--line-strong);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.blog-badge .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--amber);
+}
+
+/* ---------- Cards ---------- */
+
+.blog-card {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 18px;
+  padding: clamp(18px, 4vw, 24px) clamp(18px, 4.5vw, 26px);
+}
+
+.blog-card__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 10px;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-card ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.blog-card li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-card li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--amber);
+}
+
+.blog-card--warning {
+  border-color: rgba(230, 106, 88, 0.32);
+  background: var(--danger-soft);
+}
+
+.blog-card--warning .blog-card__label {
+  color: var(--danger);
+}
+
+.blog-card--success {
+  border-color: rgba(134, 166, 103, 0.34);
+  background: var(--ok-soft);
+}
+
+.blog-card--success .blog-card__label {
+  color: var(--ok);
+}
+
+.blog-card__icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* ---------- Steps ---------- */
+
+.blog-step {
+  display: flex;
+  gap: clamp(12px, 3vw, 18px);
+  padding: clamp(16px, 4vw, 20px) 0;
+  border-top: 1px solid var(--line);
+}
+
+.blog-step__num {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-weight: 600;
+  font-size: 15px;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-step__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.blog-step__title {
+  font-size: clamp(17px, 4.5vw, 20px);
+  font-weight: 600;
+  color: var(--ink);
+  margin: 4px 0 8px;
+}
+
+.blog-step__body p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-step__body > * + * {
+  margin-top: 12px;
+}
+
+/* ---------- Compact inline elements ---------- */
+
+/* Small inline warning (not a full card). */
+.blog-inline-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: var(--danger) !important;
+}
+
+.blog-inline-warn svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+/* Muted helper note under a step. */
+.blog-note {
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+  color: var(--ink-faint) !important;
+}
+
+.blog-note strong {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+/* Compact success confirmation (replaces the large success card). */
+.blog-success-sm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(134, 166, 103, 0.34);
+  background: var(--ok-soft);
+  border-radius: 14px;
+}
+
+.blog-success-sm__icon {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(134, 166, 103, 0.16);
+  color: var(--ok);
+}
+
+.blog-success-sm p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-success-sm strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Compact "Prefer watching?" link-out card. */
+.blog-watch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 14px;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.blog-watch:hover {
+  border-color: var(--line-strong);
+  background: var(--card-2);
+}
+
+.blog-watch__play {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.blog-watch__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.blog-watch__title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-watch__sub {
+  font-size: 13px;
+  color: var(--ink-faint);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-watch__btn {
+  flex: 0 0 auto;
+  padding: 9px 16px;
+  font-size: 13.5px;
+}
+
+/* Single muted privacy line. */
+.blog-privacy-line {
+  margin: 30px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* ---------- Buttons ---------- */
+
+.blog-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  transition: background 0.18s ease, border-color 0.18s ease,
+    transform 0.18s ease, color 0.18s ease;
+}
+
+.blog-btn--primary {
+  background: var(--amber);
+  color: #1a1012;
+}
+
+.blog-btn--primary:hover {
+  background: var(--amber-deep);
+}
+
+.blog-btn--secondary {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.blog-btn--secondary:hover {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+}
+
+.blog-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* ---------- Section helpers ---------- */
+
+.blog-section-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.blog-section-text {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin: 0;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-divider {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+
+.blog-lead {
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* ---------- Index cards ---------- */
+
+.blog-index-card {
+  display: block;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 20px;
+  padding: clamp(20px, 4.5vw, 28px);
+  transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.blog-index-card:hover {
+  border-color: var(--line-strong);
+  background: var(--card-2);
+  transform: translateY(-2px);
+}
+
+.blog-index-card__featured {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--amber);
+  font-weight: 600;
+  margin: 0 0 12px;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-index-card__title {
+  font-size: clamp(22px, 3.5vw, 27px);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+
+.blog-index-card__desc {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  margin: 0 0 18px;
+  max-width: 560px;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-index-card__arrow {
+  color: var(--amber);
+  transition: transform 0.2s ease;
+}
+
+.blog-index-card:hover .blog-index-card__arrow {
+  transform: translateX(4px);
+}
+
+/* ---------- Minimal footer ---------- */
+
+.blog-footer {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  margin-top: auto;
+  padding: 18px clamp(18px, 5vw, 24px) 28px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+  font-size: 13px;
+  color: var(--ink-faint);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+.blog-footer a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+.blog-footer a:hover {
+  color: var(--amber);
+}
+
+@media (max-width: 560px) {
+  .blog-footer {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+}
+
+/* ---------- Subtle entrance animation ---------- */
+
+@keyframes blogRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.blog-rise {
+  animation: blogRise 0.5s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-scope * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Phones ---------- */
+/* Spacing/type scale fluidly via clamp() above; these rules only handle the
+   structural shifts that clamp can't — smaller step badge, full-width tap
+   targets, and the watch card stacking. */
+
+@media (max-width: 560px) {
+  .blog-card {
+    border-radius: 16px;
+  }
+  .blog-step__num {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+  .blog-cta-row .blog-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .blog-watch {
+    flex-wrap: wrap;
+  }
+  .blog-watch__btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Small / older phones — let long badge rows and the index-card footer stack
+   instead of squeezing. */
+@media (max-width: 380px) {
+  .blog-index-card__title {
+    font-size: 21px;
+  }
+  .blog-success-sm,
+  .blog-watch {
+    gap: 10px;
+  }
+}

@@ -133,7 +133,7 @@ export default function ScamReportingSection() {
                 href="/platform"
                 className="inline-flex items-center justify-center rounded-full bg-[#2EC4B6] px-6 py-3 text-sm font-semibold text-slate-950 no-underline transition hover:bg-[#5bd8cd]"
               >
-                Request early access
+                Request access
               </Link>
             </div>
           </div>

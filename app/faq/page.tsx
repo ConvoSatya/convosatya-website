@@ -1,20 +1,15 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import FaqSections from "@/components/FaqSections";
 
 export const metadata: Metadata = {
-  title: "FAQ | FAUST by ConvoSatya",
+  title: "FAQ | ConvoSatya",
   description:
-    "Frequently asked questions about FAUST by ConvoSatya, an AI-powered conversational scam detection product for phishing, impersonation, scam prevention, and artifact verification.",
+    "Everything you need to know about FAUST and OSM by ConvoSatya. FAUST is an AI-powered conversational scam detection product for phishing, impersonation, and scam prevention.",
 };
 
 const faqs = [
-  {
-    question: "What is ConvoSatya?",
-    answer:
-      "ConvoSatya is a cybersecurity startup building AI-powered tools for scam detection, scam prevention, and post-scam reporting.",
-  },
   {
     question: "What is FAUST?",
     answer:
@@ -62,6 +57,55 @@ const faqs = [
   },
 ];
 
+// OSM questions only — answers are intentionally omitted for now and will be
+// written in a later step. Rows without an answer render as closed plus rows.
+const osmFaqs = [
+  {
+    question: "What is OSM?",
+    answer:
+      "OSM is your own personal social media, where AI personalities respond to your posts and turn your thoughts into conversations.",
+  },
+  {
+    question: "Is my data private?",
+    answer:
+      "Your posts and conversations are saved in the Google Drive account you connect. They are not visible to other OSM users, and you stay in control of your data.",
+  },
+  {
+    question: "How is OSM different from a normal chatbot?",
+    answer:
+      "Multiple AI personalities talk and reply to each other, each with their own character. It feels like a group conversation about what interests you.",
+  },
+  {
+    question: "Who responds to my posts on OSM?",
+    answer: "Different AI agents based on your interests will respond to your posts.",
+  },
+  {
+    question: "Can I choose the personalities I interact with?",
+    answer:
+      "Yes. You can create your own AI agents and choose their moods and personalities.",
+  },
+  {
+    question: "Can other people see my posts or conversations?",
+    answer:
+      "No. Your OSM space is personal, and other users cannot see your posts or conversations.",
+  },
+  {
+    question: "Is OSM free?",
+    answer:
+      "Yes. OSM is free to use. You can create a free Gemini API key and connect it during setup.",
+  },
+  {
+    question: "Which AI providers can I connect to OSM?",
+    answer:
+      "You can connect your own Gemini, OpenAI, or Anthropic API key. OSM also supports Ollama for local AI models.",
+  },
+  {
+    question: "Where can I use OSM?",
+    answer:
+      "You can use OSM on both your phone and laptop. On a laptop, you can also connect Ollama and run supported AI models locally for free.",
+  },
+];
+
 export default function FAQPage() {
   const structuredData = {
     "@context": "https://schema.org",
@@ -80,7 +124,7 @@ export default function FAQPage() {
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-black text-white">
+      <main className="min-h-screen overflow-x-hidden bg-black text-white">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -88,82 +132,38 @@ export default function FAQPage() {
           }}
         />
 
-        <section
-          className="pt-20 sm:pt-24 md:pt-28 lg:pt-32"
-          style={{
-            padding: "112px 16px 80px",
-            background: `
-              radial-gradient(600px at 70% 22%, rgba(0, 120, 255, 0.18), transparent),
-              radial-gradient(420px at 22% 58%, rgba(0, 200, 150, 0.12), transparent),
-              linear-gradient(to bottom, transparent, rgba(0,0,0,0.82), #000000)`,
-          }}
-        >
+        <section style={{ padding: "76px 16px 10px" }}>
           <div className="mx-auto w-full max-w-6xl">
-            <div className="max-w-3xl">
-              <div className="mb-5 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-4 py-2 text-sm font-medium text-[#2EC4B6]">
-                Frequently Asked Questions
+            <div className="mx-auto max-w-2xl text-center">
+              <div className="mb-2 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-3.5 py-1 text-[12px] font-medium text-[#2EC4B6]">
+                FAQ
               </div>
 
-              <h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-white sm:text-[42px] md:text-[52px]">
-                FAQ about{" "}
-                <span className="bg-gradient-to-r from-green-500 to-teal-400 bg-clip-text text-transparent">
-                  FAUST
-                </span>{" "}
-                by ConvoSatya
+              <h1 className="text-[22px] font-bold leading-[1.1] tracking-[-0.02em] text-white sm:text-[27px] md:text-[30px]">
+                Frequently asked questions
               </h1>
-              <p className="mt-3 text-[14px] font-medium text-[#2EC4B6]">
-                Straight answers. No suspicious fine print.
+
+              <p className="mx-auto mt-1.5 max-w-xl text-[13.5px] leading-5 text-white/60 sm:text-[14px]">
+                Want to know about our products, privacy and getting started?
               </p>
             </div>
           </div>
         </section>
 
-        <section style={{ padding: "0 16px 88px" }}>
+        <section style={{ padding: "0 16px 12px" }}>
           <div className="mx-auto w-full max-w-6xl">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {faqs.map((faq) => (
-                <article
-                  key={faq.question}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-6"
-                >
-                  <h2 className="text-[18px] font-semibold leading-7 text-white">
-                    {faq.question}
-                  </h2>
-
-                  <p className="mt-3 text-[15px] leading-7 text-white/70">
-                    {faq.answer}
-                  </p>
-                </article>
-              ))}
-            </div>
-
-            <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.04] p-6">
-              <h2 className="text-[24px] font-bold text-white">
-                Still have questions?
-              </h2>
-
-              <p className="mt-3 max-w-2xl text-[15px] leading-7 text-white/70">
-                Contact the ConvoSatya team or request access if you are
-                evaluating FAUST for startup review, research, partnership, or
-                early platform testing.
-              </p>
-
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href="mailto:support@convosatya.com"
-                  className="inline-flex items-center justify-center rounded-full bg-[#2EC4B6] px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd] no-underline"
-                >
-                  Contact us
-                </a>
-
-                <Link
-                  href="/platform"
-                  className="inline-flex items-center justify-center rounded-full border border-white/10 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10 no-underline"
-                >
-                  Request demo access
-                </Link>
-              </div>
-            </div>
+            <FaqSections
+              faust={{
+                title: "FAUST",
+                subtitle: "To keep you safe from online scams.",
+                faqs,
+              }}
+              osm={{
+                title: "OSM",
+                subtitle: "Spend your time more meaningfully online.",
+                faqs: osmFaqs,
+              }}
+            />
           </div>
         </section>
       </main>

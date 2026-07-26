@@ -1,0 +1,2786 @@
+/* OSM styles, scoped under .osm-scope so they cannot leak into the
+   ConvoSatya site. Warm, soft, card-based "GenZ" redesign.
+   Only existing features are styled (text posts, comments, save, agents,
+   documents, settings) — no likes/reactions, no photo/video posts. */
+
+.osm-scope * {
+  box-sizing: border-box;
+}
+
+.osm-scope {
+  --paper: #211b17;
+  --paper-2: #27201b;
+  --paper-3: #171310;
+  --ink: #f6f1ea;
+  --ink-soft: #b8aea5;
+  --line: #3a302a;
+  --amber: #f08040;
+  --amber-deep: #d9652f;
+  --coral: #d97878;
+  --lav: #d3a43a;
+  --rose: #d97878;
+  --danger: #e66a58;
+  --ok: #86a667;
+
+  margin: 0;
+  color: var(--ink);
+  font-family: -apple-system, "Segoe UI", system-ui, Roboto, Helvetica, Arial,
+    sans-serif;
+  background-color: #1b1613;
+  background-image: radial-gradient(
+      1100px 620px at 12% -5%,
+      rgba(244, 196, 142, 0.95),
+      transparent 60%
+    ),
+    radial-gradient(
+      1000px 720px at 105% 108%,
+      rgba(168, 120, 143, 0.95),
+      transparent 58%
+    ),
+    linear-gradient(150deg, #241a14 0%, #1d1713 50%, #211713 100%);
+  background-attachment: fixed;
+}
+
+.osm-scope h1,
+.osm-scope h2,
+.osm-scope h3 {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  letter-spacing: -0.01em;
+}
+
+.osm-scope button,
+.osm-scope input,
+.osm-scope textarea,
+.osm-scope select {
+  font: inherit;
+}
+
+.osm-scope .app {
+  min-height: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 26px 16px 120px;
+}
+
+.osm-scope .container {
+  width: 100%;
+  max-width: 680px;
+}
+
+/* ---- Header ---- */
+.osm-scope .header {
+  margin-bottom: 18px;
+  text-align: center;
+}
+.osm-scope .header h1 {
+  margin: 0;
+  font-size: 40px;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(60, 30, 30, 0.28);
+}
+.osm-scope .header p {
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 6px;
+  font-size: 15px;
+}
+
+/* ---- Cards ---- */
+.osm-scope .card {
+  background: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 24px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 14px 34px rgba(120, 72, 60, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ---- Forms ---- */
+.osm-scope .form {
+  display: grid;
+  gap: 12px;
+}
+.osm-scope .row {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  /* Top-align so the label lines up with the input's first line, even when the
+     right cell has helper text or chips stacked below it. */
+  align-items: start;
+}
+.osm-scope .row > label {
+  /* Nudge the label down to match the input's internal top padding. */
+  padding-top: 13px;
+  line-height: 1.3;
+}
+.osm-scope input,
+.osm-scope textarea,
+.osm-scope select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper-3);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 12px 14px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.osm-scope input::placeholder,
+.osm-scope textarea::placeholder {
+  color: #b6a89d;
+}
+.osm-scope input:focus,
+.osm-scope textarea:focus,
+.osm-scope select:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 4px rgba(239, 159, 62, 0.18);
+}
+.osm-scope textarea {
+  min-height: 116px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+/* ---- Buttons ---- */
+.osm-scope button {
+  border: 0;
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  color: #21130b;
+  font-weight: 700;
+  padding: 12px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  box-shadow: 0 8px 18px rgba(224, 142, 42, 0.32);
+}
+.osm-scope button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+.osm-scope button:active {
+  transform: translateY(0);
+}
+.osm-scope button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+.osm-scope .secondary-button {
+  background: var(--paper-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+.osm-scope .secondary-button:hover {
+  background: #fff;
+}
+
+/* ---- Tabs: floating pill bar ---- */
+.osm-scope .tabs {
+  position: sticky;
+  top: 8px;
+  z-index: 30;
+  display: flex;
+  gap: 6px;
+  margin: 0 auto 20px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 253, 251, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 12px 30px rgba(120, 72, 60, 0.2);
+  overflow-x: auto;
+}
+.osm-scope .tab {
+  background: transparent;
+  color: #978c83;
+  box-shadow: none;
+  padding: 9px 18px;
+  font-weight: 600;
+}
+.osm-scope .tab:hover {
+  background: rgba(239, 159, 62, 0.12);
+  color: var(--ink);
+  transform: none;
+}
+.osm-scope .active-tab {
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  color: #21130b;
+  box-shadow: 0 6px 14px rgba(224, 142, 42, 0.34);
+}
+
+/* ---- Feed / posts ---- */
+.osm-scope .feed-title {
+  margin: 26px 4px 12px;
+  color: #fff;
+  font-size: 22px;
+  text-shadow: 0 2px 14px rgba(60, 30, 30, 0.25);
+}
+.osm-scope .post-title {
+  margin: 0 0 8px;
+  font-size: 23px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.osm-scope .post-body {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  color: #ede6df;
+  font-size: 15.5px;
+}
+.osm-scope .meta {
+  color: var(--ink-soft);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.osm-scope .post-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+/* Pills / badges */
+.osm-scope .badge {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-right: 8px;
+  background: rgba(183, 156, 224, 0.22);
+  color: #e06f4f;
+}
+
+/* Status / helper text */
+.osm-scope .error {
+  color: #9c3b2c;
+  background: #fbe6df;
+  border: 1px solid #f1c3b6;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+.osm-scope .empty {
+  color: rgba(83, 79, 79, 0.9);
+  text-align: center;
+  padding: 8px 0;
+}
+.osm-scope .settings-note {
+  color: var(--ink-soft);
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+.osm-scope .field-help {
+  color: var(--ink-soft);
+  font-size: 13px;
+  margin: 6px 0 0;
+  line-height: 1.45;
+}
+.osm-scope .field-warning {
+  color: #d3a43a;
+  font-size: 13px;
+  margin: 6px 0 0;
+  line-height: 1.45;
+}
+.osm-scope .expiry-note {
+  color: var(--ink-soft);
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+.osm-scope .saved-note {
+  color: #2f8f5e;
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+.osm-scope .source-note {
+  color: #e06f4f;
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+
+/* ---- Post actions: save / delete ---- */
+.osm-scope .post-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.osm-scope .save-button {
+  background: var(--paper-2);
+  color: #978c83;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.osm-scope .save-button:hover {
+  background: #fff;
+}
+.osm-scope .save-button.saved {
+  background: rgba(232, 128, 107, 0.16);
+  color: #e06f4f;
+  border-color: rgba(232, 128, 107, 0.4);
+}
+.osm-scope .delete-post-button,
+.osm-scope .danger-button {
+  background: rgba(212, 103, 79, 0.12);
+  color: var(--danger);
+  border: 1px solid rgba(212, 103, 79, 0.32);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.osm-scope .danger-button {
+  margin-top: 12px;
+}
+.osm-scope .delete-post-button:hover,
+.osm-scope .danger-button:hover {
+  background: rgba(212, 103, 79, 0.2);
+}
+
+/* ---- Panels (context / agent action / api key / model info) ---- */
+.osm-scope .context-panel,
+.osm-scope .agent-action-panel,
+.osm-scope .api-key-panel {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  border-radius: 18px;
+  padding: 16px;
+}
+.osm-scope .api-key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.osm-scope .context-title {
+  margin: 0 0 12px;
+  font-size: 17px;
+  color: var(--ink);
+}
+.osm-scope .mode-help,
+.osm-scope .model-info {
+  color: #ede6df;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 14px;
+  line-height: 1.55;
+}
+.osm-scope .model-info p {
+  margin: 6px 0;
+}
+.osm-scope .cloud-warning {
+  color: #d3a43a;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.osm-scope .local-note {
+  color: #2f8f5e;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+/* ---- Radio / range (document context) ---- */
+.osm-scope .radio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ede6df;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.osm-scope .radio-row input {
+  width: auto;
+}
+.osm-scope .range-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+.osm-scope .range-row {
+  display: grid;
+  grid-template-columns: 90px 80px 30px 80px auto;
+  gap: 10px;
+  align-items: center;
+}
+.osm-scope .range-label {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.osm-scope .range-input {
+  text-align: center;
+}
+.osm-scope .range-to {
+  color: var(--ink-soft);
+  text-align: center;
+}
+.osm-scope .range-block {
+  display: grid;
+  gap: 6px;
+}
+.osm-scope .range-warning {
+  margin: -2px 0 4px 100px;
+  color: #d3a43a;
+  font-size: 13px;
+}
+.osm-scope .context-preview,
+.osm-scope .document-context {
+  color: #ede6df;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.osm-scope .document-path {
+  color: #978c83;
+  font-size: 13px;
+  word-break: break-all;
+}
+.osm-scope .tag-input {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.osm-scope .tag-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #e4dad0;
+  border-radius: 10px;
+  background: #171310;
+  min-height: 44px;
+}
+.osm-scope .tag-chip-row:focus-within {
+  border-color: #c9a98c;
+  box-shadow: 0 0 0 3px rgba(201, 169, 140, 0.18);
+}
+.osm-scope .tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px 3px 10px;
+  border-radius: 999px;
+  background: #f1e7dc;
+  color: #5a4a3b;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.osm-scope .tag-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #8a7a6b;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.osm-scope .tag-chip-remove:hover {
+  background: #e0d2c2;
+  color: #f0e8e0;
+}
+.osm-scope .tag-input-field {
+  flex: 1;
+  min-width: 120px;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: 14px;
+  color: #f0e8e0;
+}
+.osm-scope .field-with-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.osm-scope .field-with-hint > select,
+.osm-scope .field-with-hint > input {
+  flex: 1;
+  min-width: 0;
+}
+.osm-scope .floor-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #d8a3a3;
+  background: #fbecec;
+  color: #e66a58;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: italic;
+  font-family: Georgia, "Times New Roman", serif;
+  cursor: help;
+  user-select: none;
+  flex-shrink: 0;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.osm-scope .floor-hint:focus-visible {
+  outline: 2px solid #e66a58;
+  outline-offset: 2px;
+}
+.osm-scope .document-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #efe7df;
+}
+.osm-scope .document-delete-note {
+  color: #978c83;
+  font-size: 13px;
+  margin: 0;
+}
+.osm-scope .agent-personality {
+  color: #ede6df;
+  line-height: 1.55;
+  margin: 8px 0 0;
+}
+
+/* ---- Comments ---- */
+.osm-scope .comments-panel {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: grid;
+  gap: 14px;
+}
+.osm-scope .comments-content {
+  display: grid;
+  gap: 12px;
+}
+.osm-scope .comment-form {
+  display: grid;
+  gap: 10px;
+}
+.osm-scope .comment-input-wrap {
+  position: relative;
+}
+.osm-scope .comment-card {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 6px 0;
+}
+.osm-scope .comment-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.osm-scope .comment-row > .avatar {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.osm-scope .comment-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+}
+.osm-scope .comment-bubble {
+  background: #f1e7dd;
+  border-radius: 16px;
+  padding: 8px 13px;
+  max-width: 100%;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.osm-scope .comment-author-name {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.osm-scope .comment-author-name .username {
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.osm-scope .comment-text {
+  color: #3f3630;
+  line-height: 1.5;
+  font-size: 14.5px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.osm-scope .comment-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.osm-scope .comment-time {
+  color: var(--ink-soft);
+}
+.osm-scope .comment-action-link {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  width: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.osm-scope .comment-action-link:hover {
+  color: var(--ink);
+  background: none;
+  transform: none;
+  filter: none;
+  text-decoration: underline;
+}
+.osm-scope .comment-action-delete {
+  color: var(--danger);
+}
+.osm-scope .comment-action-delete:hover {
+  color: #b34f3a;
+}
+.osm-scope .comment-action-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.osm-scope .reply-mention {
+  color: var(--amber-deep);
+  font-weight: 700;
+}
+.osm-scope .replying-status {
+  color: #e06f4f;
+  font-size: 13px;
+  margin: 0;
+}
+.osm-scope .replying-status button {
+  width: auto;
+  background: transparent;
+  color: var(--danger);
+  padding: 0 4px;
+  font-size: 15px;
+  box-shadow: none;
+}
+/* (legacy comment button styles removed — replaced by .comment-action-link) */
+
+/* Mention autocomplete */
+.osm-scope .mention-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 6px;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  z-index: 20;
+  box-shadow: 0 14px 34px rgba(120, 72, 60, 0.22);
+}
+.osm-scope .mention-suggestion {
+  display: block;
+  width: 100%;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 0;
+  box-shadow: none;
+  font-weight: 600;
+}
+.osm-scope .mention-suggestion:hover {
+  background: rgba(239, 159, 62, 0.14);
+  transform: none;
+}
+
+/* Agent "thinking" note while AI comments are generating */
+.osm-scope .agent-thinking-note {
+  color: #9a6b1f;
+  background: #fcefd8;
+  border: 1px solid #f3d9a6;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 0;
+}
+.osm-scope .agent-thinking-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.osm-scope .comment-form textarea:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Settings check rows */
+.osm-scope .setting-check-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  background: var(--paper-3);
+}
+.osm-scope .setting-check-row input {
+  width: auto;
+  margin-top: 4px;
+}
+
+/* Scrollbar polish inside the OSM scope */
+.osm-scope ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.osm-scope ::-webkit-scrollbar-thumb {
+  background: rgba(120, 90, 70, 0.35);
+  border-radius: 999px;
+}
+
+/* Post author avatar (initial) */
+.osm-scope .post-author {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.osm-scope .avatar {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-weight: 800;
+  font-size: 17px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--amber), var(--rose));
+  box-shadow: 0 4px 12px rgba(120, 72, 60, 0.22);
+}
+.osm-scope .post-author .meta {
+  margin-bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+}
+.osm-scope .author-name {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 14.5px;
+}
+.osm-scope .username {
+  color: var(--amber-deep);
+  font-weight: 600;
+}
+
+/* ---- Facebook-style left sidebar ---- */
+.osm-scope .osm-shell {
+  display: flex;
+  align-items: stretch;
+  min-height: 100%;
+}
+.osm-scope .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  flex: 0 0 76px;
+  width: 76px;
+}
+/* Instagram-style rail: icons only by default, expands to reveal labels on
+   hover. The inner panel is absolutely positioned so the expansion overlays the
+   content instead of reflowing it. */
+.osm-scope .sidebar-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 76px;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 14px;
+  background: rgba(255, 253, 251, 0.78);
+  backdrop-filter: blur(14px);
+  border-right: 1px solid rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+  z-index: 40;
+  transition: width 0.22s ease, box-shadow 0.22s ease;
+}
+.osm-scope .sidebar:hover .sidebar-inner {
+  width: 250px;
+  box-shadow: 0 16px 44px rgba(60, 30, 30, 0.22);
+}
+/* After navigating, keep the rail collapsed even while the cursor is still over
+   it; normal hover resumes once the cursor leaves (rail-collapsed class). */
+.osm-scope .sidebar.rail-collapsed:hover .sidebar-inner {
+  width: 76px;
+  box-shadow: none;
+}
+.osm-scope .brand {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding-left: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.osm-scope .brand-logo {
+  height: 34px;
+  width: 34px;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+}
+/* Labels stay clipped in the collapsed rail and fade in when expanded. */
+.osm-scope .side-link > span {
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.18s ease;
+}
+.osm-scope .sidebar:hover .side-link > span {
+  opacity: 1;
+}
+.osm-scope .sidebar.rail-collapsed:hover .side-link > span {
+  opacity: 0;
+}
+.osm-scope .side-nav {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.osm-scope .side-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: #6b5d53;
+  box-shadow: none;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.osm-scope .side-link:hover {
+  background: rgba(239, 159, 62, 0.12);
+  color: var(--ink);
+  transform: none;
+}
+.osm-scope .side-link.active {
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  color: #21130b;
+  box-shadow: 0 6px 14px rgba(224, 142, 42, 0.32);
+}
+.osm-scope .side-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+.osm-scope .side-nav .logout {
+  margin-top: auto;
+  color: var(--danger);
+}
+.osm-scope .side-nav .logout:hover {
+  background: rgba(212, 103, 79, 0.14);
+  color: #b34f3a;
+}
+.osm-scope .osm-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  padding: 30px 18px 90px;
+}
+.osm-scope .osm-main .container {
+  width: 100%;
+  max-width: 680px;
+}
+
+/* mobile drawer chrome — hidden on desktop */
+.osm-scope .osm-topbar {
+  display: none;
+}
+.osm-scope .sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .osm-scope .osm-shell {
+    flex-direction: column;
+  }
+
+  /* top bar with hamburger */
+  .osm-scope .osm-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    padding: 12px 16px;
+    background: rgba(255, 253, 251, 0.82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  }
+  .osm-scope .hamburger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--ink);
+    box-shadow: none;
+  }
+  .osm-scope .hamburger:hover {
+    background: rgba(239, 159, 62, 0.12);
+    transform: none;
+  }
+  .osm-scope .hamburger svg {
+    width: 24px;
+    height: 24px;
+  }
+  .osm-scope .osm-topbar-brand {
+    font-family: Georgia, "Iowan Old Style", serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .osm-scope .osm-topbar-logo {
+    height: 26px;
+    width: auto;
+    display: block;
+  }
+
+  /* sidebar becomes an off-canvas drawer */
+  .osm-scope .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100dvh;
+    width: 264px;
+    max-width: 82vw;
+    flex: none;
+    transform: translateX(-100%);
+    transition: transform 0.28s ease;
+    z-index: 50;
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 18px 0 50px rgba(0, 0, 0, 0.55);
+    background: rgba(252, 246, 240, 0.97);
+    backdrop-filter: blur(16px);
+  }
+  .osm-scope .sidebar.open {
+    transform: translateX(0);
+  }
+  /* In the mobile drawer the panel is fully expanded; no rail collapse. */
+  .osm-scope .sidebar {
+    display: flex;
+  }
+  .osm-scope .sidebar-inner {
+    position: static;
+    width: 100%;
+    flex: 1;
+    overflow: visible;
+    box-shadow: none;
+    background: transparent;
+    border-right: none;
+    backdrop-filter: none;
+  }
+  .osm-scope .side-link > span {
+    opacity: 1;
+  }
+  .osm-scope .brand-logo {
+    width: auto;
+    max-width: 72%;
+  }
+  .osm-scope .side-nav {
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .osm-scope .side-link {
+    white-space: nowrap;
+  }
+  .osm-scope .side-nav .logout {
+    margin-top: auto;
+    margin-left: 0;
+  }
+
+  /* tap-to-close backdrop */
+  .osm-scope .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(20, 10, 14, 0);
+    pointer-events: none;
+    transition: background 0.28s ease;
+  }
+  .osm-scope .sidebar-backdrop.open {
+    background: rgba(20, 10, 14, 0.45);
+    pointer-events: auto;
+  }
+
+  .osm-scope .osm-main {
+    padding: 18px 12px 70px;
+  }
+}
+
+/* ---- Full-page loading screen ---- */
+.osm-scope .osm-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.osm-scope .osm-loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.osm-scope .osm-spinner {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.32);
+  border-top-color: var(--amber);
+  animation: osm-spin 0.8s linear infinite;
+}
+@keyframes osm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.osm-scope .osm-loading-brand {
+  font-family: Georgia, "Iowan Old Style", serif;
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(60, 30, 30, 0.28);
+}
+.osm-scope .osm-loading-text {
+  margin: 0;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.85);
+}
+@media (prefers-reduced-motion: reduce) {
+  .osm-scope .osm-spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* ---- First-run onboarding wizard ---- */
+.osm-scope .osm-onboard {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 60px;
+}
+.osm-scope .onboard-card {
+  width: 100%;
+  max-width: 560px;
+  background: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 26px;
+  padding: 26px 24px;
+  box-shadow: 0 22px 60px rgba(120, 72, 60, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.osm-scope .onboard-progress {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+.osm-scope .onboard-progress .dot {
+  height: 6px;
+  flex: 1;
+  border-radius: 999px;
+  background: rgba(120, 90, 70, 0.18);
+  transition: background 0.2s;
+}
+.osm-scope .onboard-progress .dot.active {
+  background: linear-gradient(90deg, var(--amber), var(--amber-deep));
+}
+.osm-scope .onboard-title {
+  margin: 0 0 6px;
+  font-size: 26px;
+  color: var(--ink);
+}
+.osm-scope .onboard-sub {
+  margin: 0 0 18px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  font-size: 14.5px;
+}
+.osm-scope .onboard-body {
+  min-height: 150px;
+}
+.osm-scope .onboard-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #ede6df;
+  line-height: 1.7;
+}
+.osm-scope .choice-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 540px) {
+  .osm-scope .choice-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.osm-scope .choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  align-items: flex-start;
+  background: var(--paper-3);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: none;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.osm-scope .choice:hover {
+  border-color: rgba(239, 159, 62, 0.5);
+  transform: translateY(-1px);
+}
+.osm-scope .choice.active {
+  border-color: var(--amber-deep);
+  background: rgba(239, 159, 62, 0.1);
+  box-shadow: 0 6px 16px rgba(224, 142, 42, 0.18);
+}
+.osm-scope .choice-title {
+  font-weight: 700;
+  font-size: 15.5px;
+}
+.osm-scope .choice-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.osm-scope .model-list {
+  display: grid;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.osm-scope .model-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  align-items: stretch;
+  background: var(--paper-3);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: none;
+}
+.osm-scope .model-item:hover {
+  border-color: rgba(239, 159, 62, 0.5);
+  transform: none;
+}
+.osm-scope .model-item.active {
+  border-color: var(--amber-deep);
+  background: rgba(239, 159, 62, 0.1);
+}
+.osm-scope .model-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.osm-scope .model-item-name {
+  font-weight: 700;
+  font-size: 14.5px;
+}
+.osm-scope .tier {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(183, 156, 224, 0.22);
+  color: #e06f4f;
+}
+.osm-scope .model-item-desc {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.osm-scope .onboard-key {
+  margin-top: 14px;
+}
+.osm-scope .onboard-api-selects {
+  display: grid;
+  gap: 14px;
+}
+.osm-scope .onboard-api-guide {
+  margin: 0 0 10px;
+}
+.osm-scope .onboard-api-guide a {
+  color: #f4b183;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgba(244, 177, 131, 0.45);
+  text-underline-offset: 3px;
+}
+.osm-scope .onboard-api-guide a:hover {
+  color: #f8c7a5;
+  text-decoration-color: currentColor;
+}
+.osm-scope .onboard-select-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+.osm-scope .onboard-select-group select {
+  width: 100%;
+}
+.osm-scope .onboard-model-help {
+  margin-bottom: 0;
+}
+.osm-scope .onboard-key label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+.osm-scope .onboard-field select {
+  margin-bottom: 4px;
+}
+.osm-scope .onboard-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+.osm-scope .onboard-nav > span {
+  flex: 0 0 auto;
+}
+.osm-scope .onboard-nav button {
+  min-width: 110px;
+}
+
+.osm-scope .avatar-img {
+  object-fit: cover;
+  background: none;
+}
+
+/* ---- "Connect Drive" gate (warm OSM look) ---- */
+.osm-scope .osm-connect {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px 64px;
+}
+.osm-scope .osm-connect-card {
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  background: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 26px;
+  padding: 36px 30px;
+  box-shadow: 0 22px 60px rgba(120, 72, 60, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.osm-scope .osm-connect-badge {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e06f4f;
+  background: rgba(183, 156, 224, 0.22);
+}
+.osm-scope .osm-connect-card h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.osm-scope .osm-connect-card p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  font-size: 15px;
+}
+.osm-scope .osm-connect-button {
+  display: block;
+  margin: 24px 0 14px;
+  padding: 14px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #21130b;
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  box-shadow: 0 10px 22px rgba(224, 142, 42, 0.34);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.osm-scope .osm-connect-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+.osm-scope .osm-connect-note {
+  font-size: 12.5px;
+  opacity: 0.85;
+}
+
+.settings-test-panel {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.test-message {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.success-text {
+  color: #86a667;
+}
+
+.error-text {
+  color: #e66a58;
+}
+
+.settings-test-panel {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.test-message {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.success-text {
+  color: #86a667;
+}
+
+.error-text {
+  color: #e66a58;
+}
+
+.osm-scope .bridge-download-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: fit-content;
+  min-height: 44px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  color: #f0ebe6;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(224, 142, 42, 0.32);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.osm-scope .bridge-download-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+  text-decoration: none;
+}
+
+.osm-scope .bridge-download-button:active {
+  transform: translateY(0);
+}
+
+.osm-scope .bridge-download-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ---- Agents: sections, starter vs your, enable/disable ---- */
+.osm-scope .agents-section {
+  margin-top: 26px;
+}
+.osm-scope .agents-section-head {
+  margin-bottom: 12px;
+}
+.osm-scope .agents-section-sub {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+/* Starter agents get a soft left accent so they read as built-ins. */
+.osm-scope .agent-card.is-starter {
+  border-left: 4px solid var(--amber);
+  background: linear-gradient(180deg, var(--paper-2), var(--paper));
+}
+.osm-scope .badge.starter-badge {
+  background: rgba(239, 159, 62, 0.22);
+  color: var(--amber-deep);
+}
+.osm-scope .badge.off-badge {
+  background: rgba(139, 125, 115, 0.18);
+  color: var(--ink-soft);
+}
+
+/* Disabled agents are dimmed but still readable. */
+.osm-scope .agent-card.is-disabled {
+  opacity: 0.62;
+}
+
+.osm-scope .agent-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0 4px;
+}
+
+/* Toggle styled as a pill switch. */
+.osm-scope .agent-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+.osm-scope .agent-toggle input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(139, 125, 115, 0.35);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.18s ease;
+  flex: none;
+}
+.osm-scope .agent-toggle input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease;
+}
+.osm-scope .agent-toggle input:checked {
+  background: var(--ok);
+}
+.osm-scope .agent-toggle input:checked::after {
+  transform: translateX(18px);
+}
+
+/* ---- Connection gate / lock ---- */
+.osm-scope .side-link.locked,
+.osm-scope .side-link:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.osm-scope .connection-lost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fbe6df;
+  border: 1px solid #f1c3b6;
+  color: #9c3b2c;
+}
+.osm-scope .connection-lost-text {
+  flex: 1 1 240px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.osm-scope .connection-lost button {
+  flex: none;
+}
+
+/* ---- Settings danger zone ---- */
+.osm-scope .danger-zone {
+  margin-top: 28px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid #f1c3b6;
+  background: rgba(212, 103, 79, 0.06);
+}
+.osm-scope .danger-zone-title {
+  margin: 0 0 4px;
+  color: var(--danger);
+  font-size: 16px;
+  font-weight: 700;
+}
+.osm-scope .danger-zone label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.osm-scope .danger-zone input {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+/* ---- Floating indicator (stays put while scrolling / switching pages) ---- */
+.osm-scope .floating-indicator {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: rgba(47, 39, 35, 0.95);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  animation: osm-floating-in 0.18s ease-out;
+}
+@keyframes osm-floating-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.osm-scope .floating-indicator.is-success {
+  background: var(--ok);
+  color: #fff;
+}
+.osm-scope .floating-indicator.is-success span[aria-hidden="true"] {
+  font-weight: 800;
+}
+.osm-scope .floating-indicator-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex: none;
+  animation: osm-floating-pulse 1s ease-in-out infinite;
+}
+@keyframes osm-floating-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.osm-scope .category-grid {
+  grid-template-columns: 1fr;
+}
+
+.osm-scope .category-grid .choice {
+  padding: 14px 16px;
+}
+
+.osm-scope .category-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+
+.osm-scope .category-chip {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 253, 251, 0.72);
+  color: #978c83;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(120, 72, 60, 0.12);
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.osm-scope .category-chip:hover {
+  background: #ffffff;
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.osm-scope .category-chip.active {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--amber), var(--amber-deep));
+  color: #21130b;
+  box-shadow: 0 6px 14px rgba(224, 142, 42, 0.34);
+}
+/* ---- Agent picture picker + cropper ---- */
+.osm-scope .avatar-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.osm-scope .avatar-picker-preview {
+  display: flex;
+}
+.osm-scope .avatar-picker-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.osm-scope .avatar-picker-error {
+  margin: 0;
+  font-size: 12.5px;
+  color: #e66a58;
+}
+.osm-scope .avatar-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 8px;
+  max-height: 184px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid #f0d9c4;
+  border-radius: 12px;
+  background: #fffaf3;
+}
+.osm-scope .avatar-preset {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+.osm-scope .avatar-preset:hover:not(:disabled) {
+  border-color: var(--amber);
+}
+.osm-scope .avatar-preset:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.osm-scope .avatar-preset img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Stacked picture field in the create-agent form. */
+.osm-scope .agent-create-avatar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0;
+}
+.osm-scope .agent-create-avatar-label {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* Cropper modal. */
+.osm-scope .avatar-cropper-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(40, 24, 16, 0.55);
+  padding: 16px;
+}
+.osm-scope .avatar-cropper {
+  background: #fffaf3;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 18px 50px rgba(60, 36, 24, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 340px;
+  width: 100%;
+}
+.osm-scope .avatar-cropper-title {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink);
+}
+.osm-scope .avatar-cropper-error {
+  margin: 0;
+  color: #e66a58;
+  font-size: 14px;
+}
+.osm-scope .avatar-cropper-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #1c1410;
+  cursor: grab;
+  user-select: none;
+}
+.osm-scope .avatar-cropper-stage:active {
+  cursor: grabbing;
+}
+.osm-scope .avatar-cropper-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* Circular mask preview — dims everything outside the round crop. */
+.osm-scope .avatar-cropper-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(28, 20, 16, 0.5);
+  pointer-events: none;
+}
+.osm-scope .avatar-cropper-zoom {
+  width: 100%;
+  accent-color: var(--amber-deep);
+}
+.osm-scope .avatar-cropper-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+.osm-scope .avatar-cropper-actions button {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.osm-scope .avatar-cropper-cancel {
+  border: 1px solid #e3c9b0;
+  background: #fff;
+  color: var(--ink);
+}
+.osm-scope .avatar-cropper-save {
+  border: none;
+  background: linear-gradient(135deg, var(--amber), var(--rose));
+  color: #fff;
+}
+.osm-scope .avatar-cropper-save:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---- Minimal picture picker: clickable circle + popup ---- */
+.osm-scope .avatar-picker-trigger {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  border-radius: 50%;
+  cursor: pointer;
+  line-height: 0;
+}
+.osm-scope .avatar-picker-trigger:hover {
+  transform: none;
+  filter: none;
+}
+.osm-scope .avatar-picker-trigger:hover .avatar-picker-edit {
+  background: var(--amber);
+}
+.osm-scope .avatar-picker-trigger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.osm-scope .avatar-picker-edit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--amber-deep);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  border: 2px solid var(--paper);
+  box-shadow: 0 2px 6px rgba(120, 72, 60, 0.3);
+}
+
+/* Shared popup card; holds either the chooser or the cropper. */
+.osm-scope .avatar-modal {
+  background: #fffaf3;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 18px 50px rgba(60, 36, 24, 0.35);
+  max-width: 340px;
+  width: 100%;
+}
+.osm-scope .avatar-cropper {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  max-width: none;
+}
+.osm-scope .avatar-chooser {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.osm-scope .avatar-chooser .avatar-cropper-title {
+  text-align: center;
+}
+.osm-scope .avatar-chooser-upload {
+  width: 100%;
+  padding: 11px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--amber), var(--rose));
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.osm-scope .avatar-chooser-or {
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 13px;
+  margin: 2px 0;
+}
+
+/* ---- Compact, organized create-agent form (fits a desktop screen) ---- */
+.osm-scope .agent-create-form {
+  gap: 12px;
+}
+.osm-scope .agent-create-form .acf-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.osm-scope .agent-create-form .acf-head > .avatar-picker {
+  flex: 0 0 auto;
+}
+.osm-scope .agent-create-form .acf-head > .acf-pair {
+  flex: 1;
+  min-width: 0;
+}
+.osm-scope .agent-create-form .acf-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.osm-scope .agent-create-form .acf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.osm-scope .agent-create-form .acf-field > label {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
+}
+.osm-scope .agent-create-form input,
+.osm-scope .agent-create-form select {
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+.osm-scope .agent-create-form textarea {
+  min-height: 70px;
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+.osm-scope .agent-create-form .field-help,
+.osm-scope .agent-create-form .field-warning {
+  font-size: 11.5px;
+  margin: 2px 0 0;
+}
+.osm-scope .agent-create-form button[type="submit"] {
+  margin-top: 2px;
+}
+@media (max-width: 560px) {
+  .osm-scope .agent-create-form .acf-head {
+    flex-direction: column;
+  }
+  .osm-scope .agent-create-form .acf-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Agent card: profile-style header (avatar + name + date) ---- */
+.osm-scope .agent-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.osm-scope .agent-card-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.osm-scope .agent-card-name {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.osm-scope .agent-card-name strong {
+  font-weight: 700;
+}
+.osm-scope .agent-card-name .username {
+  font-size: 14px;
+}
+.osm-scope .agent-card-date {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.osm-scope .agent-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.osm-scope .agent-badges .badge {
+  margin-right: 0;
+}
+
+/* ---- Composer toolbar + emoji picker ---- */
+.osm-scope .composer-field {
+  position: relative;
+}
+.osm-scope .composer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+.osm-scope .emoji-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.osm-scope .emoji-toggle {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 4px;
+  width: auto;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.osm-scope .emoji-toggle:hover {
+  background: rgba(239, 159, 62, 0.16);
+  transform: none;
+  filter: none;
+}
+.osm-scope .emoji-popover {
+  position: absolute;
+  right: 0;
+  left: auto;
+  z-index: 50;
+  width: 248px;
+  max-height: 200px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  padding: 8px;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(120, 72, 60, 0.25);
+}
+.osm-scope .emoji-item {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 4px 0;
+  width: auto;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.osm-scope .emoji-item:hover {
+  background: rgba(239, 159, 62, 0.18);
+  transform: none;
+  filter: none;
+}
+
+/* Emoji popover opens downward by default, upward only when near the viewport
+   bottom (placement decided in EmojiButton). */
+.osm-scope .emoji-popover.down {
+  top: calc(100% + 6px);
+}
+.osm-scope .emoji-popover.up {
+  bottom: calc(100% + 6px);
+}
+
+/* ---- Inline composer row: small auto-growing textarea + emoji on the right ---- */
+.osm-scope .composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.osm-scope .composer-row textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  max-height: 150px;
+  padding: 9px 12px;
+  resize: none; /* non-draggable; height auto-adjusts to content */
+  overflow-y: auto;
+  line-height: 1.5;
+}
+.osm-scope .composer-row .emoji-wrap {
+  flex: 0 0 auto;
+  margin-bottom: 4px;
+}
+
+/* ---- Collapsible agent card: enable toggle + chevron in the header row ---- */
+.osm-scope .agent-card-topright {
+  margin-left: auto;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.osm-scope .agent-card-toggle {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(239, 159, 62, 0.14);
+  color: var(--ink-soft);
+  box-shadow: none;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.osm-scope .agent-card-toggle:hover {
+  background: rgba(239, 159, 62, 0.26);
+  color: var(--ink);
+  transform: none;
+  filter: none;
+}
+.osm-scope .agent-card-toggle svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+.osm-scope .agent-card-toggle.open svg {
+  transform: rotate(180deg);
+}
+
+
+/* ==========================================================================
+   OSM HUMAN WARM NIGHT THEME
+   Warm dark social UI shared across the feed, agents, documents, settings,
+   connection gate, and onboarding. Scoped to .osm-scope; the product landing
+   page is intentionally untouched.
+   ========================================================================== */
+
+.osm-scope {
+  --paper: #211b17;
+  --paper-2: #27201b;
+  --paper-3: #171310;
+  --ink: #f6f1ea;
+  --ink-soft: #b8aea5;
+  --line: #3a302a;
+  --amber: #f08040;
+  --amber-deep: #d9652f;
+  --coral: #e88b55;
+  --lav: #f39a61;
+  --rose: #d97878;
+  --danger: #e66a58;
+  --ok: #86a667;
+
+  color: var(--ink);
+  background-color: #15110f;
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(240, 128, 64, 0.11), transparent 34%),
+    radial-gradient(circle at 95% 100%, rgba(198, 90, 58, 0.07), transparent 38%),
+    linear-gradient(155deg, #15110f 0%, #110e0c 58%, #19130f 100%);
+}
+
+.osm-scope .card {
+  background: rgba(25, 21, 32, 0.96);
+  border-color: #3a302a;
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.osm-scope input,
+.osm-scope textarea,
+.osm-scope select {
+  border-color: #3a302a;
+  background: #171310;
+  color: #f6f1ea;
+  color-scheme: dark;
+}
+
+.osm-scope input::placeholder,
+.osm-scope textarea::placeholder {
+  color: #82766e;
+}
+
+.osm-scope input:focus,
+.osm-scope textarea:focus,
+.osm-scope select:focus {
+  border-color: #f08040;
+  box-shadow: 0 0 0 4px rgba(240, 128, 64, 0.2);
+}
+
+.osm-scope button {
+  background: #f08040;
+  color: #21130b;
+  box-shadow: 0 9px 24px rgba(240, 128, 64, 0.25);
+}
+
+.osm-scope button:hover {
+  background: #f39a61;
+  filter: none;
+}
+
+.osm-scope button:focus-visible,
+.osm-scope a:focus-visible,
+.osm-scope input:focus-visible,
+.osm-scope textarea:focus-visible,
+.osm-scope select:focus-visible {
+  outline: 2px solid #f4b183;
+  outline-offset: 3px;
+}
+
+.osm-scope .secondary-button,
+.osm-scope .save-button {
+  background: #2b231e;
+  color: #ded5cc;
+  border-color: #44382f;
+  box-shadow: none;
+}
+
+.osm-scope .secondary-button:hover,
+.osm-scope .save-button:hover {
+  background: #302721;
+  color: #f6f1ea;
+}
+
+.osm-scope .tabs {
+  background: rgba(19, 16, 27, 0.86);
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+.osm-scope .tab {
+  color: #978c83;
+}
+
+.osm-scope .tab:hover {
+  background: rgba(240, 128, 64, 0.1);
+  color: #f6f1ea;
+}
+
+.osm-scope .active-tab {
+  background: rgba(240, 128, 64, 0.18);
+  color: #f4b183;
+  box-shadow: none;
+}
+
+.osm-scope .feed-title,
+.osm-scope .header h1 {
+  color: #f6f1ea;
+  text-shadow: none;
+}
+
+.osm-scope .header p {
+  color: #b8aea5;
+}
+
+.osm-scope .post-title,
+.osm-scope .author-name,
+.osm-scope .comment-author-name,
+.osm-scope .context-title {
+  color: #f6f1ea;
+}
+
+.osm-scope .post-body,
+.osm-scope .comment-text,
+.osm-scope .agent-personality,
+.osm-scope .mode-help,
+.osm-scope .model-info,
+.osm-scope .radio-row,
+.osm-scope .context-preview,
+.osm-scope .document-context {
+  color: #ede6df;
+}
+
+.osm-scope .meta,
+.osm-scope .settings-note,
+.osm-scope .field-help,
+.osm-scope .expiry-note,
+.osm-scope .document-delete-note,
+.osm-scope .agent-card-date,
+.osm-scope .comment-time {
+  color: #978c83;
+}
+
+.osm-scope .username,
+.osm-scope .reply-mention,
+.osm-scope .replying-status,
+.osm-scope .source-note {
+  color: #f4b183;
+}
+
+.osm-scope .badge {
+  background: rgba(243, 154, 97, 0.12);
+  color: #f2b486;
+  border: 1px solid rgba(243, 154, 97, 0.17);
+}
+
+.osm-scope .error,
+.osm-scope .connection-lost {
+  color: #ef9a88;
+  background: rgba(230, 106, 88, 0.1);
+  border-color: rgba(230, 106, 88, 0.28);
+}
+
+.osm-scope .field-warning,
+.osm-scope .cloud-warning,
+.osm-scope .range-warning {
+  color: #d3a43a;
+}
+
+.osm-scope .saved-note,
+.osm-scope .local-note,
+.osm-scope .success-text {
+  color: #86a667;
+}
+
+.osm-scope .save-button.saved {
+  background: rgba(245, 198, 91, 0.12);
+  color: #d3a43a;
+  border-color: rgba(245, 198, 91, 0.32);
+}
+
+.osm-scope .delete-post-button,
+.osm-scope .danger-button {
+  background: rgba(230, 106, 88, 0.09);
+  color: #e97865;
+  border-color: rgba(230, 106, 88, 0.25);
+}
+
+.osm-scope .delete-post-button:hover,
+.osm-scope .danger-button:hover {
+  background: rgba(230, 106, 88, 0.16);
+}
+
+.osm-scope .context-panel,
+.osm-scope .agent-action-panel,
+.osm-scope .api-key-panel,
+.osm-scope .mode-help,
+.osm-scope .model-info {
+  background: #27201b;
+  border-color: #3a302a;
+}
+
+.osm-scope .tag-chip-row {
+  background: #171310;
+  border-color: #3a302a;
+}
+
+.osm-scope .tag-chip-row:focus-within {
+  border-color: #f08040;
+  box-shadow: 0 0 0 3px rgba(240, 128, 64, 0.18);
+}
+
+.osm-scope .tag-chip {
+  background: #302721;
+  color: #ded5cc;
+}
+
+.osm-scope .tag-chip-remove {
+  color: #b8aea5;
+}
+
+.osm-scope .tag-chip-remove:hover {
+  background: #44382f;
+  color: #fff;
+}
+
+.osm-scope .tag-input-field {
+  color: #f6f1ea;
+}
+
+.osm-scope .document-path,
+.osm-scope .range-label,
+.osm-scope .range-to {
+  color: #91867d;
+}
+
+.osm-scope .document-actions,
+.osm-scope .comments-panel,
+.osm-scope .cloud-warning,
+.osm-scope .local-note {
+  border-color: #3a302a;
+}
+
+.osm-scope .comment-bubble {
+  background: #2a211c;
+  border: 1px solid rgba(255, 255, 255, 0.035);
+}
+
+.osm-scope .comment-action-link {
+  color: #978c83;
+}
+
+.osm-scope .comment-action-link:hover {
+  color: #f6f1ea;
+}
+
+.osm-scope .comment-action-delete,
+.osm-scope .comment-action-delete:hover {
+  color: #e97865;
+}
+
+.osm-scope .mention-suggestions {
+  background: #2b231e;
+  border-color: #4a3d34;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+.osm-scope .mention-suggestion {
+  color: #f6f1ea;
+}
+
+.osm-scope .mention-suggestion:hover {
+  background: rgba(240, 128, 64, 0.14);
+}
+
+.osm-scope .agent-thinking-note {
+  color: #f4b183;
+  background: rgba(240, 128, 64, 0.1);
+  border-color: rgba(240, 128, 64, 0.26);
+}
+
+.osm-scope .setting-check-row {
+  background: #171310;
+  border-color: #3a302a;
+}
+
+.osm-scope ::-webkit-scrollbar-track {
+  background: #15110f;
+}
+
+.osm-scope ::-webkit-scrollbar-thumb {
+  background: #4a3d34;
+}
+
+.osm-scope .avatar {
+  background: linear-gradient(135deg, #f08040, #d97878);
+  box-shadow: 0 5px 15px rgba(240, 128, 64, 0.22);
+}
+
+.osm-scope .sidebar-inner {
+  background: rgba(19, 16, 27, 0.94);
+  border-right-color: rgba(255, 255, 255, 0.07);
+}
+
+.osm-scope .sidebar:hover .sidebar-inner {
+  box-shadow: 18px 0 50px rgba(0, 0, 0, 0.38);
+}
+
+.osm-scope .side-link {
+  color: #978c83;
+}
+
+.osm-scope .side-link:hover {
+  background: #2b231e;
+  color: #f6f1ea;
+}
+
+.osm-scope .side-link.active {
+  background: rgba(240, 128, 64, 0.17);
+  color: #f4b183;
+  box-shadow: inset 3px 0 0 #f08040;
+}
+
+.osm-scope .side-link.logout:hover {
+  color: #ec8b78;
+  background: rgba(230, 106, 88, 0.1);
+}
+
+.osm-scope .osm-main {
+  background: transparent;
+}
+
+.osm-scope .osm-topbar {
+  background: rgba(19, 16, 27, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+/* No dimming while the mobile drawer is closed */
+.osm-scope .sidebar-backdrop {
+  background: transparent;
+}
+
+/* Darken the page only while the drawer is open */
+.osm-scope .sidebar-backdrop.open {
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.osm-scope .osm-loading-text {
+  color: #b8aea5;
+}
+
+.osm-scope .onboard-card,
+.osm-scope .osm-connect-card {
+  background: #211b17;
+  border-color: #3a302a;
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.osm-scope .onboard-progress .dot {
+  background: #3a302a;
+}
+
+.osm-scope .onboard-progress .dot.active {
+  background: linear-gradient(90deg, #f08040, #d3a43a);
+}
+
+.osm-scope .onboard-title,
+.osm-scope .osm-connect-title,
+.osm-scope .choice-title {
+  color: #f6f1ea;
+}
+
+.osm-scope .onboard-sub,
+.osm-scope .choice-desc,
+.osm-scope .osm-connect-sub,
+.osm-scope .osm-connect-note,
+.osm-scope .onboard-list {
+  color: #b8aea5;
+}
+
+.osm-scope .choice {
+  background: #1c1714;
+  color: #f6f1ea;
+  border-color: #3a302a;
+}
+
+.osm-scope .choice:hover {
+  background: #27201b;
+  border-color: #5a493d;
+}
+
+.osm-scope .choice.active {
+  background: rgba(240, 128, 64, 0.13);
+  border-color: #f08040;
+  box-shadow: 0 0 0 3px rgba(240, 128, 64, 0.14);
+}
+
+.osm-scope .osm-connect-button {
+  background: linear-gradient(135deg, #f08040, #e88b55 54%, #d97878);
+  color: #21130b;
+  box-shadow: 0 12px 32px rgba(240, 128, 64, 0.28);
+}
+
+.osm-scope .danger-zone {
+  border-color: rgba(230, 106, 88, 0.27);
+  background: rgba(230, 106, 88, 0.055);
+}
+
+.osm-scope .danger-zone-title,
+.osm-scope .error-text {
+  color: #e97865;
+}
+
+.osm-scope .empty {
+  color: #978c83;
+}
+
+.osm-scope .floor-hint {
+  border-color: rgba(230, 106, 88, 0.4);
+  background: rgba(230, 106, 88, 0.1);
+  color: #ec8b78;
+}
+
+/* Agent categories --------------------------------------------------------- */
+
+.osm-scope [data-category="companionship_reflection"] {
+  --agent-color: #d97878;
+  --agent-card-tint: #241820;
+  --agent-border: #673447;
+}
+
+.osm-scope [data-category="fun_imagination"] {
+  --agent-color: #f08040;
+  --agent-card-tint: #2c1e14;
+  --agent-border: #7b4526;
+}
+
+.osm-scope [data-category="life_interests"] {
+  --agent-color: #86a667;
+  --agent-card-tint: #1d2418;
+  --agent-border: #465b35;
+}
+
+.osm-scope [data-category="study_research"] {
+  --agent-color: #d3a43a;
+  --agent-card-tint: #292315;
+  --agent-border: #6f5927;
+}
+
+.osm-scope [data-category="work_productivity"] {
+  --agent-color: #e06f4f;
+  --agent-card-tint: #291a15;
+  --agent-border: #683324;
+}
+
+.osm-scope [data-category="custom"] {
+  --agent-color: #f39a61;
+  --agent-card-tint: #261c16;
+  --agent-border: #66402a;
+}
+
+.osm-scope .agent-card {
+  --agent-color: #f39a61;
+  --agent-card-tint: #261c16;
+  --agent-border: #66402a;
+  background:
+    linear-gradient(135deg, var(--agent-card-tint), #211b17 58%);
+  border: 1px solid var(--agent-border);
+  border-left: 4px solid var(--agent-color);
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.osm-scope .agent-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--agent-color);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.34),
+    0 0 28px color-mix(in srgb, var(--agent-color) 10%, transparent);
+}
+
+.osm-scope .agent-card.is-starter {
+  border-left-color: var(--agent-color);
+  background:
+    linear-gradient(135deg, var(--agent-card-tint), #211b17 58%);
+}
+
+.osm-scope .agent-card .avatar {
+  border: 2px solid var(--agent-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--agent-color) 13%, transparent);
+}
+
+.osm-scope .agent-card .username {
+  color: var(--agent-color);
+}
+
+.osm-scope .agent-card .badge.starter-badge {
+  background: color-mix(in srgb, var(--agent-color) 13%, transparent);
+  border-color: color-mix(in srgb, var(--agent-color) 26%, transparent);
+  color: var(--agent-color);
+}
+
+.osm-scope .agent-card .badge.off-badge {
+  background: rgba(171, 164, 182, 0.1);
+  color: #978c83;
+  border-color: rgba(171, 164, 182, 0.15);
+}
+
+.osm-scope .agent-card-toggle {
+  background: color-mix(in srgb, var(--agent-color) 11%, transparent);
+  color: var(--agent-color);
+}
+
+.osm-scope .agent-card-toggle:hover {
+  background: color-mix(in srgb, var(--agent-color) 18%, transparent);
+  color: #fff;
+}
+
+.osm-scope .agent-toggle input {
+  accent-color: var(--agent-color);
+}
+
+.osm-scope .agent-action-panel {
+  background: rgba(17, 14, 23, 0.66);
+  border-color: color-mix(in srgb, var(--agent-color) 22%, #3a302a);
+}
+
+.osm-scope .category-chip {
+  background: #211b17;
+  color: #b8aea5;
+  border-color: #3a302a;
+  box-shadow: none;
+}
+
+.osm-scope .category-chip:hover {
+  background: #2b231e;
+  color: #f6f1ea;
+  border-color: #5a493d;
+}
+
+.osm-scope .category-chip[data-category] {
+  color: var(--agent-color);
+}
+
+.osm-scope .category-chip[data-category].active {
+  background: color-mix(in srgb, var(--agent-color) 14%, #211b17);
+  color: var(--agent-color);
+  border-color: var(--agent-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--agent-color) 11%, transparent);
+}
+
+.osm-scope .category-chip.active:not([data-category]) {
+  background: rgba(240, 128, 64, 0.15);
+  color: #f4b183;
+  border-color: #f08040;
+}
+
+.osm-scope .category-grid .choice[data-category] {
+  border-color: color-mix(in srgb, var(--agent-color) 26%, #3a302a);
+}
+
+.osm-scope .category-grid .choice[data-category] .choice-title {
+  color: var(--agent-color);
+}
+
+.osm-scope .category-grid .choice[data-category]:hover {
+  background: color-mix(in srgb, var(--agent-color) 7%, #1c1714);
+  border-color: var(--agent-color);
+}
+
+.osm-scope .category-grid .choice[data-category].active {
+  background: color-mix(in srgb, var(--agent-color) 13%, #1c1714);
+  border-color: var(--agent-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--agent-color) 11%, transparent);
+}
+
+/* Content-specific accents ------------------------------------------------ */
+
+.osm-scope .document-card,
+.osm-scope .document-context {
+  --section-accent: #d3a43a;
+}
+
+.osm-scope .document-card:hover {
+  border-color: rgba(211, 164, 58, 0.48);
+}
+
+.osm-scope .agent-create-form {
+  --section-accent: #f39a61;
+}
+
+.osm-scope .composer-row textarea:focus {
+  border-color: #f08040;
+}
+
+@media (max-width: 760px) {
+  .osm-scope .osm-topbar {
+    background: rgba(19, 16, 27, 0.96);
+  }
+
+  .osm-scope .sidebar-inner {
+    background: #1b1613;
+    box-shadow: 18px 0 50px rgba(0, 0, 0, 0.42);
+  }
+}
