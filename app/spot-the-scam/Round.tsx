@@ -18,6 +18,7 @@ import {
 import type { AgeGroup, GameResult, GameStep, PlayerCountry, PlayerProfile } from "./types";
 import type { RoundDef } from "./data/rounds";
 import { getRoundsFor } from "./data/content-registry";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import Landing from "./Landing";
 import TapTheRedFlag from "./games/TapTheRedFlag";
 import SafeOrScam from "./games/SafeOrScam";
@@ -811,83 +812,21 @@ function ShareModal({
   );
 }
 
-/** Subtle, inline (non-modal) FAUST early-access waitlist. Deliberately
+/** Subtle, inline (non-modal) FAUST early-access prompt. Deliberately
  *  understated — smaller text and muted colors — so it stays secondary to the
- *  results and replay actions above. Posts to /api/waitlist, which stores
- *  only a normalized email + timestamp + source (no other frontend change). */
+ *  results and replay actions above. Reuses the SAME Google sign-in flow as
+ *  the rest of the site (components/GoogleSignInButton.tsx, via AuthCard on
+ *  OSM/register/login) — no separate auth implementation here. New accounts
+ *  land on /choose-username, where "Add me to the Faust wishlist" is ticked
+ *  by default for this entry point (see ChooseUsernameForm). */
 function FaustWaitlist() {
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
-  const [message, setMessage] = useState("");
-
-  const canSubmit = /\S+@\S+\.\S+/.test(email);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canSubmit || status === "loading") return;
-    setStatus("loading");
-    try {
-      const res = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json().catch(() => null);
-      if (res.ok && data?.ok) {
-        setMessage(data.message || "You're on the list — we'll be in touch.");
-        setStatus("done");
-      } else {
-        setMessage(data?.message || "Something went wrong. Please try again.");
-        setStatus("error");
-      }
-    } catch {
-      setMessage("Network error. Please try again.");
-      setStatus("error");
-    }
-  };
-
   return (
-    <div className="mt-10 w-full rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left">
-      <p className="text-sm font-semibold text-violet-100/80">
-        Wish you had smart protection on your phone and laptop?
-      </p>
-      <p className="mt-1.5 text-xs leading-relaxed text-violet-200/55">
-        FAUST helps detect scams across your messages, emails, and conversations before they can trick you.
-      </p>
+    <div className="mt-6 flex w-full items-center justify-between gap-x-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-left">
+      <p className="shrink-0 whitespace-nowrap text-xs font-semibold text-violet-100/70">Want FAUST on your devices?</p>
 
-      {status === "done" ? (
-        <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-[#A3E635]">
-          <Check className="h-3.5 w-3.5 shrink-0" />
-          {message}
-        </p>
-      ) : (
-        <>
-          <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@email.com"
-              autoComplete="email"
-              className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-[#22D3EE]/50 focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={!canSubmit || status === "loading"}
-              className="shrink-0 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition-colors enabled:hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {status === "loading" ? "Joining…" : "Join Waitlist"}
-            </button>
-          </form>
-          {status === "error" && (
-            <p className="mt-2 text-xs font-semibold text-[#fda4af]">{message}</p>
-          )}
-        </>
-      )}
-
-      <p className="mt-2.5 text-[11px] text-violet-200/35">
-        No spam. We&apos;ll only contact you about FAUST early access.
-      </p>
+      <div className="h-11 w-[190px] shrink-0">
+        <GoogleSignInButton next="/spot-the-scam" label="Continue with Google" minWidth={185} />
+      </div>
     </div>
   );
 }

@@ -6,13 +6,18 @@ import DateOfBirthInput from "@/components/DateOfBirthInput";
 
 export default function ChooseUsernameForm({
   suggested,
+  defaultWishlist = false,
 }: {
   suggested: string;
+  /** Pre-ticks the Faust wishlist checkbox — used when the user arrived via
+   *  the Spot the Scam game's "Continue with Google" (see choose-username
+   *  page.tsx). Every other entry point keeps the unchecked default. */
+  defaultWishlist?: boolean;
 }) {
   const [username, setUsername] = useState(suggested);
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [agreed, setAgreed] = useState(false);
-  const [wishlistFaust, setWishlistFaust] = useState(false);
+  const [wishlistFaust, setWishlistFaust] = useState(defaultWishlist);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
