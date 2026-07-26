@@ -102,7 +102,7 @@ export default function Navbar() {
         }`}
     >
       {/* Container matches the hero grid so the logo lines up with the headline */}
-      <div className="mx-auto flex h-[62px] max-w-[1220px] items-center justify-between px-5 sm:px-8">
+      <div className="mx-auto flex h-[var(--navbar-h)] max-w-[1220px] items-center justify-between px-5 sm:px-8">
         {/* Left: Logo + Brand */}
         <Link
           href="/"

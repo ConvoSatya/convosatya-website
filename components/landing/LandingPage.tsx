@@ -32,10 +32,7 @@ export default function LandingPage() {
       <HeroSection reduce={reduce} />
 
       {/* Soft-white chapter: the shift */}
-      <div
-        id="shift"
-        className="relative z-10 rounded-b-[2rem] bg-[#FAF7F1] text-[#1C1B22] sm:rounded-b-[3rem]"
-      >
+      <div id="shift" className="bg-[#FAF7F1] text-[#1C1B22]">
         <DigitalSection reduce={reduce} />
       </div>
 
@@ -57,7 +54,7 @@ export default function LandingPage() {
 
 function HeroSection({ reduce }: { reduce: boolean | null }) {
   return (
-    <section className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#F7F3EC] text-[#1C1B22]">
+    <section className="relative flex flex-col overflow-hidden bg-[#F7F3EC] text-[#1C1B22] sm:min-h-[100svh]">
       <style>{`
         @keyframes heroScrollCue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
         .hero-scroll-cue-arrow { animation: heroScrollCue 2s ease-in-out infinite; }
@@ -85,12 +82,12 @@ function HeroSection({ reduce }: { reduce: boolean | null }) {
 
       {/* Contained hero content. min-h (not h) so the copy can grow on
           narrow desktop widths instead of being clipped. */}
-      <div className="relative mx-auto flex w-full max-w-[1220px] flex-1 flex-col px-5 pb-10 pt-24 sm:px-8 md:justify-center md:pb-8 md:pt-24">
+      <div className="relative mx-auto flex w-full max-w-[1220px] flex-1 flex-col px-5 pb-6 pt-[calc(var(--navbar-h)+clamp(32px,8vw,56px)+env(safe-area-inset-top,0px))] sm:px-8 sm:pb-10 sm:pt-24 md:justify-center md:pb-8 md:pt-24">
 
         {/* Copy — capped to roughly its old grid-column width so it doesn't
             drift into the photo's gradient zone now that the grid is gone. */}
-        <div className="flex max-w-[520px] -translate-y-[22px] flex-col items-start text-left">
-          <h1 className="text-balance text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-stone-900 sm:text-[3.4rem] lg:text-[4rem]">
+        <div className="flex max-w-[520px] flex-col items-start text-left md:-translate-y-[22px]">
+          <h1 className="text-balance text-[clamp(2rem,0.54rem+8.57vw,2.625rem)] font-semibold leading-[1.05] tracking-tight text-stone-900 sm:text-[3.4rem] lg:text-[4rem]">
             <motion.span
               variants={rise}
               custom={1}
@@ -127,7 +124,7 @@ function HeroSection({ reduce }: { reduce: boolean | null }) {
             custom={5}
             initial={reduce ? false : "hidden"}
             animate="show"
-            className="mt-8"
+            className="mt-5 sm:mt-8"
           >
             <a
               href="#products"
@@ -143,7 +140,7 @@ function HeroSection({ reduce }: { reduce: boolean | null }) {
             custom={6}
             initial={reduce ? false : "hidden"}
             animate="show"
-            className="mt-[28px]"
+            className="mt-5 sm:mt-[28px]"
           >
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-400">
               Member of
@@ -171,7 +168,7 @@ function HeroSection({ reduce }: { reduce: boolean | null }) {
         {/* Mobile: the same photo as a full-bleed band (edge to edge, no
             card), fading into the cream copy above it instead of sitting
             beside it in a rounded box. */}
-        <div className="relative -mx-5 mt-10 h-64 overflow-hidden sm:-mx-8 md:hidden">
+        <div className="relative -mx-5 mt-4 h-64 overflow-hidden sm:-mx-8 sm:mt-10 md:hidden">
           <Image
             src={`${ASSET}/hero.png`}
             alt="People using their phones in a city plaza"
@@ -195,7 +192,7 @@ function HeroSection({ reduce }: { reduce: boolean | null }) {
       <a
         href="#shift"
         aria-label="Scroll to the next section"
-        className="hero-scroll-cue absolute bottom-14 left-1/2 flex -translate-x-1/2 items-center justify-center text-stone-600 no-underline"
+        className="hero-scroll-cue absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center justify-center text-stone-600 no-underline sm:bottom-14"
       >
         <svg
           className="hero-scroll-cue-arrow"

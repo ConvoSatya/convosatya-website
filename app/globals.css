@@ -3,6 +3,10 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Single source of truth for the fixed site navbar's height (see
+     components/Navbar.tsx), so anything that needs to clear it — like the
+     hero's top padding — reads this instead of duplicating the number. */
+  --navbar-h: 62px;
 }
 
 @theme inline {
