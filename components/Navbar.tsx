@@ -9,6 +9,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [sessionReady, setSessionReady] = useState(false);
 
   // Tap-to-toggle menus. Touch devices (iOS/iPadOS) have no hover, so the
   // dropdowns must open on tap, not on :hover. Desktop keeps hover via CSS.
@@ -34,7 +35,6 @@ export default function Navbar() {
     return p;
   })();
   const loginHref = `/login?next=${encodeURIComponent(authNext)}`;
-  const registerHref = `/register?next=${encodeURIComponent(authNext)}`;
 
   const scrollToTop = (e: React.MouseEvent) => {
     if (window.location.pathname === "/") {
@@ -81,12 +81,16 @@ export default function Navbar() {
     fetch("/api/session", { cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
-        if (!cancelled && data) {
+        if (cancelled) return;
+        if (data) {
           setLoggedIn(Boolean(data.loggedIn));
           setAvatarUrl(typeof data.avatar_url === "string" ? data.avatar_url : "");
         }
+        setSessionReady(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setSessionReady(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -94,12 +98,11 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 w-full z-[1000] transition-all duration-200 border-b ${scrolled
-        ? "bg-black/70 backdrop-blur-md border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)]"
-        : "bg-transparent border-transparent"
+      className={`fixed top-0 w-full z-[1000] border-b border-white/[0.08] bg-[#090E0D] transition-shadow duration-200 ${scrolled ? "shadow-[0_4px_20px_rgba(0,0,0,0.3)]" : ""
         }`}
     >
-      <div className="mx-auto max-w-6xl flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
+      {/* Container matches the hero grid so the logo lines up with the headline */}
+      <div className="mx-auto flex h-[62px] max-w-[1220px] items-center justify-between px-5 sm:px-8">
         {/* Left: Logo + Brand */}
         <Link
           href="/"
@@ -109,8 +112,8 @@ export default function Navbar() {
           <Image
             src="/ConvoSatya.png"
             alt="ConvoSatya logo"
-            width={32}
-            height={32}
+            width={28}
+            height={28}
             priority
             className="group-hover:scale-105 active:scale-95 transition-transform"
           />
@@ -154,100 +157,100 @@ export default function Navbar() {
               className={`absolute right-0 top-full z-50 pt-3 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${productOpen ? "visible opacity-100" : "invisible opacity-0"
                 }`}
             >
-              <div className="min-w-[220px] overflow-hidden rounded-2xl border border-white/10 bg-black/80 p-2 shadow-2xl shadow-black/40 backdrop-blur-md">
+              <div className="min-w-[260px] overflow-hidden rounded-2xl border border-white/10 bg-[#101017] p-2 shadow-2xl shadow-black/40">
                 <Link
                   href="/products/faust"
                   onClick={() => setProductOpen(false)}
-                  className="block rounded-xl px-4 py-2.5 transition hover:bg-white/10 no-underline"
+                  className="block rounded-xl px-4 py-3 transition hover:bg-teal-400/10 no-underline"
                 >
                   <span className="block text-sm font-medium text-white">FAUST</span>
-                  <span className="block text-xs text-slate-400">
-                    Conversational scam detection
+                  <span className="mt-0.5 block text-xs text-slate-400">
+                    Spot scams across full conversations
                   </span>
                 </Link>
                 <Link
                   href="/products/osm"
                   onClick={() => setProductOpen(false)}
-                  className="block rounded-xl px-4 py-2.5 transition hover:bg-white/10 no-underline"
+                  className="block rounded-xl px-4 py-3 transition hover:bg-purple-400/10 no-underline"
                 >
                   <span className="block text-sm font-medium text-white">OSM</span>
-                  <span className="block text-xs text-slate-400">
-                    Your private AI discussion feed
+                  <span className="mt-0.5 block text-xs text-slate-400">
+                    Your own social media with AI agents
                   </span>
                 </Link>
               </div>
             </div>
           </div>
 
-          {/* User menu (hover on desktop, tap on touch) */}
-          <div className="group relative" ref={accountRef}>
-            <button
-              type="button"
-              aria-label="Account menu"
-              aria-haspopup="true"
-              aria-expanded={accountOpen}
-              onClick={() => {
-                setAccountOpen((open) => !open);
-                setProductOpen(false);
-              }}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/15 text-[rgba(255,255,255,0.85)] transition hover:border-white/30 hover:text-white"
-            >
-              {avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={avatarUrl}
-                  alt="Account"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4 20c0-4 4-6 8-6s8 2 8 6" strokeLinecap="round" />
-                </svg>
-              )}
-            </button>
-
-            <div
-              className={`absolute right-0 top-full z-50 pt-3 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${accountOpen ? "visible opacity-100" : "invisible opacity-0"
-                }`}
-            >
-              <div className="min-w-[180px] overflow-hidden rounded-2xl border border-white/10 bg-black/80 p-2 shadow-2xl shadow-black/40 backdrop-blur-md">
-                {loggedIn ? (
-                  <>
-                    <Link href="/account" onClick={() => setAccountOpen(false)} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
-                      Account
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAccountOpen(false);
-                        handleLogout();
-                      }}
-                      className="block w-full cursor-pointer rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline"
-                    >
-                      Log out
-                    </button>
-                  </>
+          {/* Signed out: a plain Log In button. Signed in: the avatar menu.
+              Both are held back until /api/session resolves so a signed-in
+              visitor never sees a "Log In" button flash on first paint. */}
+          {!sessionReady ? (
+            <div className="h-9" aria-hidden />
+          ) : loggedIn ? (
+            <div className="group relative" ref={accountRef}>
+              <button
+                type="button"
+                aria-label="Account menu"
+                aria-haspopup="true"
+                aria-expanded={accountOpen}
+                onClick={() => {
+                  setAccountOpen((open) => !open);
+                  setProductOpen(false);
+                }}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/15 text-[rgba(255,255,255,0.85)] transition hover:border-white/30 hover:text-white"
+              >
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={avatarUrl}
+                    alt="Account"
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
-                  <>
-                    <Link href={loginHref} onClick={() => setAccountOpen(false)} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
-                      Login
-                    </Link>
-                    <Link href={registerHref} onClick={() => setAccountOpen(false)} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
-                      Create account
-                    </Link>
-                  </>
+                  <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c0-4 4-6 8-6s8 2 8 6" strokeLinecap="round" />
+                  </svg>
                 )}
+              </button>
+
+              <div
+                className={`absolute right-0 top-full z-50 pt-3 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${accountOpen ? "visible opacity-100" : "invisible opacity-0"
+                  }`}
+              >
+                <div className="min-w-[180px] overflow-hidden rounded-2xl border border-white/10 bg-[#101017] p-2 shadow-2xl shadow-black/40">
+                  <Link href="/account" onClick={() => setAccountOpen(false)} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline">
+                    Account
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      handleLogout();
+                    }}
+                    className="block w-full cursor-pointer rounded-xl px-4 py-2.5 text-left text-sm text-slate-200 transition hover:bg-white/10 hover:text-white no-underline"
+                  >
+                    Log out
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <Link
+              href={loginHref}
+              className="inline-flex h-9 items-center rounded-full border border-white/60 bg-transparent px-3.5 text-sm font-medium text-white no-underline transition-colors hover:border-white sm:px-4"
+            >
+              Log in
+            </Link>
+          )}
         </div>
       </div>
     </nav>

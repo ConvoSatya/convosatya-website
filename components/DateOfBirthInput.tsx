@@ -80,6 +80,11 @@ export default function DateOfBirthInput({
     onChange(formatDateValue(nextYear, nextMonth, clampedDay));
   }
 
+  // Chromium renders the popup list with these colors; Firefox/Safari fall
+  // back to the OS picker and ignore them, but the trigger itself (the only
+  // part every browser lets us style) still matches via selectClassName.
+  const optionStyle = { backgroundColor: "#1A1A20", color: "#F7F3EC" };
+
   return (
     <div className="grid grid-cols-3 gap-2">
       <select
@@ -89,11 +94,11 @@ export default function DateOfBirthInput({
         onChange={(event) => emit(year, Number(event.target.value), day)}
         className={selectClassName}
       >
-        <option value="" disabled>
+        <option value="" disabled style={optionStyle}>
           Month
         </option>
         {MONTHS.map((label, index) => (
-          <option key={label} value={index + 1}>
+          <option key={label} value={index + 1} style={optionStyle}>
             {label}
           </option>
         ))}
@@ -106,11 +111,11 @@ export default function DateOfBirthInput({
         onChange={(event) => emit(year, month, Number(event.target.value))}
         className={selectClassName}
       >
-        <option value="" disabled>
+        <option value="" disabled style={optionStyle}>
           Day
         </option>
         {days.map((d) => (
-          <option key={d} value={d}>
+          <option key={d} value={d} style={optionStyle}>
             {d}
           </option>
         ))}
@@ -123,11 +128,11 @@ export default function DateOfBirthInput({
         onChange={(event) => emit(Number(event.target.value), month, day)}
         className={selectClassName}
       >
-        <option value="" disabled>
+        <option value="" disabled style={optionStyle}>
           Year
         </option>
         {years.map((y) => (
-          <option key={y} value={y}>
+          <option key={y} value={y} style={optionStyle}>
             {y}
           </option>
         ))}

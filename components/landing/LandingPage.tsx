@@ -3,12 +3,7 @@
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import { useSyncExternalStore } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { EASE } from "./chrome";
 import DigitalSection from "./DigitalSection";
 import ProductsSection from "./ProductsSection";
@@ -53,12 +48,12 @@ export default function LandingPage() {
 
   return (
     <div className="bg-[#050508] text-[#F7F3EC]">
-      <HeroSection reduce={reduce} lite={lite} />
+      <HeroSection reduce={reduce} />
 
       {/* Soft-white chapter: the shift */}
       <div
         id="shift"
-        className="relative z-10 rounded-[2rem] bg-[#FAF7F1] text-[#1C1B22] shadow-[0_-20px_60px_-30px_rgba(0,0,0,0.8)] sm:rounded-[3rem]"
+        className="relative z-10 mt-3 rounded-b-[2rem] bg-[#FAF7F1] text-[#1C1B22] sm:rounded-b-[3rem]"
       >
         <DigitalSection reduce={reduce} lite={lite} />
       </div>
@@ -79,144 +74,126 @@ export default function LandingPage() {
  * Hero: “The world is always talking.”
  * ------------------------------------------------------------------------- */
 
-function HeroSection({
-  reduce,
-  lite,
-}: {
-  reduce: boolean | null;
-  lite: boolean;
-}) {
-  const { scrollY } = useScroll();
-  const imgY = useTransform(scrollY, [0, 800], [0, 46]);
-
+function HeroSection({ reduce }: { reduce: boolean | null }) {
   return (
-    <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
-      <style>{`
-        @keyframes heroTyping { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
-        .hero-typing-dot { animation: heroTyping 1.4s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .hero-typing-dot { animation: none; } }
-      `}</style>
-
-      {/* Site navbar — sits on the dark frame above the card */}
+    <section className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#F7F3EC] text-[#1C1B22]">
+      {/* Site navbar */}
       <Navbar />
 
-      {/* ===== Cream editorial card ===== */}
-      <div className="mx-auto flex w-full max-w-[1920px] flex-1 px-3 pb-3 pt-[4.6rem] sm:px-4 sm:pb-4 sm:pt-[5.2rem]">
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 18, scale: 0.992 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1, ease: EASE }}
-          className="relative flex flex-1 flex-col overflow-hidden rounded-[1.75rem] bg-[#F5EFE6] text-[#1C1B22] sm:rounded-[2.25rem]"
-        >
-          {/* Photo — right side on desktop, stacked below copy on mobile.
-              overflow-hidden clips the parallax bleed so the cream blend
-              reaches the photo's true edge without a seam. */}
-          <div className="relative order-last mx-5 mb-5 h-72 overflow-hidden rounded-2xl md:pointer-events-none md:absolute md:inset-y-0 md:right-0 md:order-none md:m-0 md:h-auto md:w-[58%] md:rounded-none">
-            <motion.div
-              style={lite ? undefined : { y: imgY }}
-              className="absolute inset-0 md:inset-[-8%]"
-            >
-              {/* Mirrored so the subject sits clear of the cream blend,
-                  toward the right of the frame. */}
-              <Image
-                src={`${ASSET}/hero-editorial.jpg`}
-                alt="A person mid-conversation"
-                fill
-                priority
-                sizes="(max-width: 767px) 92vw, 58vw"
-                className="-scale-x-100 object-cover object-left"
-              />
-            </motion.div>
-            {/* cream blend so the photo melts into the card (desktop only) */}
-            <div className="absolute inset-y-0 left-0 hidden w-[46%] bg-gradient-to-r from-[#F5EFE6] via-[#F5EFE6]/60 to-transparent md:block" />
-            <div className="absolute inset-x-0 bottom-0 hidden h-24 bg-gradient-to-t from-[#F5EFE6]/70 to-transparent md:block" />
-          </div>
+      {/* Photo as the right side of the section itself — not a boxed card.
+          Sits behind the copy and bleeds to the true right edge of the
+          viewport; a cream gradient over its left half melts it into the
+          section background so text and photo read as one surface. */}
+      <div className="absolute inset-y-0 right-0 hidden w-[60%] md:block">
+        <Image
+          src={`${ASSET}/hero.png`}
+          alt="People using their phones in a city plaza"
+          fill
+          priority
+          sizes="60vw"
+          className="object-cover object-right"
+        />
+        <div className="absolute inset-y-0 left-0 w-[46%] bg-gradient-to-r from-[#F7F3EC] via-[#F7F3EC]/80 to-transparent" />
+      </div>
 
-          {/* Copy */}
-          <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-7 py-14 text-center sm:px-12 md:max-w-[50%] md:items-start md:pl-16 md:pr-8 md:text-left lg:pl-28 lg:pr-10 xl:pl-36">
+      {/* Contained hero content. min-h (not h) so the copy can grow on
+          narrow desktop widths instead of being clipped. */}
+      <div className="relative mx-auto flex w-full max-w-[1220px] flex-1 flex-col px-5 pb-10 pt-24 sm:px-8 md:justify-center md:pb-8 md:pt-24">
 
-            <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight text-stone-900 sm:text-6xl lg:text-[4.2rem]">
-              <motion.span
-                variants={rise}
-                custom={1}
-                initial={reduce ? false : "hidden"}
-                animate="show"
-                className="block"
-              >
-                The world is
-              </motion.span>
-              <motion.span
-                variants={rise}
-                custom={2}
-                initial={reduce ? false : "hidden"}
-                animate="show"
-                className="block"
-              >
-                always{" "}
-                <span className="bg-gradient-to-r from-green-600 to-teal-500 bg-clip-text text-transparent">
-                  talking
-                </span>
-                .
-              </motion.span>
-            </h1>
-
-            <motion.p
+        {/* Copy — capped to roughly its old grid-column width so it doesn't
+            drift into the photo's gradient zone now that the grid is gone. */}
+        <div className="flex max-w-[520px] -translate-y-[22px] flex-col items-start text-left">
+          <h1 className="text-balance text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-stone-900 sm:text-[3.4rem] lg:text-[4rem]">
+            <motion.span
               variants={rise}
-              custom={4}
+              custom={1}
               initial={reduce ? false : "hidden"}
               animate="show"
-              className="mt-7 max-w-lg text-balance text-base leading-8 text-stone-600 sm:text-lg"
+              className="block"
             >
-              Each and every one of those conversations is precious. At ConvoSatya,
-              we want to protect them and make them more meaningful.
-            </motion.p>
-
-            <motion.div
+              The world is
+            </motion.span>
+            <motion.span
               variants={rise}
-              custom={5}
+              custom={2}
               initial={reduce ? false : "hidden"}
               animate="show"
-              className="mt-9 flex flex-wrap items-center gap-6"
+              className="block"
             >
-              <motion.div
-                whileHover={reduce ? undefined : { scale: 1.015 }}
-                whileTap={reduce ? undefined : { scale: 0.985 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              >
-                <a
-                  href="#products"
-                  className="inline-flex items-center rounded-full bg-stone-900 px-6 py-3 text-[14px] font-semibold tracking-tight text-[#F7F3EC] no-underline shadow-[0_14px_30px_-12px_rgba(28,27,34,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_40px_-8px_rgba(20,184,166,0.5),0_16px_34px_-12px_rgba(28,27,34,0.55)]"
-                >
-                  Explore our products
-                </a>
-              </motion.div>
-            </motion.div>
-          </div>
+              always <span className="text-teal-600">talking</span>.
+            </motion.span>
+          </h1>
 
-          {/* Scroll cue — circular arrow, bottom-left of the card */}
-          <motion.a
-            href="#shift"
-            aria-label="Scroll to the next section"
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.4, duration: 0.8 }}
-            className="absolute bottom-6 left-7 hidden h-11 w-11 items-center justify-center rounded-full border border-stone-900/10 bg-white/70 text-stone-700 no-underline backdrop-blur-md transition-colors hover:bg-white md:flex"
+          <motion.p
+            variants={rise}
+            custom={4}
+            initial={reduce ? false : "hidden"}
+            animate="show"
+            className="mt-6 max-w-[30rem] text-balance text-base leading-[1.7] text-stone-600 sm:text-[1.0625rem]"
           >
-            <motion.svg
-              animate={reduce ? undefined : { y: [0, 3, 0] }}
-              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              viewBox="0 0 24 24"
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+            Every conversation matters. ConvoSatya builds AI products to make
+            online conversations safer and more meaningful.
+          </motion.p>
+
+          <motion.div
+            variants={rise}
+            custom={5}
+            initial={reduce ? false : "hidden"}
+            animate="show"
+            className="mt-8"
+          >
+            <a
+              href="#products"
+              className="inline-flex items-center rounded-full bg-stone-900 px-6 py-3 text-[14px] font-semibold tracking-tight text-[#F7F3EC] no-underline shadow-[0_14px_30px_-12px_rgba(28,27,34,0.45)] transition-colors duration-200 hover:bg-teal-600"
             >
-              <path d="M12 4v16m0 0l-6-6m6 6l6-6" />
-            </motion.svg>
-          </motion.a>
-        </motion.div>
+              Explore FAUST and OSM
+            </a>
+          </motion.div>
+
+          {/* Trust row */}
+          <motion.div
+            variants={rise}
+            custom={6}
+            initial={reduce ? false : "hidden"}
+            animate="show"
+            className="mt-[28px]"
+          >
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-400">
+              Member of
+            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <Image
+                src="/nvidia.png"
+                alt="NVIDIA Inception Program"
+                width={501}
+                height={217}
+                className="h-[42px] w-auto"
+              />
+              <span aria-hidden className="h-5 w-px bg-stone-300" />
+              <Image
+                src={`${ASSET}/aws.png`}
+                alt="AWS Activate"
+                width={960}
+                height={575}
+                className="h-6 w-auto"
+              />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Mobile: the same photo as a full-bleed band (edge to edge, no
+            card), fading into the cream copy above it instead of sitting
+            beside it in a rounded box. */}
+        <div className="relative -mx-5 mt-10 h-64 overflow-hidden sm:-mx-8 md:hidden">
+          <Image
+            src={`${ASSET}/hero.png`}
+            alt="People using their phones in a city plaza"
+            fill
+            sizes="100vw"
+            className="object-cover object-right"
+          />
+          <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#F7F3EC] to-transparent" />
+        </div>
       </div>
     </section>
   );

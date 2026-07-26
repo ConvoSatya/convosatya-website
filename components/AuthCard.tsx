@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import DateOfBirthInput from "@/components/DateOfBirthInput";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
@@ -34,6 +34,8 @@ function MailIcon() {
 
 const inputClass =
   "w-full rounded-xl border border-white/15 bg-transparent px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-white/35";
+const loginInputClass =
+  "w-full rounded-xl border border-white/20 bg-white/[0.03] px-3.5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-teal-400/60";
 const labelClass = "mb-1 block text-xs font-medium text-white/60";
 const primaryButtonClass =
   "w-full cursor-pointer rounded-xl bg-white px-5 py-3 text-sm font-medium text-slate-900 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60";
@@ -272,15 +274,15 @@ export default function AuthCard({
         Enter the 6-digit code we sent to{" "}
         <span className="font-medium text-white/85">{email}</span>.
       </>
-    ) : (
-      "Sign in to continue where you left off."
-    );
+    ) : null;
 
   return (
     <motion.div
       layout={!reduce}
       transition={{ layout: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
-      className={`w-full rounded-[24px] bg-[#232228] px-5 py-8 text-center shadow-[0_30px_90px_-15px_rgba(0,0,0,0.9)] sm:px-6 ${
+      className={`w-full rounded-[24px] px-5 py-8 text-center shadow-[0_30px_90px_-15px_rgba(0,0,0,0.9)] sm:px-6 ${
+        view === "login" ? "border border-white/12" : ""
+      } bg-[#232228] ${
         view === "signup-details"
           ? "max-w-[24rem] sm:max-w-[26rem] sm:py-8"
           : "max-w-[20rem] sm:max-w-[22rem] sm:py-10"
@@ -296,7 +298,9 @@ export default function AuthCard({
           {title}
         </h1>
 
-        <p className="mt-2 text-sm leading-6 text-white/60">{subtitle}</p>
+        {subtitle && (
+          <p className="mt-2 text-sm leading-6 text-white/60">{subtitle}</p>
+        )}
 
         {view === "signup-start" && (
           <>
@@ -614,36 +618,46 @@ export default function AuthCard({
               <GoogleSignInButton next={next} />
             </div>
 
-            <div className="my-5 flex items-center justify-center" aria-hidden>
+            <div className="my-5 flex items-center justify-center gap-3" aria-hidden>
+              <span className="h-px flex-1 bg-white/10" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">
-                or
+                Login
               </span>
+              <span className="h-px flex-1 bg-white/10" />
             </div>
 
-            <form onSubmit={submitLogin} className="space-y-3 text-left">
+            <form onSubmit={submitLogin} className="space-y-4 text-left">
               <div>
-                <label className={labelClass}>Username</label>
-                <input
-                  type="text"
-                  autoComplete="username"
-                  value={username}
-                  onChange={(event) => setUsername(event.target.value)}
-                  placeholder="Enter username"
-                  className={inputClass}
-                  required
-                />
+                <label className="mb-1.5 block text-xs font-medium text-white/80">Email</label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40">
+                    <MailIcon />
+                  </span>
+                  <input
+                    type="email"
+                    autoComplete="username"
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                    placeholder="john.smith@example.com"
+                    className={`${loginInputClass} pl-11`}
+                    required
+                  />
+                </div>
               </div>
 
               <div>
-                <label className={labelClass}>Password</label>
+                <label className="mb-1.5 block text-xs font-medium text-white/80">Password</label>
                 <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40">
+                    <Lock size={16} />
+                  </span>
                   <input
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="Enter password"
-                    className={`${inputClass} pr-11`}
+                    className={`${loginInputClass} pl-11 pr-11`}
                     required
                   />
                   <button
@@ -666,7 +680,7 @@ export default function AuthCard({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={primaryButtonClass}
+                className="w-full cursor-pointer rounded-xl bg-[#18BFA9] px-5 py-3 text-sm font-semibold text-[#04211D] transition hover:bg-[#14A896] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? "Signing in..." : "Sign in"}
               </button>

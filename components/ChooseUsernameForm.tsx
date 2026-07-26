@@ -4,6 +4,12 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import DateOfBirthInput from "@/components/DateOfBirthInput";
 
+// Matches the input/label treatment used by AuthCard's Sign in and Create
+// account cards, so this post-Google-signup step feels like the same form.
+const inputClass =
+  "w-full rounded-xl border border-white/15 bg-transparent px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-white/35";
+const labelClass = "mb-1 block text-xs font-medium text-white/60";
+
 export default function ChooseUsernameForm({
   suggested,
   defaultWishlist = false,
@@ -68,7 +74,7 @@ export default function ChooseUsernameForm({
   }
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/30 backdrop-blur">
+    <div className="w-full max-w-[24rem] rounded-[24px] bg-[#232228] px-5 py-8 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.9)] sm:max-w-[26rem] sm:px-6">
       <div className="mb-6">
         <div className="mb-4 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-4 py-2 text-sm font-medium text-[#2EC4B6]">
           Almost there
@@ -76,63 +82,59 @@ export default function ChooseUsernameForm({
         <h1 className="text-3xl font-bold tracking-tight text-white">
           A couple of details
         </h1>
-        <p className="mt-3 text-sm leading-6 text-slate-400">
+        <p className="mt-3 text-sm leading-6 text-white/60">
           Pick your ConvoSatya username (also your display name in OSM) and
           confirm your date of birth.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4 text-left">
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-300">
-            Username
-          </label>
+          <label className={labelClass}>Username</label>
           <input
             type="text"
             autoComplete="username"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             placeholder="Choose a username"
-            className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-[#2EC4B6]/60"
+            className={inputClass}
             required
             minLength={3}
             autoFocus
           />
-          <p className="mt-1.5 text-xs text-slate-500">
+          <p className="mt-1.5 text-[11px] leading-4 text-white/35">
             Lowercase letters, numbers, and underscores.
           </p>
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-300">
-            Date of birth
-          </label>
+          <label className={labelClass}>Date of birth</label>
           <DateOfBirthInput
             value={dateOfBirth}
             onChange={setDateOfBirth}
-            selectClassName="w-full rounded-2xl border border-white/10 bg-black/30 px-3 py-3 text-sm text-white outline-none focus:border-[#2EC4B6]/60"
+            selectClassName={inputClass}
           />
         </div>
 
         {error && (
-          <div className="rounded-2xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-red-100">
-            <p className="leading-6">{error}</p>
+          <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-2.5 text-xs leading-5 text-red-100">
+            {error}
           </div>
         )}
 
-        <label className="flex items-start gap-2.5 text-xs leading-5 text-slate-400">
+        <label className="flex items-start gap-2.5 text-[11px] leading-4 text-white/45">
           <input
             type="checkbox"
             checked={agreed}
             onChange={(event) => setAgreed(event.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-[#2EC4B6]"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#2EC4B6]"
           />
           <span>
             I am at least 18 and agree to the{" "}
             <Link
               href="/terms"
               target="_blank"
-              className="font-medium text-[#2EC4B6] hover:text-[#5bd8cd]"
+              className="font-medium text-white/70 no-underline hover:text-white"
             >
               Terms of Service
             </Link>{" "}
@@ -140,7 +142,7 @@ export default function ChooseUsernameForm({
             <Link
               href="/privacy"
               target="_blank"
-              className="font-medium text-[#2EC4B6] hover:text-[#5bd8cd]"
+              className="font-medium text-white/70 no-underline hover:text-white"
             >
               Privacy Policy
             </Link>
@@ -148,12 +150,12 @@ export default function ChooseUsernameForm({
           </span>
         </label>
 
-        <label className="flex items-start gap-2.5 text-xs leading-5 text-slate-400">
+        <label className="flex items-start gap-2.5 text-[11px] leading-4 text-white/45">
           <input
             type="checkbox"
             checked={wishlistFaust}
             onChange={(event) => setWishlistFaust(event.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-[#2EC4B6]"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#2EC4B6]"
           />
           <span>
             Add me to the Faust wishlist &mdash; get an early heads-up when Faust
@@ -164,7 +166,7 @@ export default function ChooseUsernameForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-xl bg-[#2EC4B6] px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full cursor-pointer rounded-xl bg-[#18BFA9] px-5 py-3 text-sm font-semibold text-[#04211D] transition hover:bg-[#14A896] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Creating account..." : "Continue"}
         </button>
