@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
-import { useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { EASE } from "./chrome";
 import DigitalSection from "./DigitalSection";
@@ -25,26 +24,8 @@ const rise = {
  * Page
  * ------------------------------------------------------------------------- */
 
-// Lighter experience on phones: skip parallax and continuous animation so the
-// page loads fast and scrolls smoothly. The server snapshot assumes mobile so
-// heavy motion only mounts once we know we're on a desktop viewport.
-const MOBILE_QUERY = "(max-width: 767px)";
-function subscribeMobile(callback: () => void) {
-  const mq = window.matchMedia(MOBILE_QUERY);
-  mq.addEventListener("change", callback);
-  return () => mq.removeEventListener("change", callback);
-}
-const getIsMobile = () => window.matchMedia(MOBILE_QUERY).matches;
-const getIsMobileServer = () => true;
-
 export default function LandingPage() {
   const reduce = useReducedMotion();
-  const isMobile = useSyncExternalStore(
-    subscribeMobile,
-    getIsMobile,
-    getIsMobileServer,
-  );
-  const lite = Boolean(reduce) || isMobile;
 
   return (
     <div className="bg-[#050508] text-[#F7F3EC]">
@@ -53,9 +34,9 @@ export default function LandingPage() {
       {/* Soft-white chapter: the shift */}
       <div
         id="shift"
-        className="relative z-10 mt-3 rounded-b-[2rem] bg-[#FAF7F1] text-[#1C1B22] sm:rounded-b-[3rem]"
+        className="relative z-10 rounded-b-[2rem] bg-[#FAF7F1] text-[#1C1B22] sm:rounded-b-[3rem]"
       >
-        <DigitalSection reduce={reduce} lite={lite} />
+        <DigitalSection reduce={reduce} />
       </div>
 
       {/* Dark interlude: the question */}
@@ -77,6 +58,12 @@ export default function LandingPage() {
 function HeroSection({ reduce }: { reduce: boolean | null }) {
   return (
     <section className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#F7F3EC] text-[#1C1B22]">
+      <style>{`
+        @keyframes heroScrollCue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+        .hero-scroll-cue-arrow { animation: heroScrollCue 2s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .hero-scroll-cue-arrow { animation: none; } }
+      `}</style>
+
       {/* Site navbar */}
       <Navbar />
 
@@ -195,6 +182,36 @@ function HeroSection({ reduce }: { reduce: boolean | null }) {
           <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#F7F3EC] to-transparent" />
         </div>
       </div>
+
+      {/* Bottom fade — blends the hero's cream into the next section's
+          off-white so the boundary reads as one smooth surface instead of
+          a hard seam. Matches #shift's exact background color. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-[#FAF7F1]"
+      />
+
+      {/* Scroll cue — bottom center, nudges toward the next section */}
+      <a
+        href="#shift"
+        aria-label="Scroll to the next section"
+        className="hero-scroll-cue absolute bottom-14 left-1/2 flex -translate-x-1/2 items-center justify-center text-stone-600 no-underline"
+      >
+        <svg
+          className="hero-scroll-cue-arrow"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </a>
     </section>
   );
 }
