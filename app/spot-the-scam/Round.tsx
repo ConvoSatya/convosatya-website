@@ -812,20 +812,21 @@ function ShareModal({
   );
 }
 
-/** Subtle, inline (non-modal) FAUST early-access prompt. Deliberately
- *  understated — smaller text and muted colors — so it stays secondary to the
- *  results and replay actions above. Reuses the SAME Google sign-in flow as
- *  the rest of the site (components/GoogleSignInButton.tsx, via AuthCard on
+/** Subtle FAUST sign-up prompt. Reuses the SAME Google sign-in flow as the
+ *  rest of the site (components/GoogleSignInButton.tsx, via AuthCard on
  *  OSM/register/login) — no separate auth implementation here. New accounts
  *  land on /choose-username, where "Add me to the Faust wishlist" is ticked
  *  by default for this entry point (see ChooseUsernameForm). */
 function FaustWaitlist() {
   return (
-    <div className="mt-6 flex w-full items-center justify-between gap-x-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-left">
-      <p className="shrink-0 whitespace-nowrap text-xs font-semibold text-violet-100/70">Want FAUST on your devices?</p>
+    <div className="mt-6 flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-left sm:flex-nowrap">
+      <div>
+        <p className="text-xs font-semibold text-violet-100/70">Need smart scam protection on your devices?</p>
+        <p className="mt-0.5 text-[11px] text-violet-200/50">Sign up for FAUST early access. No spam.</p>
+      </div>
 
-      <div className="h-11 w-[190px] shrink-0">
-        <GoogleSignInButton next="/spot-the-scam" label="Continue with Google" minWidth={185} />
+      <div className="h-9 w-[168px] shrink-0">
+        <GoogleSignInButton next="/spot-the-scam" label="Sign up with Google" minWidth={168} compact />
       </div>
     </div>
   );

@@ -23,9 +23,9 @@ declare global {
   }
 }
 
-function GoogleGIcon() {
+function GoogleGIcon({ size = 18 }: { size?: number }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true">
       <path
         fill="#4285F4"
         d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.71-1.57 2.68-3.89 2.68-6.62z"
@@ -85,6 +85,7 @@ export default function GoogleSignInButton({
   label = "Continue with Google",
   oneTap = true,
   minWidth = 200,
+  compact = false,
 }: {
   next?: string;
   label?: string;
@@ -92,9 +93,15 @@ export default function GoogleSignInButton({
   oneTap?: boolean;
   /** Floor for the rendered GIS button's width in px. Default (200) matches
    *  every existing caller's behavior exactly — pass a smaller value (e.g.
-   *  185) only when the wrapping container is intentionally narrower, so a
+   *  170) only when the wrapping container is intentionally narrower, so a
    *  more compact button can render below the usual 200px floor. */
   minWidth?: number;
+  /** Tighter fallback-button padding + a smaller Google icon, for narrow
+   *  (~170-200px) usages like the Spot the Scam Challenge Complete card.
+   *  Default false keeps every existing caller's fallback look unchanged.
+   *  Only affects the redirect-link fallback — the primary GIS-rendered
+   *  button's own padding/icon are set by Google's script, not by us. */
+  compact?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [mode, setMode] = useState<"loading" | "gis" | "fallback">(
@@ -148,7 +155,9 @@ export default function GoogleSignInButton({
         id.renderButton(el, {
           type: "standard",
           theme: "outline",
-          size: "large",
+          // "medium" is Google's smaller preset (shorter box, smaller font)
+          // for the compact usage; every existing caller keeps "large".
+          size: compact ? "medium" : "large",
           shape: "pill",
           text: "continue_with",
           logo_alignment: "left",
@@ -186,17 +195,26 @@ export default function GoogleSignInButton({
         className={`flex w-full justify-center ${mode === "gis" ? "block" : "hidden"}`}
       />
 
-      {mode !== "gis" && (
-        <a
-          href={fallbackHref}
-          className="relative flex w-full items-center justify-center rounded-xl bg-white px-12 py-3 text-sm font-medium text-slate-900 no-underline transition hover:bg-slate-200"
-        >
-          <span className="absolute left-4 flex items-center">
-            <GoogleGIcon />
-          </span>
-          {label}
-        </a>
-      )}
+      {mode !== "gis" &&
+        (compact ? (
+          <a
+            href={fallbackHref}
+            className="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3 text-xs font-semibold text-slate-900 no-underline transition hover:bg-slate-200"
+          >
+            <GoogleGIcon size={14} />
+            {label}
+          </a>
+        ) : (
+          <a
+            href={fallbackHref}
+            className="relative flex w-full items-center justify-center rounded-xl bg-white px-12 py-3 text-sm font-medium text-slate-900 no-underline transition hover:bg-slate-200"
+          >
+            <span className="absolute left-4 flex items-center">
+              <GoogleGIcon />
+            </span>
+            {label}
+          </a>
+        ))}
 
       {error && (
         <p className="mt-2 text-xs leading-4 text-red-300" role="alert">
