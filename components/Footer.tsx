@@ -74,6 +74,15 @@ export default function Footer() {
               OSM
             </Link>
           </div>
+
+          <h4 className="mb-4 mt-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55">
+            Game
+          </h4>
+          <div className="flex flex-col gap-3.5">
+            <Link href="/spot-the-scam" className={navLinkClasses}>
+              Spot the Scam
+            </Link>
+          </div>
         </div>
 
         {/* Company */}
