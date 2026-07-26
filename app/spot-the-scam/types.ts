@@ -79,6 +79,26 @@ export interface Rank {
   message: string;
 }
 
+// ── Player profile (landing selectors) ──────────────────────────────────────
+// Collected once on the landing screen, before the round begins. Country +
+// age together steer which dataset the round pulls from (see
+// data/content-registry.ts). Country auto-detects the visitor's location
+// (falling back to "US"), with a horizontal 3-button selector to override it;
+// age group uses the dropdown. Both are also overridable via the ?country=
+// and ?age= query params for testing.
+
+/** Age bracket, used to steer which scams surface for this player. */
+export type AgeGroup = "under-18" | "18-24" | "25-39" | "40-59" | "60-plus";
+
+/** Countries with (or planned for) dedicated content. "US", "IN", and "BD"
+ *  have authored datasets; add more here as they're built. */
+export type PlayerCountry = "US" | "IN" | "BD";
+
+export interface PlayerProfile {
+  country: PlayerCountry;
+  ageGroup: AgeGroup;
+}
+
 // ── Arcade round model (the new direction) ──────────────────────────────────
 // A "Round" is one loop of 5 mini-games. Each mini-game is a self-contained
 // component that reports a result up to the Round orchestrator.
