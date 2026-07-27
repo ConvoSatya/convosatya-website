@@ -168,6 +168,11 @@ function safeRandomId(prefix: string) {
 function sanitizeStateForDrive(state: StoredDemoState): StoredDemoState {
   return {
     ...state,
+
+    // Usage limits belong to the server account, not the Drive backup.
+    // Never persist quotas in the conversation snapshot.
+    usage: null,
+
     messages: state.messages.map((message) => ({
       ...message,
       media_url:
@@ -226,7 +231,7 @@ function normalizeRestoredState(
         ? restored.turn
         : 1,
     encrypted_state_token: restored.encrypted_state_token || null,
-    usage: restored.usage || null,
+    usage: null,
     progress: restored.progress || defaultProgress,
     alert: restored.alert || null,
     scam_status: restored.scam_status || "unclear",
@@ -279,7 +284,8 @@ export default function FaustDemoChat({
   const [mediaRestoreNote, setMediaRestoreNote] = useState<string | null>(null);
 
   const analysisQueue = demoState.analysis_queue || [];
-  const usage = demoState.usage || defaultUsage;
+  const hasAccountUsage = demoState.usage !== null;
+  const usage = demoState.usage ?? defaultUsage;
   const progress = demoState.progress || defaultProgress;
 
   const driveConnected = Boolean(driveStatus?.connected);
@@ -666,7 +672,14 @@ export default function FaustDemoChat({
               restoredState
             );
 
-            setDemoState(stateWithMedia);
+            setDemoState((previousState) => ({
+              ...stateWithMedia,
+
+              // The conversation comes from Drive, but account usage comes from the server.
+              usage: previousState.usage,
+
+              demo_user_id: demoUserId,
+            }));
 
             lastSavedSnapshotRef.current = JSON.stringify({
               version: "faust_frontend_snapshot_v1",
@@ -1946,7 +1959,13 @@ export default function FaustDemoChat({
 
           <StatusCard
             label="Messages"
-            value={`${usage.messages_used} / ${usage.messages_limit}`}
+            value={
+              hasAccountUsage
+                ? `${usage.messages_used} / ${usage.messages_limit}`
+                : usageLoadedFromServer
+                  ? "Unavailable"
+                  : "Loading..."
+            }
           />
 
           <StatusCard label="Safety check" value={safetyStatus} />
@@ -1961,7 +1980,7 @@ export default function FaustDemoChat({
           />
 
           <div className="mt-6 rounded-2xl border border-[#2EC4B6]/20 bg-[#2EC4B6]/10 p-4">
-            <p className="text-sm text-[#8BE3DA]">Demo usage</p>
+            <p className="text-sm text-[#8BE3DA]">Account usage</p>
 
             {!usageLoadedFromServer && (
               <p className="mt-2 text-xs text-slate-400">
@@ -1969,25 +1988,32 @@ export default function FaustDemoChat({
               </p>
             )}
 
-            <div className="mt-3 space-y-2 text-sm text-slate-200">
-              <UsageRow
-                label="Verifier credits"
-                used={usage.verifier_credits_used}
-                limit={usage.verifier_credits_limit}
-              />
+            {hasAccountUsage ? (
+              <div className="mt-3 space-y-2 text-sm text-slate-200">
+                <UsageRow
+                  label="Verifier credits"
+                  used={usage.verifier_credits_used}
+                  limit={usage.verifier_credits_limit}
+                />
 
-              <UsageRow
-                label="URL checks"
-                used={usage.url_checks_used}
-                limit={usage.url_checks_limit}
-              />
+                <UsageRow
+                  label="URL checks"
+                  used={usage.url_checks_used}
+                  limit={usage.url_checks_limit}
+                />
 
-              <UsageRow
-                label="Contact checks"
-                used={usage.contact_checks_used}
-                limit={usage.contact_checks_limit}
-              />
-            </div>
+                <UsageRow
+                  label="Contact checks"
+                  used={usage.contact_checks_used}
+                  limit={usage.contact_checks_limit}
+                />
+              </div>
+            ) : usageLoadedFromServer ? (
+              <p className="mt-3 text-xs text-red-200">
+                Account usage could not be loaded. Please refresh the page.
+              </p>
+            ) : null}
+
           </div>
 
           <p className="pt-3 text-xs leading-5 text-slate-500">
