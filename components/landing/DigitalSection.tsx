@@ -14,7 +14,7 @@ export default function DigitalSection({
   reduce: boolean | null;
 }) {
   return (
-    <section className="relative overflow-hidden px-4 py-10 sm:px-8 sm:py-12 lg:py-14">
+    <section className="relative overflow-hidden px-4 py-14 sm:px-8 sm:py-16 lg:py-20">
       {/* ambient wash */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -26,7 +26,7 @@ export default function DigitalSection({
       />
 
       <div className="relative mx-auto max-w-[1220px]">
-        {/* Copy — heading and timeline fade in together as one unit */}
+        {/* Heading — its own fade-in */}
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -38,8 +38,18 @@ export default function DigitalSection({
             <span className="text-teal-600">digitally</span>
             .
           </h2>
+        </motion.div>
 
-          <div className="mt-6 max-w-xl">
+        {/* Structural row: timeline (wider, left) beside the statistics
+            (right) on desktop. Stacks — timeline first — below lg. */}
+        <div className="mt-10 grid grid-cols-1 gap-y-12 sm:gap-y-14 lg:grid-cols-[3fr_2fr] lg:items-start lg:gap-x-16 lg:gap-y-0">
+          {/* Timeline — no longer capped at max-w-xl, fills its column */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6, ease: EASE }}
+          >
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-stone-400">
               How conversation is evolving
             </p>
@@ -70,59 +80,18 @@ export default function DigitalSection({
                 active
               />
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
 
-        {/* ===== An average day, in conversation — cited comparison ===== */}
-        <div className="relative mt-8">
+          {/* Statistics — right. lg:pt nudges the tiles down to align
+              their top with the timeline circles, not its caption label. */}
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, ease: EASE }}
-            className="p-7 sm:p-9"
+            className="lg:pt-[34px]"
           >
-            <p className="text-[11px] font-medium uppercase tracking-[0.35em] text-stone-400">
-              An average day, in conversation
-            </p>
-
-            {/* One balanced grid — every fact gets the same accent and
-                weight. The time comparison stays a single item. */}
-            <div className="mt-5 grid grid-cols-1 gap-y-8 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4">
-              <StatTile
-                value="6.1B"
-                label="people are online — 73.8% of humanity"
-                source={{
-                  label: "DataReportal, 2026",
-                  href: "https://datareportal.com/global-digital-overview",
-                }}
-              />
-
-              <div className="border-l-2 border-teal-500/40 pl-4 sm:pl-5">
-                <div className="space-y-4">
-                  <ComparisonBar
-                    label="Time spent online"
-                    value="4 hrs 45 min / day"
-                    fraction={1}
-                    gradient="linear-gradient(90deg, #16a34a, #14b8a6)"
-                    source={{
-                      label: "DataReportal, 2026",
-                      href: "https://datareportal.com/global-digital-overview",
-                    }}
-                  />
-                  <ComparisonBar
-                    label="Time spent socializing in person"
-                    value="35 min / day"
-                    fraction={0.123}
-                    gradient="linear-gradient(90deg, #a8a29e, #d6d3d1)"
-                    source={{
-                      label: "U.S. Bureau of Labor Statistics, 2025",
-                      href: "https://www.bls.gov/news.release/atus.nr0.htm",
-                    }}
-                  />
-                </div>
-              </div>
-
+            <div className="grid grid-cols-1 gap-y-8 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-2">
               <StatTile
                 value="100B+"
                 label="messages sent every day on WhatsApp alone"
@@ -147,46 +116,6 @@ export default function DigitalSection({
   );
 }
 
-function ComparisonBar({
-  label,
-  value,
-  fraction,
-  gradient,
-  source,
-}: {
-  label: string;
-  value: string;
-  fraction: number;
-  gradient: string;
-  source: { label: string; href: string };
-}) {
-  return (
-    <div>
-      <p className="text-2xl font-semibold tracking-tight tabular-nums text-stone-900">
-        {value}
-      </p>
-      <p className="mt-1 text-sm leading-6 text-stone-500">{label}</p>
-      <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-stone-100">
-        <div
-          className="h-full rounded-full"
-          style={{ width: `${fraction * 100}%`, background: gradient }}
-        />
-      </div>
-      <p className="mt-2 text-[11px] text-stone-400">
-        Source:{" "}
-        <a
-          href={source.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline decoration-stone-300 underline-offset-2 transition-colors hover:text-teal-600"
-        >
-          {source.label}
-        </a>
-      </p>
-    </div>
-  );
-}
-
 function StatTile({
   value,
   label,
@@ -197,11 +126,11 @@ function StatTile({
   source: { label: string; href: string };
 }) {
   return (
-    <div className="border-l-2 border-teal-500/40 pl-4 sm:pl-5">
-      <p className="text-3xl font-semibold tracking-tight text-stone-900">
+    <div className="border-l-2 border-teal-500/40 pl-4 sm:pl-6">
+      <p className="text-4xl font-semibold tracking-tight text-stone-900 sm:text-5xl">
         {value}
       </p>
-      <p className="mt-1 text-sm leading-6 text-stone-500">{label}</p>
+      <p className="mt-2 text-base leading-6 text-stone-500">{label}</p>
       <p className="mt-2 text-[11px] text-stone-400">
         Source:{" "}
         <a
