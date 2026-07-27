@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { motion, useReducedMotion } from "motion/react";
 import { EASE } from "./chrome";
@@ -45,6 +46,13 @@ export default function LandingPage() {
         <ThesisSection reduce={reduce} />
         <ProductsSection reduce={reduce} />
       </div>
+
+      {/* Dark chapter: the people and research behind ConvoSatya */}
+      <TeamIntroSection reduce={reduce} />
+      <MeetTeamSection reduce={reduce} />
+
+      {/* Dark closer: one last nudge toward the products, right before the footer */}
+      <FinalCtaSection reduce={reduce} />
     </div>
   );
 }
@@ -395,130 +403,312 @@ function QuestionSection() {
 }
 
 /* ---------------------------------------------------------------------------
- * The thesis. “rethinking” carries the weight.
+ * The thesis. Compact intro — no animation, no ornament.
  * ------------------------------------------------------------------------- */
+const thesisRise = {
+  hidden: { opacity: 0, y: 14 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, delay: 0.12 * i, ease: EASE },
+  }),
+};
+
 function ThesisSection({ reduce }: { reduce: boolean | null }) {
   return (
-    <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-6 py-24 sm:px-8 sm:py-28">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 55% 42% at 50% 46%, rgba(20,184,166,0.11), transparent 72%)",
-        }}
-        aria-hidden
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-teal-900/[0.05] sm:h-[44rem] sm:w-[44rem]"
-      />
-
-      <div id="thesis" className="relative mx-auto w-full max-w-5xl text-center">
-        <motion.h2
-          initial={reduce ? false : { opacity: 0, y: 28, filter: "blur(10px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, margin: "-120px" }}
-          transition={{ duration: 1, ease: EASE, delay: 0.3 }}
-          className="text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-stone-900 sm:text-6xl lg:text-7xl"
+    <section className="px-6 pb-4 pt-16 sm:px-8 sm:pb-6 sm:pt-20">
+      <div id="thesis" className="mx-auto w-full max-w-5xl text-center">
+        <motion.p
+          custom={0}
+          variants={thesisRise}
+          initial={reduce ? false : "hidden"}
+          whileInView={reduce ? undefined : "show"}
+          viewport={{ once: true, margin: "-100px" }}
+          className="text-sm font-semibold uppercase tracking-[0.3em] text-teal-600"
         >
-          We are{" "}
-          <span className="relative inline-block">
-            <span className="bg-gradient-to-r from-green-600 to-teal-500 bg-clip-text text-transparent">
-              rethinking
-            </span>
-            {/* hand-drawn underline, drawn on scroll */}
-            <svg
-              viewBox="0 0 240 16"
-              className="absolute -bottom-2 left-0 w-full sm:-bottom-3"
-              fill="none"
-              aria-hidden
-            >
-              <defs>
-                <linearGradient id="underlineRethinking" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="#16a34a" />
-                  <stop offset="1" stopColor="#14b8a6" />
-                </linearGradient>
-              </defs>
-              <motion.path
-                d="M6 11 C 62 4, 168 3, 234 9"
-                stroke="url(#underlineRethinking)"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                initial={reduce ? { pathLength: 1 } : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, margin: "-120px" }}
-                transition={{ duration: 1.1, ease: EASE, delay: 0.9 }}
-              />
-            </svg>
-          </span>{" "}
-          digital conversations.
+          Our approach
+        </motion.p>
+
+        <motion.h2
+          custom={1}
+          variants={thesisRise}
+          initial={reduce ? false : "hidden"}
+          whileInView={reduce ? undefined : "show"}
+          viewport={{ once: true, margin: "-100px" }}
+          className="mt-4 text-balance text-3xl font-semibold leading-[1.15] tracking-[-0.02em] text-stone-900 sm:text-5xl"
+        >
+          Two products. One belief.
         </motion.h2>
 
         <motion.p
-          initial={reduce ? false : { opacity: 0, y: 30, filter: "blur(14px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, margin: "-20%" }}
-          transition={{ duration: 1.2, ease: EASE }}
-          className="mt-12 text-balance text-lg font-medium leading-relaxed tracking-tight text-stone-500 sm:mt-16 sm:text-3xl lg:text-4xl"
+          custom={2}
+          variants={thesisRise}
+          initial={reduce ? false : "hidden"}
+          whileInView={reduce ? undefined : "show"}
+          viewport={{ once: true, margin: "-100px" }}
+          className="mx-auto mt-4 max-w-2xl text-balance text-base leading-relaxed text-stone-500 sm:text-xl"
         >
-          . . . and the <span className="text-stone-900">best </span>part?
+          Digital conversations should be safer, more meaningful, and in{" "}
+          <span className="text-teal-500">your control</span>.
+        </motion.p>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+ * Team — research introduction. Credibility first, people next (later).
+ * Deep charcoal chapter, compact, no ornament. Team photos/profiles follow
+ * below this in a future pass.
+ * ------------------------------------------------------------------------- */
+function TeamIntroSection({ reduce }: { reduce: boolean | null }) {
+  return (
+    <section className="bg-[#0B0B10] px-6 pb-16 pt-14 sm:px-8 sm:pb-20 sm:pt-16">
+      <div className="mx-auto w-full max-w-5xl text-center">
+        <motion.p
+          custom={0}
+          variants={thesisRise}
+          initial={reduce ? false : "hidden"}
+          whileInView={reduce ? undefined : "show"}
+          viewport={{ once: true, margin: "-100px" }}
+          className="text-sm font-semibold uppercase tracking-[0.3em] text-teal-400"
+        >
+          Behind the products
+        </motion.p>
+
+        <motion.h2
+          custom={1}
+          variants={thesisRise}
+          initial={reduce ? false : "hidden"}
+          whileInView={reduce ? undefined : "show"}
+          viewport={{ once: true, margin: "-100px" }}
+          className="mt-4 text-balance text-3xl font-semibold leading-[1.15] tracking-[-0.02em] text-white sm:text-5xl"
+        >
+          Built through six months of research.
+        </motion.h2>
+
+        <motion.p
+          custom={2}
+          variants={thesisRise}
+          initial={reduce ? false : "hidden"}
+          whileInView={reduce ? undefined : "show"}
+          viewport={{ once: true, margin: "-100px" }}
+          className="mx-auto mt-4 max-w-2xl text-balance text-base leading-relaxed text-white/60 sm:text-xl"
+        >
+          Our work on conversational scam detection began as research and
+          evolved into the products we are building today.
         </motion.p>
 
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 28, filter: "blur(10px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, margin: "-120px" }}
-          transition={{ duration: 1, ease: EASE, delay: 0.3 }}
-          className="mt-3"
+          custom={3}
+          variants={thesisRise}
+          initial={reduce ? false : "hidden"}
+          whileInView={reduce ? undefined : "show"}
+          viewport={{ once: true, margin: "-100px" }}
+          className="mt-6"
         >
           <a
+            href="https://arxiv.org/abs/2607.11707"
             target="_blank"
             rel="noreferrer"
-            href="https://arxiv.org/abs/2607.11707"
-            className="group relative inline-flex items-center gap-3 text-balance text-4xl font-semibold leading-[1.12] tracking-[-0.035em] sm:text-6xl lg:text-7xl"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-400 no-underline transition-colors duration-200 hover:text-teal-300"
           >
-            <span className="relative bg-gradient-to-r from-green-600 to-teal-500 bg-clip-text text-transparent">
-              Research-based
-              <svg
-                viewBox="0 0 240 16"
-                className="absolute -bottom-4 left-0 w-full transition-transform duration-300 group-hover:scale-x-[1.03] sm:-bottom-5"
-                fill="none"
-                aria-hidden
-              >
-                <defs>
-                  <linearGradient id="underlineResearch" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stopColor="#16a34a" />
-                    <stop offset="1" stopColor="#14b8a6" />
-                  </linearGradient>
-                </defs>
-                <motion.path
-                  d="M6 11 C 62 4, 168 3, 234 9"
-                  stroke="url(#underlineResearch)"
-                  strokeWidth="4.5"
-                  strokeLinecap="round"
-                  initial={reduce ? { pathLength: 1 } : { pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true, margin: "-120px" }}
-                  transition={{ duration: 1.1, ease: EASE, delay: 0.9 }}
-                />
-              </svg>
-            </span>
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5 shrink-0 text-teal-600 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 sm:h-7 sm:w-7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
-            >
-              <path d="M7 17 17 7M9 7h8v8" />
-            </svg>
-          </a>{" "}
+            Read the research <span aria-hidden>↗</span>
+          </a>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+ * Section 8: Meet the Team.
+ *
+ * Profile data (name, title, one-line focus, photo, LinkedIn) is reused
+ * verbatim from app/team/page.tsx — same two founders, same copy, same
+ * images — so the landing page never drifts from that source of truth.
+ * No advisor entry exists there yet, so only the two founders render here.
+ *
+ * Same charcoal chapter as the research intro above it (no new background,
+ * no extra top padding — that section's own bottom padding is the gap),
+ * so this reads as a continuation of the research story rather than a
+ * separate corporate team grid.
+ * ------------------------------------------------------------------------- */
+function LinkedInIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.95v5.66H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0Z" />
+    </svg>
+  );
+}
+
+const teamMembers = [
+  {
+    name: "Ahmed Omar",
+    title: "Founder",
+    focus: "AI research and technical development",
+    notes: ["3 Research Papers · Patent journal reviewer"],
+    image: "/team/omar-color.png",
+    linkedin: "https://www.linkedin.com/in/ahmed-omars/",
+    // Source photo sits slightly wider/smaller in frame than Yogananda's —
+    // a modest zoom brings his face to a matching visual weight. Anchored
+    // near the top edge (not center) so the extra scale crops in from the
+    // bottom/sides instead of eating into his hairline.
+    scale: 1.06,
+  },
+  {
+    name: "Yogananda Manjunath",
+    title: "Co-founder",
+    focus: "Product direction, user experience, and execution",
+    notes: [
+      <>
+        Volunteer at{" "}
+        <a
+          href="https://www.aicollective.com/"
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-sm text-inherit no-underline transition-opacity duration-200 hover:underline hover:opacity-80 focus-visible:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-teal-500"
+        >
+          The AI Collective
+        </a>{" "}
+        | World&rsquo;s Largest AI Community
+      </>,
+    ],
+    image: "/team/yogananda-color.png",
+    linkedin: "https://www.linkedin.com/in/yogananda-manjunath-827113227/",
+    scale: 1,
+  },
+];
+
+function MeetTeamSection({ reduce }: { reduce: boolean | null }) {
+  return (
+    <section
+      id="team"
+      className="bg-[#FAF7F1] px-6 py-16 text-[#1C1B22] sm:px-8 sm:py-20"
+    >
+      <div className="mx-auto w-full max-w-5xl">
+        <motion.div
+          custom={0}
+          variants={thesisRise}
+          initial={reduce ? false : "hidden"}
+          whileInView={reduce ? undefined : "show"}
+          viewport={{ once: true, margin: "-100px" }}
+          className="text-center"
+        >
+          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-teal-600">
+            Meet the team
+          </p>
+          <h2 className="mt-4 text-balance text-2xl font-semibold leading-[1.2] tracking-[-0.02em] text-stone-900 sm:text-3xl">
+            The people behind ConvoSatya.
+          </h2>
         </motion.div>
 
+        <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-6 sm:mt-12 sm:flex-row sm:items-stretch sm:justify-center sm:gap-8 md:gap-10">
+          {teamMembers.map((member, i) => (
+            <motion.div
+              key={member.name}
+              custom={i + 1}
+              variants={thesisRise}
+              initial={reduce ? false : "hidden"}
+              whileInView={reduce ? undefined : "show"}
+              viewport={{ once: true, margin: "-100px" }}
+              className="flex w-full max-w-[380px] flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-[0_20px_45px_-32px_rgba(28,27,34,0.3)]"
+            >
+              <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden">
+                <Image
+                  src={member.image}
+                  alt={`${member.name} photo`}
+                  fill
+                  className="object-cover object-center"
+                  style={
+                    member.scale !== 1
+                      ? {
+                          transform: `scale(${member.scale})`,
+                          transformOrigin: "50% 12%",
+                        }
+                      : undefined
+                  }
+                  sizes="(max-width: 640px) 100vw, 380px"
+                />
+              </div>
+
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <h3 className="text-lg font-semibold leading-tight text-stone-900 sm:text-xl">
+                    {member.name}
+                  </h3>
+                  <a
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 text-[11px] font-semibold text-stone-600 no-underline transition-colors duration-200 hover:border-teal-500/50 hover:text-teal-600"
+                  >
+                    <LinkedInIcon size={13} />
+                    LinkedIn
+                  </a>
+                </div>
+                <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-teal-600">
+                  {member.title}
+                </p>
+                <p className="mt-2 text-[13px] leading-6 text-stone-500 sm:text-sm">
+                  {member.focus}
+                </p>
+                {member.notes.map((note, noteIndex) => (
+                  <p
+                    key={noteIndex}
+                    className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-stone-400"
+                  >
+                    <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-teal-500" />
+                    <span>{note}</span>
+                  </p>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+ * Final CTA — one last, compact nudge toward the products, right before
+ * the footer. Same charcoal as the research/team chapters above it so the
+ * dark → light → dark rhythm reads as intentional, not a jarring flip.
+ * ------------------------------------------------------------------------- */
+function FinalCtaSection({ reduce }: { reduce: boolean | null }) {
+  return (
+    <section className="flex items-center justify-center bg-[#0B0B10] px-6 py-14 text-center sm:px-8 sm:py-0 sm:min-h-[280px]">
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 20 }}
+        whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.7, ease: EASE }}
+      >
+        <h2 className="text-balance text-2xl font-semibold leading-snug tracking-tight text-white/95 sm:text-3xl md:text-[2.25rem]">
+          <span className="block">
+            Safer conversations with <span className="text-teal-400">FAUST</span>.
+          </span>
+          <span className="block">
+            More meaningful ones with <span className="text-purple-200">OSM</span>.
+          </span>
+        </h2>
+
+        <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+          <Link
+            href="/products/faust"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal-600 px-6 py-3 text-sm font-semibold text-white no-underline transition-colors duration-200 hover:bg-teal-700 sm:w-auto"
+          >
+            Explore FAUST →
+          </Link>
+          <Link
+            href="/products/osm"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white/90 no-underline transition-colors duration-200 hover:border-purple-300/50 hover:text-purple-200 sm:w-auto"
+          >
+            Try OSM →
+          </Link>
+        </div>
+      </motion.div>
     </section>
   );
 }

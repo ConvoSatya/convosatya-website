@@ -35,9 +35,9 @@ const websiteSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "ConvoSatya | Human-centered AI",
+  title: "ConvoSatya | Safer, More Meaningful Conversations",
   description:
-    "Making digital life safer, smarter, and more meaningful with human-centered AI. Our AI products are designed to enhance productivity and online safety.",
+    "ConvoSatya builds AI products that make online conversations safer and more meaningful through FAUST and OSM.",
   keywords: [
     "ConvoSatya",
     "human-centered AI",
@@ -46,9 +46,9 @@ export const metadata: Metadata = {
     "productivity AI",
   ],
   openGraph: {
-    title: "ConvoSatya | Human-centered AI",
+    title: "ConvoSatya | Safer, More Meaningful Conversations",
     description:
-      "Making digital life safer, smarter, and more meaningful with human-centered AI.",
+      "ConvoSatya builds AI products that make online conversations safer and more meaningful through FAUST and OSM.",
     url: "https://www.convosatya.com",
     siteName: "ConvoSatya",
     type: "website",
