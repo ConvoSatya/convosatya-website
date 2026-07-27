@@ -544,40 +544,48 @@ function LinkedInIcon({ size = 15 }: { size?: number }) {
 
 const teamMembers = [
   {
-    name: "Ahmed Omar",
+    name: "Ahmed Omar Salim Adnan",
     title: "Founder",
-    focus: "AI research and technical development",
-    notes: ["3 Research Papers · Patent journal reviewer"],
+    focus:
+      "Founder and AI product builder leading ConvoSatya’s vision, research, system architecture, and core product execution",
+    notes: [
+      "Industry experience across data science, machine learning, and AI product development",
+      "3 research papers spanning NLP, computer vision, and AI cybersecurity",
+      "Peer reviewer for Pattern Recognition · 10 reviews completed",
+    ],
     image: "/team/omar-color.png",
     linkedin: "https://www.linkedin.com/in/ahmed-omars/",
     // Source photo sits slightly wider/smaller in frame than Yogananda's —
     // a modest zoom brings his face to a matching visual weight. Anchored
-    // near the top edge (not center) so the extra scale crops in from the
-    // bottom/sides instead of eating into his hairline.
+    // near the top edge so the extra scale crops from the bottom and sides
+    // without cutting into his hairline.
     scale: 1.06,
   },
   {
-    name: "Yogananda Manjunath",
-    title: "Co-founder",
-    focus: "Product direction, user experience, and execution",
-    notes: [
-      <>
-        Volunteer at{" "}
-        <a
-          href="https://www.aicollective.com/"
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-sm text-inherit no-underline transition-opacity duration-200 hover:underline hover:opacity-80 focus-visible:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-teal-500"
-        >
-          The AI Collective
-        </a>{" "}
-        | World&rsquo;s Largest AI Community
-      </>,
-    ],
-    image: "/team/yogananda-color.png",
-    linkedin: "https://www.linkedin.com/in/yogananda-manjunath-827113227/",
-    scale: 1,
-  },
+  name: "Yogananda Manjunath",
+  title: "Co-Founder",
+  focus:
+    "Leading product direction, user experience, brand development, and go-to-market strategy",
+  notes: [
+    "Product and UX strategy across OSM and FAUST",
+    "Brand positioning and go-to-market execution",
+    <>
+      Volunteer at{" "}
+      <a
+        href="https://www.aicollective.com/"
+        target="_blank"
+        rel="noreferrer"
+        className="rounded-sm text-inherit no-underline transition-opacity duration-200 hover:underline hover:opacity-80 focus-visible:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-teal-500"
+      >
+        The AI Collective
+      </a>{" "}
+      | World&rsquo;s Largest AI Community
+    </>,
+  ],
+  image: "/team/yogananda-color.png",
+  linkedin: "https://www.linkedin.com/in/yogananda-manjunath-827113227/",
+  scale: 1,
+},
 ];
 
 function MeetTeamSection({ reduce }: { reduce: boolean | null }) {
