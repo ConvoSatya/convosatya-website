@@ -9,6 +9,9 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+
 type Speaker = "User" | "Other Person";
 
 type DriveSaveStatus = "pending" | "saved" | "failed";
@@ -1451,6 +1454,17 @@ export default function FaustDemoChat({
 
     if (!isImage && !isVideo) {
       setApiError("Please upload an image or video file.");
+      return;
+    }
+
+    const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+
+    if (file.size > maxBytes) {
+      const maxMb = Math.floor(maxBytes / (1024 * 1024));
+
+      setApiError(
+        `${isVideo ? "Video" : "Image"} must be ${maxMb} MB or smaller.`
+      );
       return;
     }
 
