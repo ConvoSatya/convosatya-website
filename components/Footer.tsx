@@ -143,36 +143,36 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Part of — right-aligned only on the wide desktop row (lg+), where
-            it lines the logos' right edge up with "Cookie Policy" in the
-            bottom bar below. On phones/tablets everything stacks full-width,
-            so it stays left-aligned like every other section instead of
-            being the only block shoved to the right edge. */}
-        <div className="flex flex-col items-start lg:items-end">
+        {/* Part of — one fixed-width, centered column. Both logos sit in
+            equal-width wrappers so their visual centers line up exactly,
+            instead of each hugging a different edge by its own width. */}
+        <div className="flex flex-col items-center text-center lg:mx-auto lg:w-[140px]">
           <h4 className={columnHeadingClasses}>Part of</h4>
-          <div className="flex flex-col items-start gap-3 lg:items-end">
-            <Image
-              src="/nvidia.png"
-              alt="NVIDIA Inception Program"
-              width={501}
-              height={217}
-              className="h-12 w-auto"
-            />
+          <div className="flex flex-col items-center gap-3.5">
+            <div className="flex h-9 w-[140px] items-center justify-center">
+              <Image
+                src="/nvidia.png"
+                alt="NVIDIA Inception Program"
+                width={501}
+                height={217}
+                className="h-9 w-auto"
+              />
+            </div>
             <a
               href="https://startups.aws.com/showcase/startup-details/b4af80c2-d21f-4762-9d5b-612733592079"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="ConvoSatya on AWS Startups"
-              className="opacity-90 transition-opacity hover:opacity-100"
+              className="flex h-8 w-[140px] items-center justify-center opacity-90 transition-opacity hover:opacity-100"
             >
               {/* Two clipped copies: white "aws" wordmark on top, original
                   orange smile on the bottom, so the logo reads on dark. */}
-              <span className="relative inline-block h-[36px] w-[54px]">
+              <span className="relative inline-block h-8 w-[48px]">
                 <Image
                   src="/convosatya-landing-assets/aws.png"
                   alt="AWS Startups"
                   fill
-                  sizes="54px"
+                  sizes="48px"
                   className="object-contain brightness-0 invert"
                   style={{ clipPath: "inset(0 0 41% 0)" }}
                 />
@@ -181,7 +181,7 @@ export default function Footer() {
                   alt=""
                   aria-hidden
                   fill
-                  sizes="54px"
+                  sizes="48px"
                   className="object-contain"
                   style={{ clipPath: "inset(59% 0 0 0)" }}
                 />

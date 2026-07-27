@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import { motion, useReducedMotion } from "motion/react";
@@ -37,7 +38,7 @@ export default function LandingPage() {
       </div>
 
       {/* Dark interlude: the question */}
-      <QuestionSection reduce={reduce} />
+      <QuestionSection />
 
       {/* Soft-white chapter: thesis + products */}
       <div className="relative z-10 rounded-[2rem] bg-[#FAF7F1] text-[#1C1B22] shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] sm:rounded-[3rem]">
@@ -80,7 +81,7 @@ function HeroSection({ reduce }: { reduce: boolean | null }) {
           max-w-5xl (not 3xl) so "Make digital conversations" actually fits
           on one line at the large desktop headline size instead of
           wrapping again and breaking the intended two-line layout. */}
-      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-5 pb-10 pt-[calc(var(--navbar-h)+clamp(32px,8vw,56px)+env(safe-area-inset-top,0px))] text-center sm:px-8 sm:pb-10 sm:pt-24 md:justify-center md:pb-8 md:pt-24">
+      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-5 pb-4 pt-[calc(var(--navbar-h)+clamp(32px,8vw,56px)+env(safe-area-inset-top,0px))] text-center sm:px-8 sm:pb-4 sm:pt-24 md:justify-center md:pb-3 md:pt-24">
         <h1 className="text-balance text-[clamp(2rem,0.54rem+8.57vw,2.625rem)] font-semibold leading-[1.05] tracking-tight text-white sm:text-[3.4rem] lg:text-[4rem]">
           {/* Phone: three balanced lines */}
           <span className="sm:hidden">
@@ -189,13 +190,33 @@ function HeroSection({ reduce }: { reduce: boolean | null }) {
               className="h-[42px] w-auto"
             />
             <span aria-hidden className="h-5 w-px bg-stone-300" />
-            <Image
-              src={`${ASSET}/aws.png`}
-              alt="AWS Activate"
-              width={960}
-              height={575}
-              className="h-6 w-auto"
-            />
+            {/* Same two-clipped-copies treatment as the footer's AWS mark:
+                white "aws" wordmark on top, original orange smile below,
+                so it reads clearly on this dark background too. */}
+            <span
+              role="img"
+              aria-label="AWS Activate"
+              className="relative inline-block h-6 w-10"
+            >
+              <Image
+                src={`${ASSET}/aws.png`}
+                alt=""
+                aria-hidden
+                fill
+                sizes="40px"
+                className="object-contain brightness-0 invert"
+                style={{ clipPath: "inset(0 0 41% 0)" }}
+              />
+              <Image
+                src={`${ASSET}/aws.png`}
+                alt=""
+                aria-hidden
+                fill
+                sizes="40px"
+                className="object-contain"
+                style={{ clipPath: "inset(59% 0 0 0)" }}
+              />
+            </span>
           </div>
         </motion.div>
       </div>
@@ -204,7 +225,7 @@ function HeroSection({ reduce }: { reduce: boolean | null }) {
       <a
         href="#shift"
         aria-label="Scroll to the next section"
-        className="hero-scroll-cue absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center justify-center text-white/50 no-underline sm:bottom-14"
+        className="hero-scroll-cue absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center justify-center text-white/50 no-underline sm:bottom-8"
       >
         <svg
           className="hero-scroll-cue-arrow"
@@ -226,40 +247,147 @@ function HeroSection({ reduce }: { reduce: boolean | null }) {
 }
 
 /* ---------------------------------------------------------------------------
- * The question. A quiet dark interlude between the light chapters.
+ * The question. A short, compact bridge into FAUST and OSM.
+ *
+ * Both lines start hidden. Listeners live on `window` from the start (no
+ * "cursor must be over the section" requirement) but only act once the
+ * section's own current position — checked fresh with getBoundingClientRect
+ * on every single wheel/touch event, not a cached flag from an async
+ * IntersectionObserver callback — shows it's reached the trigger band.
+ * Checking live on every event (rather than trusting a flag that IO only
+ * updates after the fact) is what stops a fast/large gesture from skipping
+ * the whole section: even a big scroll fires a burst of wheel events, and
+ * as soon as any one of them sees the section has entered the band, that
+ * event is consumed and reveals the first line — the rest of that same
+ * gesture is dropped, so the page can't fly past it.
+ *
+ * First qualifying gesture reveals line one and is consumed. Next
+ * qualifying gesture (after a short cooldown) reveals line two and is
+ * consumed. Every gesture after that passes through untouched and the
+ * listeners are removed for good — scrolling back up never replays it.
+ *
+ * prefers-reduced-motion: both lines shown immediately, nothing attached.
  * ------------------------------------------------------------------------- */
-function QuestionSection({ reduce }: { reduce: boolean | null }) {
-  return (
-    <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-6 py-24">
-      {/* a single, slow breathing ring — the only ornament allowed here */}
-      <motion.div
-        aria-hidden
-        animate={reduce ? undefined : { scale: [1, 1.06, 1], opacity: [0.5, 0.9, 0.5] }}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[36rem] w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]"
-      />
+function QuestionSection() {
+  const reduce = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [phase, setPhase] = useState(0); // 0 hidden, 1 first shown, 2 both shown
 
-      <div className="mx-auto max-w-3xl text-center">
+  useEffect(() => {
+    if (reduce) return;
+
+    const el = sectionRef.current;
+    if (!el) return;
+
+    let completed = false;
+    let cooldown = false;
+    let touchStartY: number | null = null;
+    let touchConsumed = false;
+
+    // Generous, early band: active from the moment the section starts
+    // entering the bottom of the screen until it's nearly scrolled off
+    // the top — "central part of the viewport" as the target, but wide
+    // and early enough that a fast scroll can't clear it in one jump.
+    const inTriggerBand = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      return rect.top < vh * 0.8 && rect.bottom > vh * 0.05;
+    };
+
+    const advance = () => {
+      if (completed || cooldown) return;
+      setPhase((p) => {
+        const next = Math.min(p + 1, 2);
+        if (next === 2) {
+          completed = true; // the next gesture, of either kind, is free
+          window.removeEventListener("wheel", onWheel);
+          window.removeEventListener("touchstart", onTouchStart);
+          window.removeEventListener("touchmove", onTouchMove);
+          window.removeEventListener("touchend", onTouchEnd);
+        }
+        return next;
+      });
+      cooldown = true;
+      window.setTimeout(() => {
+        cooldown = false;
+      }, 550);
+    };
+
+    function onWheel(e: WheelEvent) {
+      if (completed) return;
+      if (e.deltaY <= 6) return; // ignore scroll-up and tiny trackpad jitter
+      if (!inTriggerBand()) return;
+      e.preventDefault();
+      advance();
+    }
+
+    function onTouchStart(e: TouchEvent) {
+      touchStartY = e.touches[0]?.clientY ?? null;
+      touchConsumed = false;
+    }
+
+    function onTouchMove(e: TouchEvent) {
+      if (completed || touchStartY == null) return;
+      // Already used this continuous touch to advance — keep consuming its
+      // remaining moves so the same swipe can't also trigger a scroll.
+      if (touchConsumed) {
+        if (inTriggerBand()) e.preventDefault();
+        return;
+      }
+      const delta = touchStartY - (e.touches[0]?.clientY ?? touchStartY);
+      if (delta > 14 && inTriggerBand()) {
+        touchConsumed = true;
+        e.preventDefault();
+        advance();
+      }
+    }
+
+    function onTouchEnd() {
+      touchStartY = null;
+      touchConsumed = false;
+    }
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [reduce]);
+
+  // Reduced motion shows both lines immediately regardless of phase, since
+  // the effect above returns early and never intercepts or advances it.
+  const showFirst = reduce || phase >= 1;
+  const showSecond = reduce || phase >= 2;
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative flex items-center justify-center bg-[#090E0D] px-6 py-10 sm:py-16 lg:min-h-[320px] lg:py-0"
+    >
+      <div className="text-balance text-center">
         <motion.p
-          initial={reduce ? false : { opacity: 0, y: 30, filter: "blur(14px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, margin: "-20%" }}
-          transition={{ duration: 1.2, ease: EASE }}
-          className="text-balance text-3xl font-medium leading-[1.3] tracking-tight text-white/90 sm:text-[2.6rem]"
+          initial={reduce ? false : { opacity: 0, y: 14 }}
+          animate={showFirst ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+          transition={{ duration: 0.5, ease: EASE }}
+          className="mx-auto max-w-2xl text-lg font-medium leading-[1.35] tracking-tight text-white/90 sm:text-[2.25rem] lg:max-w-5xl lg:whitespace-nowrap lg:text-[2rem]"
         >
           But how many of these conversations are{" "}
-          <span className="text-teal-300">safe</span>?
+          <span className="text-teal-400">safe</span>?
         </motion.p>
-
         <motion.p
-          initial={reduce ? false : { opacity: 0, y: 30, filter: "blur(14px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, margin: "-20%" }}
-          transition={{ duration: 1.2, ease: EASE, delay: 0.45 }}
-          className="mt-7 text-balance text-3xl font-medium leading-[1.3] tracking-tight text-white/90 sm:text-[2.6rem]"
+          initial={reduce ? false : { opacity: 0, y: 14 }}
+          animate={showSecond ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+          transition={{ duration: 0.5, ease: EASE }}
+          className="mx-auto mt-2 max-w-2xl text-lg font-medium leading-[1.35] tracking-tight text-white/90 sm:mt-3 sm:text-[2.25rem]"
         >
           And how many are actually{" "}
-          <span className="text-purple-300">meaningful</span>?
+          <span className="text-purple-200">meaningful</span>?
         </motion.p>
       </div>
     </section>
