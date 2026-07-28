@@ -90,23 +90,22 @@ export default function AuthCard({
   const reduce = useReducedMotion();
 
   const [view, setView] = useState<AuthCardView>(
-    mode === "login"
-      ? "login"
-      : initialEmail
-      ? "signup-details"
-      : "signup-start"
+    mode === "login" ? "login" : "signup-start"
   );
-  const [showEmailInput, setShowEmailInput] = useState(false);
+
+  const [showEmailInput, setShowEmailInput] = useState(
+    Boolean(initialEmail)
+  );
   const [email, setEmail] = useState(initialEmail);
   // True when the email came from the start-step input (or ?email=), so the
   // details form shows it locked; false when details opened directly.
-  const [emailPrefilled, setEmailPrefilled] = useState(Boolean(initialEmail));
+  const [emailPrefilled, setEmailPrefilled] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [loginIdentifier, setLoginIdentifier] = useState("");
+  const [loginIdentifier, setLoginIdentifier] = useState(mode === "login" ? initialEmail : "");
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [wishlistFaust, setWishlistFaust] = useState(false);
@@ -115,6 +114,7 @@ export default function AuthCard({
   const [resendNote, setResendNote] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [loginNotice, setLoginNotice] = useState<string | null>(null);
   const [usernameError, setUsernameError] = useState<string | null>(null);
 
   const emailLooksValid = /^\S+@\S+\.\S+$/.test(email.trim());
@@ -138,15 +138,80 @@ export default function AuthCard({
   function goTo(nextView: AuthCardView) {
     setFormError(null);
     setResendNote(null);
+
+    if (nextView !== "login") {
+      setLoginNotice(null);
+    }
+
     setView(nextView);
   }
 
-  function continueWithEmail(event: React.FormEvent<HTMLFormElement>) {
+  async function continueWithEmail(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
-    if (!emailLooksValid) return;
+
+    if (!emailLooksValid || isSubmitting) {
+      return;
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
     setFormError(null);
-    setEmailPrefilled(true);
-    setView("signup-details");
+    setLoginNotice(null);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch(
+        "/api/auth/email-status",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          cache: "no-store",
+          body: JSON.stringify({
+            email: normalizedEmail,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(
+          data?.message ||
+            "Could not check this email. Please try again."
+        );
+      }
+
+      setEmail(normalizedEmail);
+
+      if (data.exists) {
+        setLoginIdentifier(normalizedEmail);
+
+        // Do not carry a password typed in another view.
+        setPassword("");
+
+        setLoginNotice(
+          "An account already exists with this email. Sign in to continue."
+        );
+
+        setView("login");
+        return;
+      }
+
+      setEmailPrefilled(true);
+      setView("signup-details");
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "Could not check this email. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   async function submitDetails(event: React.FormEvent<HTMLFormElement>) {
@@ -201,17 +266,41 @@ export default function AuthCard({
         }),
       });
       const data = await response.json();
+
       if (!response.ok || !data.ok) {
         const message =
-          data?.message || "Could not start registration.";
+          data?.message ||
+          "Could not start registration.";
 
-        if (message.toLowerCase().includes("username")) {
+        const normalizedMessage =
+          message.toLowerCase();
+
+        if (
+          normalizedMessage.includes("email") &&
+          normalizedMessage.includes("already exists")
+        ) {
+          const normalizedEmail =
+            email.trim().toLowerCase();
+
+          setLoginIdentifier(normalizedEmail);
+          setPassword("");
+
+          setLoginNotice(
+            "An account already exists with this email. Sign in to continue."
+          );
+
+          setView("login");
+          return;
+        }
+
+        if (normalizedMessage.includes("username")) {
           setUsernameError(message);
           return;
         }
 
         throw new Error(message);
       }
+
       setPendingId(data.pending_id);
       setCode("");
       setResendNote(null);
@@ -378,22 +467,30 @@ export default function AuthCard({
                     type="email"
                     autoFocus
                     value={email}
-                    onChange={(event) => setEmail(event.target.value)}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      setFormError(null);
+                    }}
                     placeholder="Your email address"
                     className="w-full rounded-xl border border-white/15 bg-transparent py-3 pl-12 pr-4 text-sm text-white placeholder:text-white/45 outline-none transition focus:border-white/35"
                   />
                 </div>
                 <button
                   type="submit"
-                  disabled={!emailLooksValid}
+                  disabled={!emailLooksValid || isSubmitting}
                   className={`mt-3 w-full cursor-pointer rounded-xl px-5 py-3 text-sm font-medium transition ${
-                    emailLooksValid
+                    emailLooksValid && !isSubmitting
                       ? "bg-white text-slate-900 hover:bg-slate-200"
                       : "cursor-not-allowed bg-white/40 text-slate-900/80"
                   }`}
                 >
-                  Continue
+                  {isSubmitting ? "Checking..." : "Continue"}
                 </button>
+                {formError && (
+                  <div className="mt-3 rounded-xl border border-red-400/40 bg-red-500/10 p-2.5 text-left text-xs leading-5 text-red-100">
+                    {formError}
+                  </div>
+                )}
               </form>
             ) : (
               <button
@@ -704,6 +801,12 @@ export default function AuthCard({
               </span>
               <span className="h-px flex-1 bg-white/10" />
             </div>
+
+            {loginNotice && (
+              <div className="mb-4 rounded-xl border border-teal-300/25 bg-teal-400/10 p-3 text-left text-xs leading-5 text-teal-50">
+                {loginNotice}
+              </div>
+            )}
 
             <form onSubmit={submitLogin} className="space-y-4 text-left">
               <div>
