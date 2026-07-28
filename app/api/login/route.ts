@@ -17,14 +17,19 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
 
-    const username = String(body.username || "").trim();
+    const identifier = String(
+      body.identifier || body.username || body.email || ""
+    )
+      .trim()
+      .toLowerCase();
+
     const password = String(body.password || "");
 
-    if (!username || !password) {
+    if (!identifier || !password) {
       return NextResponse.json(
         {
           ok: false,
-          message: "Username and password are required.",
+          message: "Email or username and password are required.",
         },
         { status: 400 }
       );
@@ -37,7 +42,8 @@ export async function POST(request: NextRequest) {
         "x-faust-frontend-secret": FRONTEND_SHARED_SECRET,
       },
       body: JSON.stringify({
-        username,
+        // Keep the backend field name for backward compatibility.
+        username: identifier,
         password,
       }),
     });
@@ -58,7 +64,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Always use the backend's canonical (lowercased) username for the session.
-    const canonicalUsername = backendData.account?.username || username;
+    const canonicalUsername = backendData.account?.username || identifier;
 
     const response = NextResponse.json({
       ok: true,

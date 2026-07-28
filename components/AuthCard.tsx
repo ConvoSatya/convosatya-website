@@ -106,6 +106,7 @@ export default function AuthCard({
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [loginIdentifier, setLoginIdentifier] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [wishlistFaust, setWishlistFaust] = useState(false);
@@ -286,11 +287,19 @@ export default function AuthCard({
       const response = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: username.trim(), password }),
+        body: JSON.stringify({
+          identifier: loginIdentifier.trim().toLowerCase(),
+          password,
+        }),
       });
-      if (!response.ok) {
-        throw new Error("Wrong username or password.");
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(
+          data?.message || "Wrong email, username, or password."
+        );
       }
+
       window.location.href = next;
     } catch (err) {
       setFormError(
@@ -698,17 +707,22 @@ export default function AuthCard({
 
             <form onSubmit={submitLogin} className="space-y-4 text-left">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-white/80">Email</label>
+                <label className="mb-1.5 block text-xs font-medium text-white/80">
+                  Email or username
+                </label>
                 <div className="relative">
                   <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40">
                     <MailIcon />
                   </span>
                   <input
-                    type="email"
+                    type="text"
                     autoComplete="username"
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
-                    placeholder="john.smith@example.com"
+                    value={loginIdentifier}
+                    onChange={(event) => {
+                      setLoginIdentifier(event.target.value);
+                      setFormError(null);
+                    }}
+                    placeholder="Email or username"
                     className={`${loginInputClass} pl-11`}
                     required
                   />
