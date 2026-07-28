@@ -32,6 +32,32 @@ function MailIcon() {
   );
 }
 
+function getSignupUsernameError(value: string): string | null {
+  const username = value.trim();
+
+  if (!username) {
+    return "Username is required.";
+  }
+
+  if (username.length < 3) {
+    return "Username must be at least 3 characters.";
+  }
+
+  if (username.length > 20) {
+    return "Username must be 20 characters or fewer.";
+  }
+
+  if (!/^[a-z0-9_]+$/.test(username)) {
+    return "Username can only contain lowercase letters, numbers, and underscores.";
+  }
+
+  if (username.startsWith("_") || username.endsWith("_")) {
+    return "Username cannot start or end with an underscore.";
+  }
+
+  return null;
+}
+
 const inputClass =
   "w-full rounded-xl border border-white/15 bg-transparent px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-white/35";
 const loginInputClass =
@@ -88,6 +114,7 @@ export default function AuthCard({
   const [resendNote, setResendNote] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [usernameError, setUsernameError] = useState<string | null>(null);
 
   const emailLooksValid = /^\S+@\S+\.\S+$/.test(email.trim());
 
@@ -125,6 +152,16 @@ export default function AuthCard({
     event.preventDefault();
     setFormError(null);
 
+    setUsernameError(null);
+
+    const normalizedUsername = username.trim().toLowerCase();
+    const usernameValidationError = getSignupUsernameError(normalizedUsername);
+
+    if (usernameValidationError) {
+      setUsernameError(usernameValidationError);
+      return;
+    }
+
     if (!emailLooksValid) {
       setFormError("Enter a valid email address.");
       return;
@@ -152,7 +189,7 @@ export default function AuthCard({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          username: username.trim(),
+          username: normalizedUsername,
           first_name: firstName.trim(),
           last_name: lastName.trim(),
           date_of_birth: dateOfBirth,
@@ -164,7 +201,15 @@ export default function AuthCard({
       });
       const data = await response.json();
       if (!response.ok || !data.ok) {
-        throw new Error(data?.message || "Could not start registration.");
+        const message =
+          data?.message || "Could not start registration.";
+
+        if (message.toLowerCase().includes("username")) {
+          setUsernameError(message);
+          return;
+        }
+
+        throw new Error(message);
       }
       setPendingId(data.pending_id);
       setCode("");
@@ -456,16 +501,41 @@ export default function AuthCard({
 
             <div>
               <label className={labelClass}>Username</label>
+
               <input
                 type="text"
                 autoComplete="username"
                 value={username}
-                onChange={(event) => setUsername(event.target.value)}
+                onChange={(event) => {
+                  const nextUsername = event.target.value.toLowerCase();
+
+                  setUsername(nextUsername);
+                  setUsernameError(
+                    nextUsername
+                      ? getSignupUsernameError(nextUsername)
+                      : null
+                  );
+                  setFormError(null);
+                }}
                 placeholder="username"
-                className={inputClass}
+                className={`${inputClass} ${
+                  usernameError ? "border-red-400/60" : ""
+                }`}
                 required
                 minLength={3}
+                maxLength={20}
+                pattern="[a-z0-9_]+"
               />
+
+              <p className="mt-1 text-[11px] leading-4 text-white/35">
+                Lowercase letters, numbers, and underscores only.
+              </p>
+
+              {usernameError && (
+                <p className="mt-1 text-[11px] leading-4 text-red-200">
+                  {usernameError}
+                </p>
+              )}
             </div>
 
             <div>
