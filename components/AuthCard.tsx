@@ -11,7 +11,9 @@ export type AuthCardView =
   | "signup-start"
   | "signup-details"
   | "signup-verify"
-  | "login";
+  | "login"
+  | "forgot-password"
+  | "reset-password";
 
 function MailIcon() {
   return (
@@ -116,6 +118,11 @@ export default function AuthCard({
   const [formError, setFormError] = useState<string | null>(null);
   const [loginNotice, setLoginNotice] = useState<string | null>(null);
   const [usernameError, setUsernameError] = useState<string | null>(null);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [resetNote, setResetNote] = useState<string | null>(null);
 
   const emailLooksValid = /^\S+@\S+\.\S+$/.test(email.trim());
 
@@ -398,12 +405,147 @@ export default function AuthCard({
     }
   }
 
+  function openForgotPassword() {
+    const loginValue = loginIdentifier.trim().toLowerCase();
+
+    setResetEmail(loginValue.includes("@") ? loginValue : "");
+    setResetCode("");
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setResetNote(null);
+    setFormError(null);
+    setView("forgot-password");
+  }
+
+
+  async function submitPasswordResetStart(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    const normalizedEmail = resetEmail.trim().toLowerCase();
+
+    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+      setFormError("Enter a valid email address.");
+      return;
+    }
+
+    setFormError(null);
+    setResetNote(null);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/password-reset/start", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        cache: "no-store",
+        body: JSON.stringify({
+          email: normalizedEmail,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(
+          data?.message || "Could not start password reset."
+        );
+      }
+
+      setResetEmail(normalizedEmail);
+      setResetCode("");
+      setResetNote(data.message);
+      setView("reset-password");
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "Could not start password reset."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+
+  async function submitPasswordResetComplete(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
+    event.preventDefault();
+
+    if (resetCode.length !== 6) {
+      setFormError("Enter the 6-digit code from your email.");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setFormError("Password must be at least 8 characters.");
+      return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      setFormError("Passwords do not match.");
+      return;
+    }
+
+    setFormError(null);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/password-reset/complete", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        cache: "no-store",
+        body: JSON.stringify({
+          email: resetEmail.trim().toLowerCase(),
+          code: resetCode,
+          new_password: newPassword,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        throw new Error(
+          data?.message || "Could not reset password."
+        );
+      }
+
+      setLoginIdentifier(resetEmail.trim().toLowerCase());
+      setPassword("");
+      setLoginNotice(
+        "Your password has been reset. Sign in with your new password."
+      );
+
+      setResetCode("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+      setView("login");
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "Could not reset password."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   const title =
     view === "signup-start"
       ? startTitle
       : view === "signup-details"
       ? "Almost there"
       : view === "signup-verify"
+      ? "Check your email"
+      : view === "forgot-password"
+      ? "Reset your password"
+      : view === "reset-password"
       ? "Check your email"
       : "Welcome back";
 
@@ -416,6 +558,13 @@ export default function AuthCard({
       <>
         Enter the 6-digit code we sent to{" "}
         <span className="font-medium text-white/85">{email}</span>.
+      </>
+    ) : view === "forgot-password" ? (
+      "Enter the email connected to your ConvoSatya account."
+    ) : view === "reset-password" ? (
+      <>
+        Enter the code sent to{" "}
+        <span className="font-medium text-white/85">{resetEmail}</span>.
       </>
     ) : null;
 
@@ -788,6 +937,179 @@ export default function AuthCard({
           </form>
         )}
 
+        {view === "forgot-password" && (
+          <form
+            onSubmit={submitPasswordResetStart}
+            className="mt-6 space-y-4 text-left"
+          >
+            <div>
+              <label className={labelClass}>Email</label>
+
+              <input
+                type="email"
+                autoComplete="email"
+                value={resetEmail}
+                onChange={(event) => {
+                  setResetEmail(event.target.value);
+                  setFormError(null);
+                }}
+                placeholder="you@example.com"
+                className={loginInputClass}
+                required
+                autoFocus
+              />
+            </div>
+
+            {formError && (
+              <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-2.5 text-xs leading-5 text-red-100">
+                {formError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className={primaryButtonClass}
+            >
+              {isSubmitting ? "Sending code..." : "Send reset code"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => goTo("login")}
+              className="w-full cursor-pointer text-center text-xs font-medium text-white/50 transition hover:text-white"
+            >
+              Back to sign in
+            </button>
+          </form>
+        )}
+
+        {view === "reset-password" && (
+          <form
+            onSubmit={submitPasswordResetComplete}
+            className="mt-6 space-y-4 text-left"
+          >
+            {resetNote && (
+              <div className="rounded-xl border border-teal-300/25 bg-teal-400/10 p-3 text-xs leading-5 text-teal-50">
+                {resetNote}
+              </div>
+            )}
+
+            <div>
+              <label className={labelClass}>Reset code</label>
+
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={resetCode}
+                onChange={(event) =>
+                  setResetCode(
+                    event.target.value.replace(/\D/g, "")
+                  )
+                }
+                placeholder="000000"
+                className="w-full rounded-xl border border-white/15 bg-transparent px-3.5 py-3 text-center text-lg tracking-[0.5em] text-white outline-none transition focus:border-white/35"
+                required
+                autoFocus
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>New password</label>
+
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(event) =>
+                  setNewPassword(event.target.value)
+                }
+                placeholder="At least 8 characters"
+                className={loginInputClass}
+                minLength={8}
+                required
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Confirm new password</label>
+
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={confirmNewPassword}
+                onChange={(event) =>
+                  setConfirmNewPassword(event.target.value)
+                }
+                placeholder="Enter the password again"
+                className={loginInputClass}
+                minLength={8}
+                required
+              />
+            </div>
+
+            {formError && (
+              <div className="rounded-xl border border-red-400/40 bg-red-500/10 p-2.5 text-xs leading-5 text-red-100">
+                {formError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className={primaryButtonClass}
+            >
+              {isSubmitting ? "Resetting..." : "Reset password"}
+            </button>
+
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={async () => {
+                setFormError(null);
+                setResetNote(null);
+
+                try {
+                  const response = await fetch(
+                    "/api/password-reset/start",
+                    {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                      },
+                      body: JSON.stringify({
+                        email: resetEmail,
+                      }),
+                    }
+                  );
+
+                  const data = await response.json();
+
+                  if (!response.ok || !data.ok) {
+                    throw new Error(
+                      data?.message || "Could not resend code."
+                    );
+                  }
+
+                  setResetCode("");
+                  setResetNote("A new reset code has been sent.");
+                } catch (error) {
+                  setFormError(
+                    error instanceof Error
+                      ? error.message
+                      : "Could not resend code."
+                  );
+                }
+              }}
+              className="w-full cursor-pointer text-center text-xs font-medium text-white/50 transition hover:text-white"
+            >
+              Resend code
+            </button>
+          </form>
+        )}
+
         {view === "login" && (
           <>
             <div className="mt-7">
@@ -856,6 +1178,16 @@ export default function AuthCard({
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
+              </div>
+
+              <div className="mt-2 text-right">
+                <button
+                  type="button"
+                  onClick={openForgotPassword}
+                  className="cursor-pointer text-xs font-medium text-white/55 transition hover:text-white"
+                >
+                  Forgot password?
+                </button>
               </div>
 
               {formError && (
