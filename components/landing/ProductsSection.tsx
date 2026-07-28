@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { EASE } from "./chrome";
@@ -55,6 +57,8 @@ export default function ProductsSection({ reduce }: { reduce: boolean | null }) 
             ctaLabel="Try OSM"
             ctaHref="/products/osm"
             demoLabel="OSM demo"
+            videoUrl="https://convosatya-media.s3.us-east-1.amazonaws.com/osm_product_video.mp4"
+            posterUrl="/osm-demo-poster.webp"
             accentClass="text-purple-600"
             playIconClass="text-purple-300"
             demoLabelClass="text-purple-300/80"
@@ -96,6 +100,8 @@ function ProductPanel({
   buttonClass,
   panelBg,
   panelGlow,
+  videoUrl,
+  posterUrl,
 }: {
   reduce: boolean | null;
   mediaSide: "left" | "right";
@@ -112,9 +118,14 @@ function ProductPanel({
   buttonClass: string;
   panelBg: string;
   panelGlow: string;
+  videoUrl?: string;
+  posterUrl?: string;
 }) {
   const textCol = mediaSide === "left" ? "md:col-start-2" : "md:col-start-1";
   const mediaCol = mediaSide === "left" ? "md:col-start-1" : "md:col-start-2";
+  const [isVideoActive, setIsVideoActive] = useState(false);
+  const [hasEnded, setHasEnded] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   return (
     <motion.div
@@ -162,29 +173,88 @@ function ProductPanel({
             className="pointer-events-none absolute inset-0"
             style={{ background: panelGlow }}
           />
-          <button
-            type="button"
-            aria-label={`Play ${demoLabel}`}
-            className="group relative flex w-full items-center justify-center md:h-full md:p-8 lg:p-10"
-          >
-            <span className="relative flex aspect-video w-full flex-col items-center justify-center gap-3 md:max-w-md">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105 sm:h-[72px] sm:w-[72px]">
-                <svg
-                  viewBox="0 0 24 24"
-                  className={`ml-1 h-6 w-6 sm:h-7 sm:w-7 ${playIconClass}`}
-                  fill="currentColor"
-                  aria-hidden
+          {isVideoActive && videoUrl ? (
+            <div className="relative aspect-video w-full md:aspect-auto md:h-full">
+              <video
+                ref={videoRef}
+                className="h-full w-full object-contain"
+                src={videoUrl}
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                onEnded={() => setHasEnded(true)}
+              />
+              {hasEnded && (
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const v = videoRef.current;
+                      if (v) {
+                        v.currentTime = 0;
+                        v.play();
+                      }
+                      setHasEnded(false);
+                    }}
+                    className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white ring-1 ring-white/30 backdrop-blur-sm transition-transform duration-300 hover:scale-105"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden
+                    >
+                      <path d="M3 12a9 9 0 1 0 3-6.7" />
+                      <path d="M3 4v5h5" />
+                    </svg>
+                    Replay {demoLabel}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              aria-label={`Play ${demoLabel}`}
+              onClick={() => videoUrl && setIsVideoActive(true)}
+              className="group relative flex w-full items-center justify-center md:h-full md:p-8 lg:p-10"
+            >
+              <span className="relative flex aspect-video w-full flex-col items-center justify-center gap-3 md:max-w-md">
+                {posterUrl && (
+                  <>
+                    <Image
+                      src={posterUrl}
+                      alt=""
+                      fill
+                      className="object-contain"
+                      sizes="(max-width: 768px) 100vw, 500px"
+                    />
+                    <div aria-hidden className="absolute inset-0 bg-black/25" />
+                  </>
+                )}
+                <span className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25 backdrop-blur-sm transition-transform duration-300 group-hover:scale-105 sm:h-[72px] sm:w-[72px]">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className={`ml-1 h-6 w-6 sm:h-7 sm:w-7 ${playIconClass}`}
+                    fill="currentColor"
+                    aria-hidden
+                  >
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
+                <span
+                  className={`relative z-10 text-xs font-semibold uppercase tracking-[0.25em] ${demoLabelClass} ${posterUrl ? "rounded-full bg-black/40 px-3 py-1 backdrop-blur-sm" : ""}`}
                 >
-                  <path d="M8 5v14l11-7z" />
-                </svg>
+                  {demoLabel}
+                </span>
               </span>
-              <span
-                className={`text-xs font-semibold uppercase tracking-[0.25em] ${demoLabelClass}`}
-              >
-                {demoLabel}
-              </span>
-            </span>
-          </button>
+            </button>
+          )}
         </div>
 
         <div
