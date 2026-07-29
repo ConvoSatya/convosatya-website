@@ -114,13 +114,8 @@ export default function PasswordSettings() {
   return (
     <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/30 backdrop-blur">
       <div className="mb-6">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-4 py-2 text-sm font-medium text-[#2EC4B6]">
-          <LockKeyhole size={15} />
-          Security
-        </div>
-
         <h2 className="text-2xl font-bold tracking-tight text-white">
-          Change password
+          Change Password
         </h2>
 
         <p className="mt-3 text-sm leading-6 text-slate-400">

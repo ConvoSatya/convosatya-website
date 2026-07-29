@@ -71,11 +71,8 @@ export default function AvatarSettings({
   return (
     <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/30 backdrop-blur">
       <div className="mb-5">
-        <div className="mb-4 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-4 py-2 text-sm font-medium text-[#2EC4B6]">
-          Profile picture
-        </div>
         <h2 className="text-2xl font-bold tracking-tight text-white">
-          Your avatar
+          Update Profile Picture
         </h2>
       </div>
 

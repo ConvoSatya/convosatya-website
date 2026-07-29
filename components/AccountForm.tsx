@@ -70,11 +70,8 @@ export default function AccountForm({
   return (
     <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/30 backdrop-blur">
       <div className="mb-6">
-        <div className="mb-4 inline-flex rounded-full border border-[#2EC4B6]/30 bg-[#2EC4B6]/10 px-4 py-2 text-sm font-medium text-[#2EC4B6]">
-          Account
-        </div>
         <h1 className="text-3xl font-bold tracking-tight text-white">
-          Your account
+          Update Account Details
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-400">
           Update your name and username. Your username is also your display name
