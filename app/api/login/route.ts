@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
           message:
             backendData?.detail ||
             backendData?.message ||
-            "Invalid username or password.",
+            "Invalid credentials.",
         },
         { status: backendResponse.status }
       );

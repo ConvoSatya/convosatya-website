@@ -392,7 +392,7 @@ export default function AuthCard({
 
       if (!response.ok || !data.ok) {
         throw new Error(
-          data?.message || "Wrong email, username, or password."
+          data?.message || "Invalid credentials."
         );
       }
 
