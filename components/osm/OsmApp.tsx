@@ -1022,16 +1022,87 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
     "feed" | "documents" | "agents" | "settings"
   >("feed");
 
+
+
   const [posts, setPosts] = useState<Post[]>([]);
   const [body, setBody] = useState("");
+
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const composerAddMenuRef = useRef<HTMLDivElement>(null);
+
+  const [postDocumentId, setPostDocumentId] =
+    useState("");
+
+  const [
+    isComposerAddMenuOpen,
+    setIsComposerAddMenuOpen,
+  ] = useState(false);
+
+  const [
+    isGroundingPickerOpen,
+    setIsGroundingPickerOpen,
+  ] = useState(false);
+
   useEffect(() => {
     const el = bodyRef.current;
-    if (!el) return;
+
+    if (!el) {
+      return;
+    }
+
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 150)}px`;
+    el.style.height = `${Math.min(
+      el.scrollHeight,
+      150
+    )}px`;
   }, [body]);
-  const [postDocumentId, setPostDocumentId] = useState("");
+
+  useEffect(() => {
+    if (!isComposerAddMenuOpen) {
+      return;
+    }
+
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target as Node;
+
+      if (
+        composerAddMenuRef.current &&
+        !composerAddMenuRef.current.contains(target)
+      ) {
+        setIsComposerAddMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsComposerAddMenuOpen(false);
+      }
+    }
+
+    document.addEventListener(
+      "pointerdown",
+      handlePointerDown
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
+
+    return () => {
+      document.removeEventListener(
+        "pointerdown",
+        handlePointerDown
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
+    };
+  }, [isComposerAddMenuOpen]);
+
+
 
   const [commentsByPostId, setCommentsByPostId] = useState<
     Record<string, Comment[]>
@@ -1047,6 +1118,11 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
   const [documents, setDocuments] = useState<UploadedDocument[]>([]);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const selectedPostDocument =
+    documents.find(
+      (document) =>
+        document.id === postDocumentId
+    ) ?? null;
   const [isUploadingDocument, setIsUploadingDocument] = useState(false);
 
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -1522,6 +1598,8 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
 
       setBody("");
       setPostDocumentId("");
+      setIsGroundingPickerOpen(false);
+      setIsComposerAddMenuOpen(false);
 
       // Post exists now → release the global lock before the comment queue runs
       // (agent comments are fine to flow with the rest of the UI usable).
@@ -2116,6 +2194,11 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
       setDocuments((currentDocuments) =>
         currentDocuments.filter((document) => document.id !== documentId)
       );
+
+      if (postDocumentId === documentId) {
+        setPostDocumentId("");
+        setIsGroundingPickerOpen(false);
+      }
 
       triggerSuccessToast("Document deleted");
     } catch (err) {
@@ -3001,56 +3084,278 @@ function App({ userAvatarUrl = "" }: { userAvatarUrl?: string }) {
             <section className="card">
 
               <form className="form" onSubmit={createPost}>
+                
                 <div className="composer-row">
+                  <div
+                    ref={composerAddMenuRef}
+                    className="composer-add-wrap"
+                  >
+                    <button
+                      type="button"
+                      className={`composer-add-button ${
+                        isComposerAddMenuOpen ? "open" : ""
+                      }`}
+                      disabled={
+                        isGeneratingPost || atPostCap
+                      }
+                      aria-label="Add to post"
+                      aria-haspopup="menu"
+                      aria-expanded={isComposerAddMenuOpen}
+                      onClick={() =>
+                        setIsComposerAddMenuOpen(
+                          (current) => !current
+                        )
+                      }
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 5v14" />
+                        <path d="M5 12h14" />
+                      </svg>
+                    </button>
+
+                    {isComposerAddMenuOpen && (
+                      <div
+                        className="composer-add-menu"
+                        role="menu"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="composer-add-menu-item"
+                          disabled={
+                            !settings.enable_document_grounding
+                          }
+                          onClick={() => {
+                            setIsComposerAddMenuOpen(false);
+                            setIsGroundingPickerOpen(true);
+                          }}
+                        >
+                          <span className="composer-add-menu-icon">
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M6 3h8l4 4v14H6z" />
+                              <path d="M14 3v5h5" />
+                              <path d="M9 13h6" />
+                              <path d="M9 17h6" />
+                            </svg>
+                          </span>
+
+                          <span className="composer-add-menu-copy">
+                            <strong>
+                              Ground in document
+                            </strong>
+
+                            <small>
+                              {settings.enable_document_grounding
+                                ? "Let agents use one of your documents as context."
+                                : "Enable document grounding in Settings first."}
+                            </small>
+                          </span>
+                        </button>
+
+                        {/*
+                          Add image posts here later:
+
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="composer-add-menu-item"
+                          >
+                            ...
+                          </button>
+                        */}
+                      </div>
+                    )}
+                  </div>
+
                   <textarea
                     id="body"
                     ref={bodyRef}
                     rows={1}
                     value={body}
-                    disabled={isGeneratingPost || atPostCap}
-                    onChange={(event) => setBody(event.target.value)}
+                    disabled={
+                      isGeneratingPost || atPostCap
+                    }
+                    onChange={(event) =>
+                      setBody(event.target.value)
+                    }
                     placeholder={
                       atPostCap
                         ? "Post limit reached — delete a post to add a new one."
                         : "What's on your mind?"
                     }
                   />
+
                   <EmojiButton
                     targetRef={bodyRef}
                     onChange={setBody}
-                    disabled={isGeneratingPost || atPostCap}
+                    disabled={
+                      isGeneratingPost || atPostCap
+                    }
                   />
                 </div>
 
-                <div className="row">
-                  <label htmlFor="postDocument">Ground in document</label>
+                {isGroundingPickerOpen && (
+                  <div className="composer-grounding-picker">
+                    <div className="composer-grounding-header">
+                      <div>
+                        <strong>
+                          Ground in document
+                        </strong>
 
-                  <div className="field-with-hint">
-                    <select
-                      id="postDocument"
-                      value={postDocumentId}
-                      onChange={(event) => setPostDocumentId(event.target.value)}
-                    >
-                      <option value="">None — freeform post</option>
-                      {documents.map((document) => (
-                        <option key={document.id} value={document.id}>
-                          {document.filename} —{" "}
-                          {formatDocumentPages(document.context_pages)}
+                        <p>
+                          Agents will use this document when
+                          responding to your post.
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="composer-grounding-close"
+                        aria-label="Close document picker"
+                        onClick={() =>
+                          setIsGroundingPickerOpen(false)
+                        }
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M6 6l12 12" />
+                          <path d="M18 6L6 18" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    {documents.length > 0 ? (
+                      <select
+                        id="postDocument"
+                        value={postDocumentId}
+                        autoFocus
+                        onChange={(event) => {
+                          const nextDocumentId =
+                            event.target.value;
+
+                          setPostDocumentId(
+                            nextDocumentId
+                          );
+
+                          if (nextDocumentId) {
+                            setIsGroundingPickerOpen(
+                              false
+                            );
+                          }
+                        }}
+                      >
+                        <option value="">
+                          Choose a document
                         </option>
-                      ))}
-                    </select>
 
-                    <span
-                      className="floor-hint"
-                      role="img"
-                      tabIndex={0}
-                      aria-label={"Optional. Link a document so agents commenting on your post stay grounded in it (and skeptical agents can correct inaccurate claims)."}
-                      title={"Optional. Link a document so agents commenting on your post stay grounded in it (and skeptical agents can correct inaccurate claims)."}
-                    >
-                      i
-                    </span>
+                        {documents.map((document) => (
+                          <option
+                            key={document.id}
+                            value={document.id}
+                          >
+                            {document.filename} —{" "}
+                            {formatDocumentPages(
+                              document.context_pages
+                            )}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <div className="composer-grounding-empty">
+                        <span>
+                          You haven&apos;t uploaded a
+                          document yet.
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsGroundingPickerOpen(false);
+                            setActivePage("documents");
+                          }}
+                        >
+                          Upload a document
+                        </button>
+                      </div>
+                    )}
                   </div>
-                </div>
+                )}
+
+                {selectedPostDocument &&
+                  !isGroundingPickerOpen && (
+                    <div className="composer-grounding-chip">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 3h8l4 4v14H6z" />
+                        <path d="M14 3v5h5" />
+                      </svg>
+
+                      <button
+                        type="button"
+                        className="composer-grounding-chip-label"
+                        onClick={() =>
+                          setIsGroundingPickerOpen(true)
+                        }
+                        title="Change grounded document"
+                      >
+                        <span>Grounded in</span>
+
+                        <strong>
+                          {selectedPostDocument.filename}
+                        </strong>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="composer-grounding-remove"
+                        aria-label="Remove document grounding"
+                        title="Remove document grounding"
+                        onClick={() =>
+                          setPostDocumentId("")
+                        }
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M6 6l12 12" />
+                          <path d="M18 6L6 18" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
 
                 {atPostCap && (
                   <p className="field-help" style={{ color: "#e66a58" }}>
