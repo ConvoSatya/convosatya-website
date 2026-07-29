@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type DemoAccount = {
@@ -27,36 +27,10 @@ type DemoAccount = {
   updated_at: string;
 };
 
-type CreateAccountForm = {
-  username: string;
-  password: string;
-  display_name: string;
-  email: string;
-  messages_limit: number;
-  verifier_credits_limit: number;
-  url_checks_limit: number;
-  contact_checks_limit: number;
-  notes: string;
-};
-
-const defaultCreateForm: CreateAccountForm = {
-  username: "",
-  password: "",
-  display_name: "",
-  email: "",
-  messages_limit: 30,
-  verifier_credits_limit: 20,
-  url_checks_limit: 5,
-  contact_checks_limit: 5,
-  notes: "",
-};
-
 export default function AdminDashboard() {
   const router = useRouter();
 
   const [accounts, setAccounts] = useState<DemoAccount[]>([]);
-  const [createForm, setCreateForm] =
-    useState<CreateAccountForm>(defaultCreateForm);
 
   const [selectedUsername, setSelectedUsername] = useState<string | null>(null);
   const [editDrafts, setEditDrafts] = useState<Record<string, Partial<DemoAccount>>>(
@@ -64,7 +38,6 @@ export default function AdminDashboard() {
   );
 
   const [isLoading, setIsLoading] = useState(true);
-  const [isCreating, setIsCreating] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -114,51 +87,6 @@ export default function AdminDashboard() {
 
     router.push("/");
     router.refresh();
-  }
-
-  async function handleCreateAccount(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    setIsCreating(true);
-    setErrorMessage("");
-    setStatusMessage("");
-
-    try {
-      const response = await fetch("/api/admin/accounts", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: createForm.username.trim(),
-          password: createForm.password,
-          display_name: createForm.display_name.trim() || null,
-          email: createForm.email.trim() || null,
-          messages_limit: Number(createForm.messages_limit),
-          verifier_credits_limit: Number(createForm.verifier_credits_limit),
-          url_checks_limit: Number(createForm.url_checks_limit),
-          contact_checks_limit: Number(createForm.contact_checks_limit),
-          notes: createForm.notes.trim() || null,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data?.detail || data?.message || "Failed to create account.");
-      }
-
-      setCreateForm(defaultCreateForm);
-      setStatusMessage(`Created account: ${data.account.username}`);
-      await loadAccounts();
-      setSelectedUsername(data.account.username);
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Failed to create account."
-      );
-    } finally {
-      setIsCreating(false);
-    }
   }
 
   async function handleSaveAccount(username: string) {
@@ -348,8 +276,8 @@ export default function AdminDashboard() {
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
-            Create stakeholder credentials, adjust quota limits, activate or
-            deactivate accounts, and reset usage counters.
+            Manage user access, adjust quota limits, activate or deactivate accounts,
+            and reset usage counters.
           </p>
         </div>
 
@@ -380,135 +308,14 @@ export default function AdminDashboard() {
         <MetricCard label="Verifier credits used" value={`${totalVerifierCreditsUsed}`} sub="Across all demo users" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[390px_1fr]">
-        <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 shadow-2xl shadow-black/30 backdrop-blur">
-          <h2 className="text-lg font-semibold text-white">Create account</h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Generate a username/password pair for an approved stakeholder.
-          </p>
-
-          <form onSubmit={handleCreateAccount} className="mt-5 space-y-4">
-            <TextInput
-              label="Username"
-              value={createForm.username}
-              onChange={(value) =>
-                setCreateForm((prev) => ({ ...prev, username: value }))
-              }
-              placeholder="yc_demo_002"
-              required
-            />
-
-            <TextInput
-              label="Password"
-              value={createForm.password}
-              onChange={(value) =>
-                setCreateForm((prev) => ({ ...prev, password: value }))
-              }
-              placeholder="Strong temporary password"
-              type="password"
-              required
-            />
-
-            <TextInput
-              label="Display name"
-              value={createForm.display_name}
-              onChange={(value) =>
-                setCreateForm((prev) => ({ ...prev, display_name: value }))
-              }
-              placeholder="Stakeholder name"
-            />
-
-            <TextInput
-              label="Email"
-              value={createForm.email}
-              onChange={(value) =>
-                setCreateForm((prev) => ({ ...prev, email: value }))
-              }
-              placeholder="person@example.com"
-              type="email"
-            />
-
-            <div className="grid grid-cols-2 gap-3">
-              <NumberInput
-                label="Messages"
-                value={createForm.messages_limit}
-                onChange={(value) =>
-                  setCreateForm((prev) => ({
-                    ...prev,
-                    messages_limit: value,
-                  }))
-                }
-              />
-
-              <NumberInput
-                label="Verifier credits"
-                value={createForm.verifier_credits_limit}
-                onChange={(value) =>
-                  setCreateForm((prev) => ({
-                    ...prev,
-                    verifier_credits_limit: value,
-                  }))
-                }
-              />
-
-              <NumberInput
-                label="URL checks"
-                value={createForm.url_checks_limit}
-                onChange={(value) =>
-                  setCreateForm((prev) => ({
-                    ...prev,
-                    url_checks_limit: value,
-                  }))
-                }
-              />
-
-              <NumberInput
-                label="Contact checks"
-                value={createForm.contact_checks_limit}
-                onChange={(value) =>
-                  setCreateForm((prev) => ({
-                    ...prev,
-                    contact_checks_limit: value,
-                  }))
-                }
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-300">
-                Notes
-              </label>
-              <textarea
-                value={createForm.notes}
-                onChange={(event) =>
-                  setCreateForm((prev) => ({
-                    ...prev,
-                    notes: event.target.value,
-                  }))
-                }
-                placeholder="Optional internal note"
-                className="h-24 w-full resize-none rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-[#2EC4B6]/60"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isCreating}
-              className="w-full rounded-xl bg-[#2EC4B6] px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isCreating ? "Creating..." : "Create credential"}
-            </button>
-          </form>
-        </section>
-
         <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 shadow-2xl shadow-black/30 backdrop-blur">
           <div className="mb-5 flex flex-col gap-3 border-b border-white/10 pb-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 className="text-lg font-semibold text-white">
-                Demo accounts
+                User accounts
               </h2>
               <p className="mt-1 text-sm text-slate-400">
-                Select an account to update limits or reset usage.
+                Select an account to manage access, usage limits, or account status.
               </p>
             </div>
 
@@ -527,7 +334,7 @@ export default function AdminDashboard() {
             </div>
           ) : accounts.length === 0 ? (
             <div className="rounded-2xl border border-white/10 bg-black/20 p-6 text-sm text-slate-400">
-              No accounts yet. Create the first stakeholder credential.
+              No user accounts have been created yet.
             </div>
           ) : (
             <div className="grid gap-4 xl:grid-cols-[280px_1fr]">
@@ -593,7 +400,6 @@ export default function AdminDashboard() {
             </div>
           )}
         </section>
-      </div>
     </div>
   );
 }
