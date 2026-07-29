@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Search, X } from "lucide-react";
 
 type DemoAccount = {
   username: string;
@@ -27,10 +28,41 @@ type DemoAccount = {
   updated_at: string;
 };
 
+type AccountFilter =
+  | "all"
+  | "active"
+  | "inactive"
+  | "faust";
+
+const accountFilterOptions: {
+  value: AccountFilter;
+  label: string;
+}[] = [
+  {
+    value: "all",
+    label: "All",
+  },
+  {
+    value: "active",
+    label: "Active",
+  },
+  {
+    value: "inactive",
+    label: "Inactive",
+  },
+  {
+    value: "faust",
+    label: "FAUST access",
+  },
+];
+
 export default function AdminDashboard() {
   const router = useRouter();
 
   const [accounts, setAccounts] = useState<DemoAccount[]>([]);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [accountFilter, setAccountFilter] = useState<AccountFilter>("all");
 
   const [selectedUsername, setSelectedUsername] = useState<string | null>(null);
   const [editDrafts, setEditDrafts] = useState<Record<string, Partial<DemoAccount>>>(
@@ -41,14 +73,149 @@ export default function AdminDashboard() {
   const [statusMessage, setStatusMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
+  const filteredAccounts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    const matchesAccountFilter = (
+      account: DemoAccount
+    ) => {
+      switch (accountFilter) {
+        case "active":
+          return account.active;
+
+        case "inactive":
+          return !account.active;
+
+        case "faust":
+          return account.faust_access;
+
+        default:
+          return true;
+      }
+    };
+
+    const matchingAccounts = accounts.filter(
+      (account) => {
+        if (!matchesAccountFilter(account)) {
+          return false;
+        }
+
+        if (!query) {
+          return true;
+        }
+
+        const searchableText = [
+          account.username,
+          account.email,
+          account.display_name,
+          account.notes,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        return searchableText.includes(query);
+      }
+    );
+
+    return [...matchingAccounts].sort(
+      (first, second) => {
+        if (!query) {
+          return first.username.localeCompare(
+            second.username
+          );
+        }
+
+        function searchScore(
+          account: DemoAccount
+        ) {
+          const username =
+            account.username.toLowerCase();
+
+          const email =
+            account.email?.toLowerCase() || "";
+
+          const displayName =
+            account.display_name?.toLowerCase() ||
+            "";
+
+          if (username === query) {
+            return 0;
+          }
+
+          if (username.startsWith(query)) {
+            return 1;
+          }
+
+          if (email === query) {
+            return 2;
+          }
+
+          if (email.startsWith(query)) {
+            return 3;
+          }
+
+          if (displayName.startsWith(query)) {
+            return 4;
+          }
+
+          return 5;
+        }
+
+        const scoreDifference =
+          searchScore(first) -
+          searchScore(second);
+
+        if (scoreDifference !== 0) {
+          return scoreDifference;
+        }
+
+        return first.username.localeCompare(
+          second.username
+        );
+      }
+    );
+  }, [accounts, searchQuery, accountFilter]);
+
   const selectedAccount = useMemo(() => {
-    if (!selectedUsername) return null;
-    return accounts.find((account) => account.username === selectedUsername) || null;
-  }, [accounts, selectedUsername]);
+    if (!selectedUsername) {
+      return null;
+    }
+
+    return (
+      filteredAccounts.find(
+        (account) =>
+          account.username === selectedUsername
+      ) || null
+    );
+  }, [filteredAccounts, selectedUsername]);
 
   useEffect(() => {
     loadAccounts();
   }, []);
+
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    const selectedAccountIsVisible =
+      selectedUsername !== null &&
+      filteredAccounts.some(
+        (account) =>
+          account.username === selectedUsername
+      );
+
+    if (!selectedAccountIsVisible) {
+      setSelectedUsername(
+        filteredAccounts[0]?.username || null
+      );
+    }
+  }, [
+    filteredAccounts,
+    isLoading,
+    selectedUsername,
+  ]);
 
   async function loadAccounts() {
     setIsLoading(true);
@@ -328,6 +495,71 @@ export default function AdminDashboard() {
             </button>
           </div>
 
+          <div className="mb-5 space-y-3">
+            <div className="relative">
+              <Search
+                size={18}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+              />
+
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) =>
+                  setSearchQuery(event.target.value)
+                }
+                placeholder="Search username, email, display name, or notes"
+                autoComplete="off"
+                aria-label="Search user accounts"
+                className="w-full rounded-2xl border border-white/10 bg-black/30 py-3 pl-11 pr-11 text-sm text-white outline-none placeholder:text-slate-500 transition focus:border-[#2EC4B6]/60"
+              />
+
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear account search"
+                  className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white/10 hover:text-white"
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap gap-2">
+                {accountFilterOptions.map((option) => {
+                  const isSelected =
+                    accountFilter === option.value;
+
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() =>
+                        setAccountFilter(option.value)
+                      }
+                      aria-pressed={isSelected}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                        isSelected
+                          ? "border-[#2EC4B6]/50 bg-[#2EC4B6]/15 text-[#8BE3DA]"
+                          : "border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/[0.07] hover:text-white"
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="shrink-0 text-xs text-slate-500">
+                Showing {filteredAccounts.length} of{" "}
+                {accounts.length}
+              </p>
+            </div>
+          </div>
+
           {isLoading ? (
             <div className="rounded-2xl border border-white/10 bg-black/20 p-6 text-sm text-slate-400">
               Loading accounts...
@@ -336,10 +568,32 @@ export default function AdminDashboard() {
             <div className="rounded-2xl border border-white/10 bg-black/20 p-6 text-sm text-slate-400">
               No user accounts have been created yet.
             </div>
+          ) : filteredAccounts.length === 0 ? (
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-8 text-center">
+              <p className="font-medium text-slate-200">
+                No matching accounts
+              </p>
+
+              <p className="mt-2 text-sm text-slate-500">
+                Try another username, email, display
+                name, or filter.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setAccountFilter("all");
+                }}
+                className="mt-4 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
+              >
+                Clear search and filters
+              </button>
+            </div>
           ) : (
             <div className="grid gap-4 xl:grid-cols-[280px_1fr]">
               <div className="max-h-[640px] space-y-2 overflow-y-auto pr-1">
-                {accounts.map((account) => (
+                {filteredAccounts.map((account) => (
                   <button
                     key={account.username}
                     type="button"
@@ -351,23 +605,39 @@ export default function AdminDashboard() {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <p className="font-semibold text-white">
+                      <p className="min-w-0 truncate font-semibold text-white">
                         {account.username}
                       </p>
-                      <span
-                        className={`rounded-full px-2 py-1 text-[11px] font-semibold ${
-                          account.active
-                            ? "bg-emerald-400/10 text-emerald-300"
-                            : "bg-red-400/10 text-red-300"
-                        }`}
-                      >
-                        {account.active ? "Active" : "Inactive"}
-                      </span>
+
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        {account.faust_access && (
+                          <span className="rounded-full bg-[#2EC4B6]/10 px-2 py-1 text-[10px] font-semibold text-[#8BE3DA]">
+                            FAUST
+                          </span>
+                        )}
+
+                        <span
+                          className={`rounded-full px-2 py-1 text-[10px] font-semibold ${
+                            account.active
+                              ? "bg-emerald-400/10 text-emerald-300"
+                              : "bg-red-400/10 text-red-300"
+                          }`}
+                        >
+                          {account.active ? "Active" : "Inactive"}
+                        </span>
+                      </div>
                     </div>
 
-                    <p className="mt-1 text-xs text-slate-500">
-                      {account.display_name || account.email || "No display info"}
-                    </p>
+                    <div className="mt-1 space-y-0.5">
+                      <p className="truncate text-xs text-slate-400">
+                        {account.display_name ||
+                          "No display name"}
+                      </p>
+
+                      <p className="truncate text-xs text-slate-500">
+                        {account.email || "No email"}
+                      </p>
+                    </div>
 
                     <div className="mt-3 space-y-1 text-xs text-slate-400">
                       <p>
