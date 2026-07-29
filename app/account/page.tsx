@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AccountForm from "@/components/AccountForm";
+import PasswordSettings from "@/components/PasswordSettings";
 import DriveSettings from "@/components/DriveSettings";
 import AvatarSettings from "@/components/AvatarSettings";
 import DeleteAccountSettings from "@/components/DeleteAccountSettings";
@@ -34,16 +35,21 @@ export default async function AccountPage() {
               currentUsername
             }
           />
+
           <AccountForm
             initialFirstName={(account?.first_name as string) || ""}
             initialLastName={(account?.last_name as string) || ""}
             initialUsername={currentUsername}
             email={(account?.email as string) || ""}
           />
+
+          <PasswordSettings />
+
           <DriveSettings
             initialConnected={Boolean(drive?.connected)}
             accountEmail={(drive?.google_account_email as string) || ""}
           />
+          
           <DeleteAccountSettings
             username={currentUsername}
             driveConnected={Boolean(drive?.connected)}
