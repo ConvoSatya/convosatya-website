@@ -63,11 +63,7 @@ export default function DigitalSection({
           <div className="lg:max-w-[46%]">
             {/* Top group — label, heading, paragraph */}
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-400">
-                Why now
-              </p>
-
-              <h2 className="mt-4 text-balance text-3xl font-semibold leading-[1.12] tracking-tight text-stone-900 sm:text-[3rem] lg:text-[3.25rem]">
+              <h2 className="text-balance text-3xl font-semibold leading-[1.12] tracking-tight text-stone-900 sm:text-[3rem] lg:text-[3.25rem]">
                 More conversations now happen{" "}
                 <span className="text-teal-600">digitally</span>
                 .
