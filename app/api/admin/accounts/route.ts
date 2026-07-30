@@ -1,31 +1,43 @@
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import {
+  NextRequest,
+  NextResponse,
+} from "next/server";
 
-const BACKEND_URL = process.env.FAUST_BACKEND_URL;
-const ADMIN_API_KEY = process.env.FAUST_ADMIN_API_KEY;
+const BACKEND_URL =
+  process.env.FAUST_BACKEND_URL;
+
+const ADMIN_API_KEY =
+  process.env.FAUST_ADMIN_API_KEY;
 
 async function requireAdminSession() {
   const cookieStore = await cookies();
-  const adminSession = cookieStore.get("admin_session")?.value;
 
-  if (!adminSession) {
-    return false;
-  }
-
-  return true;
+  return Boolean(
+    cookieStore.get("admin_session")?.value
+  );
 }
 
-export async function GET() {
+export async function GET(
+  request: NextRequest
+) {
   try {
-    const isAdmin = await requireAdminSession();
+    const isAdmin =
+      await requireAdminSession();
 
     if (!isAdmin) {
       return NextResponse.json(
         {
           ok: false,
-          message: "Not authenticated as admin.",
+          message:
+            "Not authenticated as admin.",
         },
-        { status: 401 }
+        {
+          status: 401,
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        }
       );
     }
 
@@ -33,24 +45,69 @@ export async function GET() {
       return NextResponse.json(
         {
           ok: false,
-          message: "Admin backend is not configured.",
+          message:
+            "Admin backend is not configured.",
         },
-        { status: 500 }
+        {
+          status: 500,
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        }
       );
     }
 
-    const backendResponse = await fetch(`${BACKEND_URL}/admin/accounts`, {
-      method: "GET",
-      headers: {
-        "x-faust-admin-key": ADMIN_API_KEY,
-      },
-      cache: "no-store",
-    });
+    const incomingParams =
+      request.nextUrl.searchParams;
 
-    const data = await backendResponse.json();
+    const backendParams =
+      new URLSearchParams();
+
+    for (const parameterName of [
+      "query",
+      "filter",
+      "limit",
+      "cursor",
+    ]) {
+      const value =
+        incomingParams.get(parameterName);
+
+      if (value) {
+        backendParams.set(
+          parameterName,
+          value
+        );
+      }
+    }
+
+    const backendUrl =
+      `${BACKEND_URL}/admin/accounts` +
+      (
+        backendParams.size > 0
+          ? `?${backendParams.toString()}`
+          : ""
+      );
+
+    const backendResponse = await fetch(
+      backendUrl,
+      {
+        method: "GET",
+        headers: {
+          "x-faust-admin-key":
+            ADMIN_API_KEY,
+        },
+        cache: "no-store",
+      }
+    );
+
+    const data =
+      await backendResponse.json();
 
     return NextResponse.json(data, {
       status: backendResponse.status,
+      headers: {
+        "Cache-Control": "no-store",
+      },
     });
   } catch (error) {
     return NextResponse.json(
@@ -61,7 +118,12 @@ export async function GET() {
             ? error.message
             : "Failed to fetch admin accounts.",
       },
-      { status: 500 }
+      {
+        status: 500,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
     );
   }
 }
