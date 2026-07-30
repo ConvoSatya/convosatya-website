@@ -1,8 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
+
+type AdminAccountStats = {
+  account_count: number;
+  active_count: number;
+  inactive_count: number;
+  faust_access_count: number;
+  messages_used: number;
+  verifier_credits_used: number;
+};
+
+const ADMIN_PAGE_SIZE = 25;
+const ADMIN_SEARCH_DELAY_MS = 300;
 
 type DemoAccount = {
   username: string;
@@ -59,123 +78,74 @@ const accountFilterOptions: {
 export default function AdminDashboard() {
   const router = useRouter();
 
-  const [accounts, setAccounts] = useState<DemoAccount[]>([]);
+  const [accounts, setAccounts] =
+    useState<DemoAccount[]>([]);
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [accountFilter, setAccountFilter] = useState<AccountFilter>("all");
-
-  const [selectedUsername, setSelectedUsername] = useState<string | null>(null);
-  const [editDrafts, setEditDrafts] = useState<Record<string, Partial<DemoAccount>>>(
-    {}
-  );
-
-  const [isLoading, setIsLoading] = useState(true);
-  const [statusMessage, setStatusMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-
-  const filteredAccounts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
-    const matchesAccountFilter = (
-      account: DemoAccount
-    ) => {
-      switch (accountFilter) {
-        case "active":
-          return account.active;
-
-        case "inactive":
-          return !account.active;
-
-        case "faust":
-          return account.faust_access;
-
-        default:
-          return true;
-      }
-    };
-
-    const matchingAccounts = accounts.filter(
-      (account) => {
-        if (!matchesAccountFilter(account)) {
-          return false;
-        }
-
-        if (!query) {
-          return true;
-        }
-
-        const searchableText = [
-          account.username,
-          account.email,
-          account.display_name,
-          account.notes,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-
-        return searchableText.includes(query);
-      }
+  const [stats, setStats] =
+    useState<AdminAccountStats | null>(
+      null
     );
 
-    return [...matchingAccounts].sort(
-      (first, second) => {
-        if (!query) {
-          return first.username.localeCompare(
-            second.username
-          );
-        }
+  const [searchQuery, setSearchQuery] =
+    useState("");
 
-        function searchScore(
-          account: DemoAccount
-        ) {
-          const username =
-            account.username.toLowerCase();
+  const [
+    debouncedSearchQuery,
+    setDebouncedSearchQuery,
+  ] = useState("");
 
-          const email =
-            account.email?.toLowerCase() || "";
+  const [
+    accountFilter,
+    setAccountFilter,
+  ] = useState<AccountFilter>("all");
 
-          const displayName =
-            account.display_name?.toLowerCase() ||
-            "";
+  const [
+    selectedUsername,
+    setSelectedUsername,
+  ] = useState<string | null>(null);
 
-          if (username === query) {
-            return 0;
-          }
+  const [editDrafts, setEditDrafts] =
+    useState<
+      Record<
+        string,
+        Partial<DemoAccount>
+      >
+    >({});
 
-          if (username.startsWith(query)) {
-            return 1;
-          }
+  const [currentCursor, setCurrentCursor] =
+    useState<string | null>(null);
 
-          if (email === query) {
-            return 2;
-          }
+  const [nextCursor, setNextCursor] =
+    useState<string | null>(null);
 
-          if (email.startsWith(query)) {
-            return 3;
-          }
+  const [
+    cursorHistory,
+    setCursorHistory,
+  ] = useState<Array<string | null>>([]);
 
-          if (displayName.startsWith(query)) {
-            return 4;
-          }
+  const [hasMore, setHasMore] =
+    useState(false);
 
-          return 5;
-        }
+  const [isLoading, setIsLoading] =
+    useState(true);
 
-        const scoreDifference =
-          searchScore(first) -
-          searchScore(second);
+  const [
+    isLoadingStats,
+    setIsLoadingStats,
+  ] = useState(true);
 
-        if (scoreDifference !== 0) {
-          return scoreDifference;
-        }
+  const [
+    statusMessage,
+    setStatusMessage,
+  ] = useState("");
 
-        return first.username.localeCompare(
-          second.username
-        );
-      }
-    );
-  }, [accounts, searchQuery, accountFilter]);
+  const [
+    errorMessage,
+    setErrorMessage,
+  ] = useState("");
+
+  const accountsAbortRef =
+    useRef<AbortController | null>(null);
 
   const selectedAccount = useMemo(() => {
     if (!selectedUsername) {
@@ -183,68 +153,278 @@ export default function AdminDashboard() {
     }
 
     return (
-      filteredAccounts.find(
+      accounts.find(
         (account) =>
-          account.username === selectedUsername
+          account.username ===
+          selectedUsername
       ) || null
     );
-  }, [filteredAccounts, selectedUsername]);
+  }, [accounts, selectedUsername]);
+
+
+  const loadAccounts = useCallback(
+    async ({
+      cursor,
+      query,
+      filter,
+      preferredUsername,
+    }: {
+      cursor: string | null;
+      query: string;
+      filter: AccountFilter;
+      preferredUsername?: string | null;
+    }) => {
+      accountsAbortRef.current?.abort();
+
+      const controller =
+        new AbortController();
+
+      accountsAbortRef.current =
+        controller;
+
+      setIsLoading(true);
+      setErrorMessage("");
+
+      try {
+        const parameters =
+          new URLSearchParams();
+
+        parameters.set(
+          "limit",
+          String(ADMIN_PAGE_SIZE)
+        );
+
+        parameters.set("filter", filter);
+
+        if (query) {
+          parameters.set("query", query);
+        }
+
+        if (cursor) {
+          parameters.set("cursor", cursor);
+        }
+
+        const response = await fetch(
+          `/api/admin/accounts?${parameters.toString()}`,
+          {
+            cache: "no-store",
+            signal: controller.signal,
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data?.ok) {
+          throw new Error(
+            data?.detail ||
+              data?.message ||
+              "Failed to load accounts."
+          );
+        }
+
+        const loadedAccounts:
+          DemoAccount[] = Array.isArray(
+            data.accounts
+          )
+            ? data.accounts
+            : [];
+
+        setAccounts(loadedAccounts);
+        setCurrentCursor(cursor);
+        setNextCursor(
+          data.next_cursor || null
+        );
+        setHasMore(Boolean(data.has_more));
+
+        const nextSelectedUsername =
+          preferredUsername &&
+          loadedAccounts.some(
+            (account) =>
+              account.username ===
+              preferredUsername
+          )
+            ? preferredUsername
+            : loadedAccounts[0]?.username ||
+              null;
+
+        setSelectedUsername(
+          nextSelectedUsername
+        );
+      } catch (error) {
+        if (
+          error instanceof DOMException &&
+          error.name === "AbortError"
+        ) {
+          return;
+        }
+
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "Failed to load accounts."
+        );
+      } finally {
+        if (
+          accountsAbortRef.current ===
+          controller
+        ) {
+          setIsLoading(false);
+        }
+      }
+    },
+    []
+  );
+
+
+  const loadStats = useCallback(
+    async () => {
+      setIsLoadingStats(true);
+
+      try {
+        const response = await fetch(
+          "/api/admin/accounts/stats",
+          {
+            cache: "no-store",
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data?.ok) {
+          throw new Error(
+            data?.message ||
+              "Failed to load statistics."
+          );
+        }
+
+        setStats(data.stats);
+      } catch (error) {
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "Failed to load statistics."
+        );
+      } finally {
+        setIsLoadingStats(false);
+      }
+    },
+    []
+  );
+
 
   useEffect(() => {
-    loadAccounts();
-  }, []);
+    const timer = window.setTimeout(
+      () => {
+        setDebouncedSearchQuery(
+          searchQuery.trim()
+        );
+      },
+      ADMIN_SEARCH_DELAY_MS
+    );
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [searchQuery]);
+
 
   useEffect(() => {
-    if (isLoading) {
+    const query =
+      debouncedSearchQuery.trim();
+
+    // Avoid broad, expensive one-character substring searches.
+    if (query.length === 1) {
       return;
     }
 
-    const selectedAccountIsVisible =
-      selectedUsername !== null &&
-      filteredAccounts.some(
-        (account) =>
-          account.username === selectedUsername
-      );
+    setCursorHistory([]);
 
-    if (!selectedAccountIsVisible) {
-      setSelectedUsername(
-        filteredAccounts[0]?.username || null
-      );
-    }
+    void loadAccounts({
+      cursor: null,
+      query,
+      filter: accountFilter,
+    });
   }, [
-    filteredAccounts,
-    isLoading,
-    selectedUsername,
+    debouncedSearchQuery,
+    accountFilter,
+    loadAccounts,
   ]);
 
-  async function loadAccounts() {
-    setIsLoading(true);
-    setErrorMessage("");
 
-    try {
-      const response = await fetch("/api/admin/accounts", {
-        cache: "no-store",
-      });
+  useEffect(() => {
+    void loadStats();
 
-      const data = await response.json();
+    return () => {
+      accountsAbortRef.current?.abort();
+    };
+  }, [loadStats]);
 
-      if (!response.ok) {
-        throw new Error(data?.message || "Failed to load accounts.");
-      }
 
-      const loadedAccounts = data?.accounts || [];
-      setAccounts(loadedAccounts);
+  async function reloadCurrentPage(
+    preferredUsername?: string | null
+  ) {
+    await loadAccounts({
+      cursor: currentCursor,
+      query:
+        debouncedSearchQuery.trim(),
+      filter: accountFilter,
+      preferredUsername,
+    });
+  }
 
-      if (!selectedUsername && loadedAccounts.length > 0) {
-        setSelectedUsername(loadedAccounts[0].username);
-      }
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Failed to load accounts."
-      );
-    } finally {
-      setIsLoading(false);
+
+  async function refreshDashboard() {
+    await Promise.all([
+      reloadCurrentPage(
+        selectedUsername
+      ),
+      loadStats(),
+    ]);
+  }
+
+
+  function handleNextPage() {
+    if (!nextCursor || isLoading) {
+      return;
     }
+
+    setCursorHistory((current) => [
+      ...current,
+      currentCursor,
+    ]);
+
+    void loadAccounts({
+      cursor: nextCursor,
+      query:
+        debouncedSearchQuery.trim(),
+      filter: accountFilter,
+    });
+  }
+
+
+  function handlePreviousPage() {
+    if (
+      cursorHistory.length === 0 ||
+      isLoading
+    ) {
+      return;
+    }
+
+    const previousCursor =
+      cursorHistory[
+        cursorHistory.length - 1
+      ] ?? null;
+
+    setCursorHistory((current) =>
+      current.slice(0, -1)
+    );
+
+    void loadAccounts({
+      cursor: previousCursor,
+      query:
+        debouncedSearchQuery.trim(),
+      filter: accountFilter,
+    });
   }
 
   async function handleLogout() {
@@ -312,8 +492,8 @@ export default function AdminDashboard() {
         return copy;
       });
 
-      await loadAccounts();
-      setSelectedUsername(username);
+      await reloadCurrentPage(username);
+      void loadStats();
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Failed to update account."
@@ -346,8 +526,8 @@ export default function AdminDashboard() {
       }
 
       setStatusMessage(`Reset usage for: ${username}`);
-      await loadAccounts();
-      setSelectedUsername(username);
+      await reloadCurrentPage(username);
+      void loadStats();
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Failed to reset usage."
@@ -389,7 +569,31 @@ export default function AdminDashboard() {
 
         setSelectedUsername(null);
 
-        await loadAccounts();
+        if (
+          accounts.length === 1 &&
+          cursorHistory.length > 0
+        ) {
+          const previousCursor =
+            cursorHistory[
+              cursorHistory.length - 1
+            ] ?? null;
+
+          setCursorHistory((current) =>
+            current.slice(0, -1)
+          );
+
+          await loadAccounts({
+            cursor: previousCursor,
+            query:
+              debouncedSearchQuery.trim(),
+            filter: accountFilter,
+          });
+        } else {
+          await reloadCurrentPage();
+        }
+
+        void loadStats();
+
     } catch (error) {
         setErrorMessage(
         error instanceof Error ? error.message : "Failed to delete account."
@@ -417,18 +621,6 @@ export default function AdminDashboard() {
     }
     return account[key];
   }
-
-  const totalMessagesUsed = accounts.reduce(
-    (sum, account) => sum + account.messages_used,
-    0
-  );
-
-  const totalVerifierCreditsUsed = accounts.reduce(
-    (sum, account) => sum + account.verifier_credits_used,
-    0
-  );
-
-  const activeAccounts = accounts.filter((account) => account.active).length;
 
   return (
     <div className="space-y-8">
@@ -470,9 +662,50 @@ export default function AdminDashboard() {
       )}
 
       <div className="grid gap-4 md:grid-cols-3">
-        <MetricCard label="Accounts" value={`${accounts.length}`} sub={`${activeAccounts} active`} />
-        <MetricCard label="Messages used" value={`${totalMessagesUsed}`} sub="Across all demo users" />
-        <MetricCard label="Verifier credits used" value={`${totalVerifierCreditsUsed}`} sub="Across all demo users" />
+        <MetricCard
+          label="Accounts"
+          value={
+            isLoadingStats
+              ? "—"
+              : formatNumber(
+                  stats?.account_count || 0
+                )
+          }
+          sub={
+            isLoadingStats
+              ? "Loading..."
+              : `${formatNumber(
+                  stats?.active_count || 0
+                )} active · ${formatNumber(
+                  stats?.faust_access_count || 0
+                )} with FAUST`
+          }
+        />
+
+        <MetricCard
+          label="Messages used"
+          value={
+            isLoadingStats
+              ? "—"
+              : formatNumber(
+                  stats?.messages_used || 0
+                )
+          }
+          sub="Across all users"
+        />
+
+        <MetricCard
+          label="Verifier credits used"
+          value={
+            isLoadingStats
+              ? "—"
+              : formatNumber(
+                  stats?.verifier_credits_used ||
+                    0
+                )
+          }
+          sub="Across all users"
+        />
       </div>
 
         <section className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 shadow-2xl shadow-black/30 backdrop-blur">
@@ -488,7 +721,9 @@ export default function AdminDashboard() {
 
             <button
               type="button"
-              onClick={loadAccounts}
+              onClick={() => {
+                void refreshDashboard();
+              }}
               className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
             >
               Refresh
@@ -554,8 +789,8 @@ export default function AdminDashboard() {
               </div>
 
               <p className="shrink-0 text-xs text-slate-500">
-                Showing {filteredAccounts.length} of{" "}
-                {accounts.length}
+                Showing {accounts.length} on page{" "}
+                {cursorHistory.length + 1}
               </p>
             </div>
           </div>
@@ -568,22 +803,24 @@ export default function AdminDashboard() {
             <div className="rounded-2xl border border-white/10 bg-black/20 p-6 text-sm text-slate-400">
               No user accounts have been created yet.
             </div>
-          ) : filteredAccounts.length === 0 ? (
+          ) : accounts.length === 0 ? (
             <div className="rounded-2xl border border-white/10 bg-black/20 p-8 text-center">
               <p className="font-medium text-slate-200">
                 No matching accounts
               </p>
 
               <p className="mt-2 text-sm text-slate-500">
-                Try another username, email, display
-                name, or filter.
+                Try another username, email,
+                display name, note, or filter.
               </p>
 
               <button
                 type="button"
                 onClick={() => {
                   setSearchQuery("");
+                  setDebouncedSearchQuery("");
                   setAccountFilter("all");
+                  setCursorHistory([]);
                 }}
                 className="mt-4 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
               >
@@ -591,9 +828,10 @@ export default function AdminDashboard() {
               </button>
             </div>
           ) : (
-            <div className="grid gap-4 xl:grid-cols-[280px_1fr]">
+            <>
+              <div className="grid gap-4 xl:grid-cols-[280px_1fr]">
               <div className="max-h-[640px] space-y-2 overflow-y-auto pr-1">
-                {filteredAccounts.map((account) => (
+                {accounts.map((account) => (
                   <button
                     key={account.username}
                     type="button"
@@ -654,20 +892,57 @@ export default function AdminDashboard() {
               </div>
 
               {selectedAccount ? (
-                <AccountEditor
+                  <AccountEditor
                     account={selectedAccount}
                     getDraftValue={getDraftValue}
                     updateDraft={updateDraft}
                     onSave={handleSaveAccount}
                     onReset={handleResetUsage}
                     onDelete={handleDeleteAccount}
-                />
-              ) : (
-                <div className="rounded-2xl border border-white/10 bg-black/20 p-6 text-sm text-slate-400">
-                  Select an account.
+                  />
+                ) : (
+                  <div className="rounded-2xl border border-white/10 bg-black/20 p-6 text-sm text-slate-400">
+                    Select an account.
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-slate-500">
+                  Page {cursorHistory.length + 1}
+                  {hasMore
+                    ? " · More results available"
+                    : ""}
+                </p>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={
+                      cursorHistory.length === 0 ||
+                      isLoading
+                    }
+                    onClick={handlePreviousPage}
+                    className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={
+                      !hasMore ||
+                      !nextCursor ||
+                      isLoading
+                    }
+                    onClick={handleNextPage}
+                    className="rounded-xl bg-[#2EC4B6] px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-[#5bd8cd] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
                 </div>
-              )}
-            </div>
+              </div>
+            </>
           )}
         </section>
     </div>
@@ -942,6 +1217,12 @@ function ReadOnlyField({ label, value }: { label: string; value: string }) {
       <p className="mt-1 text-sm font-medium text-slate-200">{value}</p>
     </div>
   );
+}
+
+function formatNumber(value: number) {
+  return new Intl.NumberFormat(
+    "en-US"
+  ).format(value);
 }
 
 function formatDate(value: string) {
