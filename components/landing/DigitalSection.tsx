@@ -93,7 +93,7 @@ export default function DigitalSection({
                 How conversation is evolving
               </p>
 
-              <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
+              <div className="mt-5 flex flex-row items-center gap-1 py-3 sm:items-start sm:gap-6 sm:py-0">
                 <Stage title="In person" description="Limited by place" />
                 <StageArrow />
                 <Stage title="Digital" description="Available anywhere" />
@@ -145,7 +145,7 @@ function StatTile({
       <p className="mt-1.5 min-h-[2.5rem] text-base leading-5 text-stone-600">
         {label}
       </p>
-      <p className="mt-1.5 text-[13px] text-stone-500">
+      <p className="mt-1.5 text-[11px] text-stone-500 sm:text-xs">
         Source:{" "}
         <a
           href={source.href}
@@ -168,29 +168,28 @@ function Stage({
   description: string;
 }) {
   return (
-    <div className="sm:flex-1">
+    <div className="min-w-0 flex-1 text-center sm:text-left">
       <p className="text-base font-semibold text-stone-800">{title}</p>
-      <p className="mt-1 max-w-[10rem] text-sm leading-5 text-stone-500">
+      <p className="mt-0.5 text-balance text-[11px] leading-4 text-stone-500 sm:mt-1 sm:max-w-[10rem] sm:text-sm sm:leading-5">
         {description}
       </p>
     </div>
   );
 }
 
-/* Right-pointing on desktop, rotated to point down when stacked on phones */
+/* Small horizontal arrow between stages — same right-pointing arrow at
+   every width now that the mobile row runs horizontally too. */
 function StageArrow() {
   return (
     <svg
       aria-hidden
-      width="16"
-      height="16"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="mt-1 rotate-90 shrink-0 text-teal-500 sm:rotate-0"
+      className="h-3 w-3 shrink-0 self-center text-teal-500 sm:mt-1 sm:h-4 sm:w-4 sm:self-start"
     >
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>

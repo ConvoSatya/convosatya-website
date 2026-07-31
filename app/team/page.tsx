@@ -22,12 +22,10 @@ const founders = [
     {
         name: "Ahmed Omar Salim Adnan",
         title: "Founder",
-        focus:
-            "Founder and AI product builder leading ConvoSatya’s vision, research, system architecture, and core product execution",
+        focus: "Leads ConvoSatya’s research, architecture, and product development.",
         notes: [
-            "Industry experience across data science, machine learning, and AI product development",
-            "3 research papers spanning NLP, computer vision, and AI cybersecurity",
-            "Peer reviewer for Pattern Recognition · 10 reviews completed",
+            "3 AI research papers",
+            "Peer reviewer for Pattern Recognition",
         ],
         image: "/team/omar-color.png",
         linkedin: "https://www.linkedin.com/in/ahmed-omars/",
@@ -40,23 +38,10 @@ const founders = [
     {
         name: "Yogananda Manjunath",
         title: "Co-Founder",
-        focus:
-            "Leading product direction, user experience, brand development, and go-to-market strategy",
+        focus: "Leads product, user experience, brand, and go-to-market.",
         notes: [
-            "Product and UX strategy across OSM and FAUST",
-            "Brand positioning and go-to-market execution",
-            <>
-                Volunteer at{" "}
-                <a
-                    href="https://www.aicollective.com/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-sm text-inherit no-underline transition-opacity duration-200 hover:underline hover:opacity-80 focus-visible:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-teal-500"
-                >
-                    The AI Collective
-                </a>{" "}
-                | World&rsquo;s Largest AI Community
-            </>,
+            "2 years in software development",
+            "Product and UI/UX across OSM and FAUST",
         ],
         image: "/team/yogananda-color.png",
         linkedin: "https://www.linkedin.com/in/yogananda-manjunath-827113227/",
@@ -72,62 +57,69 @@ export default function TeamPage() {
             <main className="overflow-x-hidden">
                 {/* Cream founders chapter — same card design as the landing
                     page's Meet the Team section. */}
-                <section className="bg-[#FAF7F1] px-6 pb-16 pt-24 text-[#1C1B22] sm:px-8 sm:pb-20 sm:pt-28 lg:px-10">
+                <section className="bg-[#FAF7F1] px-6 pb-16 pt-24 text-[#1C1B22] sm:px-8 sm:pb-20 sm:pt-20 lg:px-10">
                     <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 sm:flex-row sm:items-stretch sm:justify-center sm:gap-8 md:gap-10">
                         {founders.map((founder) => (
                             <div
                                 key={founder.name}
                                 className="flex w-full max-w-[380px] flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-[0_20px_45px_-32px_rgba(28,27,34,0.3)]"
                             >
-                                <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden">
+                                <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden sm:aspect-auto sm:h-[clamp(340px,42vh,400px)]">
+                                    {/* The zoom/anchor below only helps Omar's photo on the
+                                        tall mobile 4:5 crop — on desktop the box is close to
+                                        square, so a plain centered cover crop already frames
+                                        both portraits naturally, and the zoom resets off. Uses
+                                        Tailwind's own scale/origin utilities (not inline style)
+                                        specifically so the sm: reset can win responsively. */}
                                     <Image
                                         src={founder.image}
                                         alt={`${founder.name} photo`}
                                         fill
-                                        className="object-cover object-center"
-                                        style={
+                                        className={`object-cover object-center ${
                                             founder.scale !== 1
-                                                ? {
-                                                      transform: `scale(${founder.scale})`,
-                                                      transformOrigin: "50% 12%",
-                                                  }
-                                                : undefined
-                                        }
+                                                ? "scale-[1.06] origin-[50%_12%] sm:scale-100 sm:origin-center"
+                                                : ""
+                                        }`}
                                         sizes="(max-width: 640px) 100vw, 380px"
                                         priority
                                     />
                                 </div>
 
-                                <div className="flex flex-1 flex-col p-5 sm:p-6">
-                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                        <h2 className="text-lg font-semibold leading-tight text-stone-900 sm:text-xl">
-                                            {founder.name}
-                                        </h2>
-                                        <a
-                                            href={founder.linkedin}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 text-[11px] font-semibold text-stone-600 no-underline transition-colors duration-200 hover:border-teal-500/50 hover:text-teal-600"
-                                        >
-                                            <LinkedInIcon size={13} />
-                                            LinkedIn
-                                        </a>
-                                    </div>
+                                <div className="relative flex flex-1 flex-col px-5 pb-4 pt-5 sm:px-6 sm:pb-5 sm:pt-6">
+                                    {/* Absolutely positioned so it stays pinned to the
+                                        card's top-right corner regardless of how long
+                                        the name is or whether it wraps — the name gets
+                                        matching right padding to clear it instead. */}
+                                    <a
+                                        href={founder.linkedin}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="absolute right-5 top-5 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 text-[11px] font-semibold text-stone-600 no-underline transition-colors duration-200 hover:border-teal-500/50 hover:text-teal-600 sm:right-6 sm:top-6"
+                                    >
+                                        <LinkedInIcon size={13} />
+                                        LinkedIn
+                                    </a>
+
+                                    <h2 className="pr-28 text-lg font-semibold leading-tight text-stone-900 sm:pr-32 sm:text-xl">
+                                        {founder.name}
+                                    </h2>
                                     <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-teal-600">
                                         {founder.title}
                                     </p>
-                                    <p className="mt-2 text-[13px] leading-6 text-stone-500 sm:text-sm">
+                                    <p className="mt-[18px] text-[13px] leading-6 text-stone-500 sm:text-sm">
                                         {founder.focus}
                                     </p>
-                                    {founder.notes.map((note, noteIndex) => (
-                                        <p
-                                            key={noteIndex}
-                                            className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-stone-400"
-                                        >
-                                            <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-teal-500" />
-                                            <span>{note}</span>
-                                        </p>
-                                    ))}
+                                    <div className="mt-[14px] flex flex-col gap-3">
+                                        {founder.notes.map((note, noteIndex) => (
+                                            <p
+                                                key={noteIndex}
+                                                className="flex items-start gap-1.5 text-xs leading-5 text-stone-400"
+                                            >
+                                                <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-teal-500" />
+                                                <span>{note}</span>
+                                            </p>
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         ))}

@@ -34,8 +34,159 @@ export default function Footer() {
         }}
       />
 
-      {/* ===== Columns ===== */}
-      <div className="relative mx-auto grid max-w-[1150px] grid-cols-1 gap-x-8 gap-y-10 px-6 py-11 sm:grid-cols-2 lg:grid-cols-[1.15fr_0.85fr_0.85fr_0.85fr_0.5fr]">
+      {/* ===== Mobile-only compact layout (<640px) — the sm:grid below
+          handles tablet/desktop unchanged; this is a separate, bespoke
+          block so the phone layout (two-column links, Game folded into
+          Products, Connect as a row, logos in a row) can differ from the
+          desktop grid without touching it at all. ===== */}
+      <div className="relative mx-auto max-w-[1150px] px-6 pb-9 pt-8 sm:hidden">
+        <Link
+          href="/"
+          onClick={scrollToTop}
+          className="group inline-flex items-center gap-[10px] no-underline opacity-90 transition-all hover:opacity-100"
+        >
+          <Image
+            src="/ConvoSatya.png"
+            alt="ConvoSatya logo"
+            width={26}
+            height={26}
+            className="transition-transform group-hover:scale-105"
+          />
+          <span className="text-[17px] tracking-tight">
+            <span className="font-semibold text-white">Convo</span>
+            <span className="bg-gradient-to-r from-green-500 to-teal-400 bg-clip-text font-bold text-transparent">
+              Satya
+            </span>
+          </span>
+        </Link>
+
+        <p className="mt-2 max-w-[280px] text-[13px] leading-relaxed text-white/55">
+          Making digital conversations safer, smarter, and more meaningful.
+        </p>
+
+        <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-6">
+          <div>
+            <h4 className={columnHeadingClasses}>Products</h4>
+            <div className="flex flex-col gap-3">
+              <Link href="/products/faust" className={navLinkClasses}>
+                FAUST
+              </Link>
+              <Link href="/products/osm" className={navLinkClasses}>
+                OSM
+              </Link>
+            </div>
+
+            <h4 className={`${columnHeadingClasses} mb-3 mt-4`}>Game</h4>
+            <div className="flex flex-col gap-3">
+              <Link href="/spot-the-scam" className={navLinkClasses}>
+                Spot the Scam
+              </Link>
+            </div>
+          </div>
+
+          <div>
+            <h4 className={columnHeadingClasses}>Company</h4>
+            <div className="flex flex-col gap-3">
+              <Link href="/team" className={navLinkClasses}>
+                Team
+              </Link>
+              <Link href="/faq" className={navLinkClasses}>
+                FAQ
+              </Link>
+              <a
+                href="https://arxiv.org/abs/2607.11707"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={navLinkClasses}
+              >
+                Research
+              </a>
+              <Link href="/contact" className={navLinkClasses}>
+                Contact
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-7">
+          <h4 className={columnHeadingClasses}>Connect</h4>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a
+              href="https://www.instagram.com/convosatya.ai/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={navLinkClasses}
+            >
+              Instagram
+            </a>
+            <a
+              href="https://www.linkedin.com/company/convosatya/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={navLinkClasses}
+            >
+              LinkedIn
+            </a>
+            <a
+              href="https://x.com/convosatya"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={navLinkClasses}
+            >
+              X/Twitter
+            </a>
+          </div>
+          <a
+            href="mailto:support@convosatya.com"
+            className={`${navLinkClasses} mt-3 block`}
+          >
+            support@convosatya.com
+          </a>
+        </div>
+
+        <div className="mt-7">
+          <h4 className={`${columnHeadingClasses} text-center`}>Part of</h4>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+            <Image
+              src="/nvidia.png"
+              alt="NVIDIA Inception Program"
+              width={501}
+              height={217}
+              className="h-7 w-auto"
+            />
+            <a
+              href="https://startups.aws.com/showcase/startup-details/b4af80c2-d21f-4762-9d5b-612733592079"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="ConvoSatya on AWS Startups"
+              className="opacity-90 transition-opacity hover:opacity-100"
+            >
+              <span className="relative inline-block h-7 w-[42px]">
+                <Image
+                  src="/convosatya-landing-assets/aws.png"
+                  alt="AWS Startups"
+                  fill
+                  sizes="42px"
+                  className="object-contain brightness-0 invert"
+                  style={{ clipPath: "inset(0 0 41% 0)" }}
+                />
+                <Image
+                  src="/convosatya-landing-assets/aws.png"
+                  alt=""
+                  aria-hidden
+                  fill
+                  sizes="42px"
+                  className="object-contain"
+                  style={{ clipPath: "inset(59% 0 0 0)" }}
+                />
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* ===== Columns — tablet/desktop, unchanged ===== */}
+      <div className="relative mx-auto hidden max-w-[1150px] gap-x-8 gap-y-10 px-6 py-11 sm:grid sm:grid-cols-2 lg:grid-cols-[1.15fr_0.85fr_0.85fr_0.85fr_0.5fr]">
         {/* Brand */}
         <div>
           <Link
