@@ -5316,7 +5316,7 @@ function OnboardingWizard({
       provider: selectedModel.provider,
       model_name: selectedModel.value,
       agent_category: agentCategory,
-      enable_agent_emotion: true,
+      enable_agent_emotion: false,
       enable_document_grounding: true,
       post_expiry_minutes: initial.post_expiry_minutes,
       max_parallel_agent_generations: 2,
@@ -6376,7 +6376,7 @@ function SettingsPage({
           />
 
           <div>
-            <label htmlFor="enableAgentEmotion">Give agents moods</label>
+            <label htmlFor="enableAgentEmotion">Give agents moods (Experimental)</label>
             <p className="field-help">
               Agents remember how they feel during a conversation, giving them
               more personality. Best left off for smaller AIs that run on your
