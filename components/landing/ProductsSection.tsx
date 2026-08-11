@@ -81,7 +81,7 @@ const products = [
     ctaLabel: "Explore FAUST",
     ctaHref: "/products/faust",
     demoLabel: "FAUST demo",
-    imageUrl: "/convosatya-landing-assets/faust-image.png",
+    imageUrl: "/convosatya-landing-assets/Faust-image.png",
     accentClass: "text-teal-600",
     playIconClass: "text-teal-300",
     demoLabelClass: "text-teal-300/80",

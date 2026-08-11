@@ -42,7 +42,6 @@ export default function LandingPage() {
 
       {/* Soft-white chapter: thesis + products */}
       <div className="relative z-10 rounded-[2rem] bg-[#FAF7F1] text-[#1C1B22] shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] sm:rounded-[3rem]">
-        <ThesisSection reduce={reduce} />
         <ProductsSection reduce={reduce} />
       </div>
 
@@ -381,7 +380,7 @@ function QuestionSection() {
 }
 
 /* ---------------------------------------------------------------------------
- * The thesis. Compact intro — no animation, no ornament.
+ * Shared fade-up used by TeamIntroSection below.
  * ------------------------------------------------------------------------- */
 const thesisRise = {
   hidden: { opacity: 0, y: 14 },
@@ -391,37 +390,6 @@ const thesisRise = {
     transition: { duration: 0.5, delay: 0.12 * i, ease: EASE },
   }),
 };
-
-function ThesisSection({ reduce }: { reduce: boolean | null }) {
-  return (
-    <section className="px-6 pb-4 pt-16 sm:px-8 sm:pb-6 sm:pt-20">
-      <div id="thesis" className="mx-auto w-full max-w-5xl text-center">
-        <motion.h2
-          custom={0}
-          variants={thesisRise}
-          initial={reduce ? false : "hidden"}
-          whileInView={reduce ? undefined : "show"}
-          viewport={{ once: true, margin: "-100px" }}
-          className="text-balance text-3xl font-semibold leading-[1.15] tracking-[-0.02em] text-stone-900 sm:text-5xl"
-        >
-          Two products. One belief.
-        </motion.h2>
-
-        <motion.p
-          custom={1}
-          variants={thesisRise}
-          initial={reduce ? false : "hidden"}
-          whileInView={reduce ? undefined : "show"}
-          viewport={{ once: true, margin: "-100px" }}
-          className="mx-auto mt-4 max-w-2xl text-balance text-base leading-relaxed text-stone-500 sm:text-xl"
-        >
-          Digital conversations should be safer, more meaningful, and in{" "}
-          <span className="text-teal-500">your control</span>.
-        </motion.p>
-      </div>
-    </section>
-  );
-}
 
 /* ---------------------------------------------------------------------------
  * Team — research introduction. Credibility first, people next (later).
