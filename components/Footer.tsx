@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { getActiveLenis } from "@/lib/lenis";
 
 const navLinkClasses =
   "text-[14px] text-white/75 hover:text-teal-300 no-underline transition-colors duration-200";
@@ -14,7 +15,12 @@ export default function Footer() {
     // If we're already on the home page, just scroll up
     if (window.location.pathname === "/") {
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const lenis = getActiveLenis();
+      if (lenis) {
+        lenis.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
   };
 

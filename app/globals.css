@@ -6,7 +6,7 @@
   /* Single source of truth for the fixed site navbar's height (see
      components/Navbar.tsx), so anything that needs to clear it — like the
      hero's top padding — reads this instead of duplicating the number. */
-  --navbar-h: 62px;
+  --navbar-h: 56px;
 }
 
 @theme inline {
@@ -26,7 +26,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: var(--navbar-h);
   overflow-x: hidden;
 }
 
