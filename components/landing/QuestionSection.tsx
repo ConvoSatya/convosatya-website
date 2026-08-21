@@ -14,30 +14,57 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(useGSAP, ScrollTrigger);
 }
 
-/* The one media query that decides "is this the pinned desktop experience?".
-   Deliberately identical to SmoothScrollProvider's DESKTOP_QUERY so the pinned
-   timeline and Lenis are always enabled/disabled together — never one without
-   the other. TOUCH_QUERY is its exact De Morgan complement, so one of the two
-   always matches and gsap.matchMedia() always has a branch to run. */
+/* DESKTOP_QUERY is deliberately identical to SmoothScrollProvider's, so the
+   desktop pinned timeline and Lenis are always enabled together — never one
+   without the other.
+
+   TOUCH_QUERY is capability-based rather than width-based on purpose: a touch
+   tablet at 1024px wide is still a touch device and must get the touch build,
+   and a phone held in landscape must not fall through to the desktop one just
+   because it is now wider than 768px.
+
+   The two are not a strict complement — a narrow window driven by a mouse
+   (< 768px, hover, fine pointer) matches neither. That case is intentional and
+   safe: no branch runs, the CSS below does not dim anything at that size, and
+   the section renders as a plain, fully readable block in normal flow. */
 const DESKTOP_QUERY = "(min-width: 768px) and (hover: hover) and (pointer: fine)";
-const TOUCH_QUERY = "(max-width: 767px), (hover: none), (pointer: coarse)";
+const TOUCH_QUERY = "(hover: none), (pointer: coarse)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-/* Pinned scroll distance. ~3.2 viewports is long enough to carry two reveals
-   plus two deliberate holds at a cinematic pace without becoming a scroll trap. */
-const PIN_DISTANCE_FACTOR = 3.2;
+/* Pinned scroll distance, in viewport heights. Desktop can afford a long
+   cinematic run; touch gets a much shorter one so the whole sequence lands in
+   roughly two to three normal swipes instead of feeling like a scroll trap. */
+const DESKTOP_PIN_FACTOR = 3.2;
+const MOBILE_PIN_FACTOR = 2.0;
 
-/* Timeline is authored on a 0-100 scale so the ranges below read as percentages
-   of the pinned scroll distance (scrub maps timeline progress onto that range). */
-const T = {
-  settleEnd: 8, //   0-8    initial quiet hold
-  s1Start: 8, //     8-38   sentence 1 reveals word by word
-  s1Span: 30,
-  pauseEnd: 50, //  38-50   deliberate pause, sentence 1 fully visible
-  s2Start: 50, //   50-76   sentence 2 reveals word by word
+/* Scrub catch-up. Touch scrolling already carries its own momentum, so it needs
+   far less smoothing than a mouse wheel before the playhead feels attached. */
+const DESKTOP_SCRUB = 1;
+const MOBILE_SCRUB = 0.5;
+
+/* Both timelines are authored on a 0-100 scale, so the ranges read directly as
+   percentages of that build's pinned scroll distance. Same beats in both, just
+   compressed for touch: the holds shorten more than the reveals do, because the
+   reveals are the content and the holds are only punctuation. */
+const DESKTOP_T = {
+  settleEnd: 8, //   0-8     initial quiet hold
+  s1Start: 8, //     8-38    sentence 1 reveals word by word
+  s1Span: 30, //    38-50    deliberate pause
+  s2Start: 50, //   50-76    sentence 2 reveals word by word
   s2Span: 26,
-  holdEnd: 94, //   76-94   both sentences held complete
-  total: 100, //    94-100  release buffer before unpinning
+  holdEnd: 94, //   76-94    both sentences held complete
+  total: 100, //    94-100   release buffer before unpinning
+  glowSpan: 6,
+};
+
+const MOBILE_T = {
+  settleEnd: 6, //   0-6     initial hold
+  s1Start: 6, //     6-40    sentence 1 reveals word by word
+  s1Span: 34, //    40-52    pause
+  s2Start: 52, //   52-82    sentence 2 reveals word by word
+  s2Span: 30,
+  holdEnd: 82, //   82-100   completed hold, then release
+  total: 100,
   glowSpan: 6,
 };
 
@@ -110,12 +137,71 @@ export default function QuestionSection() {
       const q = (selector: string) =>
         gsap.utils.toArray<HTMLElement>(selector, root);
 
-      const lines = q("[data-qs-line]");
       const s1Words = q('[data-qs-line="1"] [data-qs-word]');
       const s2Words = q('[data-qs-line="2"] [data-qs-word]');
       const s1Accent = q('[data-qs-line="1"] [data-qs-accent]');
       const s2Accent = q('[data-qs-line="2"] [data-qs-accent]');
       if (!s1Words.length || !s2Words.length) return;
+
+      /* Desktop and touch differ only in three numbers — the beats, the pinned
+         distance and the scrub. Building both from one function keeps them from
+         drifting apart as either is tuned later. */
+      const buildStory = (
+        timing: typeof DESKTOP_T,
+        pinFactor: number,
+        scrub: number,
+      ) => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            /* Functions, not static strings, so invalidateOnRefresh re-reads the
+               live navbar height and viewport on every refresh/resize instead of
+               reusing values measured at mount. */
+            start: () => `top ${readNavbarHeight()}px`,
+            end: () => `+=${Math.round(window.innerHeight * pinFactor)}`,
+            pin: true,
+            pinSpacing: true,
+            scrub,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        // Initial quiet hold before anything moves.
+        tl.to({}, { duration: timing.settleEnd });
+
+        // Sentence 1 illuminates, "safe?" landing last and finishing with glow.
+        addReveal(tl, s1Words, timing.s1Start, timing.s1Span);
+        tl.fromTo(
+          s1Accent,
+          { textShadow: "0 0 0px rgba(45, 212, 191, 0)" },
+          {
+            textShadow: QUESTIONS[0].glow,
+            duration: timing.glowSpan,
+            ease: "power2.out",
+          },
+          timing.s1Start + timing.s1Span - timing.glowSpan,
+        );
+
+        // Deliberate pause — nothing animates between the two reveals.
+
+        // Sentence 2 illuminates, "meaningful?" landing last.
+        addReveal(tl, s2Words, timing.s2Start, timing.s2Span);
+        tl.fromTo(
+          s2Accent,
+          { textShadow: "0 0 0px rgba(216, 180, 254, 0)" },
+          {
+            textShadow: QUESTIONS[1].glow,
+            duration: timing.glowSpan,
+            ease: "power2.out",
+          },
+          timing.s2Start + timing.s2Span - timing.glowSpan,
+        );
+
+        // Both sentences held complete, then a release buffer so the unpin
+        // never feels abrupt.
+        tl.to({}, { duration: timing.total - timing.holdEnd }, timing.holdEnd);
+      };
 
       const mm = gsap.matchMedia();
 
@@ -126,7 +212,7 @@ export default function QuestionSection() {
           reduceMotion: REDUCED_MOTION_QUERY,
         },
         (context) => {
-          const { isDesktop, reduceMotion } = context.conditions as {
+          const { isDesktop, isTouch, reduceMotion } = context.conditions as {
             isDesktop: boolean;
             isTouch: boolean;
             reduceMotion: boolean;
@@ -138,71 +224,14 @@ export default function QuestionSection() {
              simply nothing to do here. */
           if (reduceMotion) return;
 
-          if (!isDesktop) {
-            /* Touch/tablet: no pin, no scrub, no synthetic scroll distance.
-               One light sentence-level rise as the section enters, once. */
-            gsap.from(lines, {
-              opacity: 0,
-              y: 14,
-              duration: 0.6,
-              stagger: 0.12,
-              ease: "power2.out",
-              scrollTrigger: { trigger: root, start: "top 85%", once: true },
-            });
-            return;
+          /* Touch is checked first: a touch device wide enough to also satisfy
+             DESKTOP_QUERY (a landscape phone, a large tablet) must still get the
+             shorter touch build, never the long desktop one. */
+          if (isTouch) {
+            buildStory(MOBILE_T, MOBILE_PIN_FACTOR, MOBILE_SCRUB);
+          } else if (isDesktop) {
+            buildStory(DESKTOP_T, DESKTOP_PIN_FACTOR, DESKTOP_SCRUB);
           }
-
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: root,
-              /* Functions, not static strings, so invalidateOnRefresh re-reads
-                 the live navbar height and viewport on every refresh/resize
-                 instead of reusing values measured at mount. */
-              start: () => `top ${readNavbarHeight()}px`,
-              end: () =>
-                `+=${Math.round(window.innerHeight * PIN_DISTANCE_FACTOR)}`,
-              pin: true,
-              pinSpacing: true,
-              scrub: 1,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
-          });
-
-          // 0-8 — initial quiet hold before anything moves.
-          tl.to({}, { duration: T.settleEnd });
-
-          // 8-38 — sentence 1 illuminates, "safe?" landing last.
-          addReveal(tl, s1Words, T.s1Start, T.s1Span);
-          tl.fromTo(
-            s1Accent,
-            { textShadow: "0 0 0px rgba(45, 212, 191, 0)" },
-            {
-              textShadow: QUESTIONS[0].glow,
-              duration: T.glowSpan,
-              ease: "power2.out",
-            },
-            T.s1Start + T.s1Span - T.glowSpan,
-          );
-
-          // 38-50 — deliberate pause, nothing animates.
-
-          // 50-76 — sentence 2 illuminates, "meaningful?" landing last.
-          addReveal(tl, s2Words, T.s2Start, T.s2Span);
-          tl.fromTo(
-            s2Accent,
-            { textShadow: "0 0 0px rgba(216, 180, 254, 0)" },
-            {
-              textShadow: QUESTIONS[1].glow,
-              duration: T.glowSpan,
-              ease: "power2.out",
-            },
-            T.s2Start + T.s2Span - T.glowSpan,
-          );
-
-          // 76-94 — both sentences held complete.
-          // 94-100 — release buffer so the unpin never feels abrupt.
-          tl.to({}, { duration: T.total - T.holdEnd }, T.holdEnd);
         },
       );
     },
@@ -217,15 +246,22 @@ export default function QuestionSection() {
     >
       {/* Initial-render safety. The dim start state lives in CSS rather than
           waiting for GSAP, so the words never paint fully-lit for a frame
-          before hydration. Every guard below is deliberate:
+          before hydration. The three comma-separated alternatives below mirror
+          the two JS branches exactly — desktop-with-a-mouse, or any touch
+          device — so a build that pins is always the one that dims, and the
+          stage height matches the pin. Every shared guard is deliberate:
             scripting: enabled  -> JS off means the words stay fully readable
-            desktop query       -> touch devices are never dimmed
             no-preference       -> reduced motion is never dimmed
-          The pinned stage height is gated identically, so a no-JS, touch, or
-          reduced-motion visitor keeps the normal-flow section height. */}
+          A no-JS, reduced-motion, or narrow-mouse-window visitor matches none
+          of the three and keeps the normal-flow section height with fully
+          visible text. */}
       <style>{`
-        @media (scripting: enabled) and (min-width: 768px) and (hover: hover)
-          and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        @media (scripting: enabled) and (prefers-reduced-motion: no-preference)
+                 and (min-width: 768px) and (hover: hover) and (pointer: fine),
+               (scripting: enabled) and (prefers-reduced-motion: no-preference)
+                 and (hover: none),
+               (scripting: enabled) and (prefers-reduced-motion: no-preference)
+                 and (pointer: coarse) {
           [data-qs-section] {
             min-height: 0;
             height: calc(100svh - var(--navbar-h));
