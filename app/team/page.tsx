@@ -22,10 +22,11 @@ const founders = [
     {
         name: "Ahmed Omar Salim Adnan",
         title: "Founder",
-        focus: "Leads ConvoSatya’s research, architecture, and product development.",
+        focus: "Leads ConvoSatya’s AI research, architecture, and engineering.",
         notes: [
-            "3 AI research papers",
-            "Peer reviewer for Pattern Recognition",
+            "2+ years of industry experience",
+            "3+ years of academic research experience",
+            "10+ peer reviews for Q1 journals"
         ],
         image: "/team/omar-color.png",
         linkedin: "https://www.linkedin.com/in/ahmed-omars/",
