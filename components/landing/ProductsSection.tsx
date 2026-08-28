@@ -46,8 +46,26 @@ function CarouselDots({
 
 /* The two products the carousel below switches between. Same config each
  * <ProductPanel> used to receive as separate hardcoded calls — now just
- * data, so only one renders at a time. OSM stays first/default. */
+ * data, so only one renders at a time. Array order is the carousel order,
+ * so FAUST being first also makes it the default panel. */
 const products = [
+  {
+    id: "faust",
+    mediaSide: "right" as const,
+    label: "FAUST",
+    heading: "For conversations that need protection.",
+    desc: "FAUST helps people recognize scams by understanding the full conversation, not just one message.",
+    ctaLabel: "Explore FAUST",
+    ctaHref: "/products/faust",
+    demoLabel: "FAUST demo",
+    imageUrl: "/convosatya-landing-assets/Faust-image.png",
+    accentClass: "text-teal-600",
+    playIconClass: "text-teal-300",
+    demoLabelClass: "text-teal-300/80",
+    buttonClass: "bg-teal-600 hover:bg-teal-700",
+    panelBg: "#07100E",
+    panelGlow: "radial-gradient(ellipse 80% 80% at 50% 20%, rgba(45,212,191,0.18), transparent 70%)",
+  },
   {
     id: "osm",
     mediaSide: "right" as const,
@@ -71,23 +89,6 @@ const products = [
     buttonClass: "bg-purple-600 hover:bg-purple-700",
     panelBg: "#0D0913",
     panelGlow: "radial-gradient(ellipse 80% 80% at 50% 20%, rgba(168,85,247,0.2), transparent 70%)",
-  },
-  {
-    id: "faust",
-    mediaSide: "right" as const,
-    label: "FAUST",
-    heading: "For conversations that need protection.",
-    desc: "FAUST helps people recognize scams by understanding the full conversation, not just one message.",
-    ctaLabel: "Explore FAUST",
-    ctaHref: "/products/faust",
-    demoLabel: "FAUST demo",
-    imageUrl: "/convosatya-landing-assets/Faust-image.png",
-    accentClass: "text-teal-600",
-    playIconClass: "text-teal-300",
-    demoLabelClass: "text-teal-300/80",
-    buttonClass: "bg-teal-600 hover:bg-teal-700",
-    panelBg: "#07100E",
-    panelGlow: "radial-gradient(ellipse 80% 80% at 50% 20%, rgba(45,212,191,0.18), transparent 70%)",
   },
 ];
 

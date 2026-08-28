@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { getActiveLenis } from "@/lib/lenis";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -39,7 +40,12 @@ export default function Navbar() {
   const scrollToTop = (e: React.MouseEvent) => {
     if (window.location.pathname === "/") {
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const lenis = getActiveLenis();
+      if (lenis) {
+        lenis.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
   };
 
@@ -54,7 +60,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+      setScrolled(window.scrollY > 24);
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -98,9 +104,29 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 w-full z-[1000] border-b border-white/[0.08] bg-[#090E0D] transition-shadow duration-200 ${scrolled ? "shadow-[0_4px_20px_rgba(0,0,0,0.3)]" : ""
+      className={`cs-navbar-glass fixed top-0 w-full z-[1000] border-b border-white/[0.08] transition-[background-color,box-shadow] duration-300 ease-out ${scrolled
+        ? "bg-[rgba(4,12,11,0.76)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_4px_20px_rgba(0,0,0,0.3)]"
+        : "bg-[rgba(4,12,11,0.48)] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
         }`}
     >
+      {/* Glass backdrop-filter (with the -webkit- prefix Safari still
+          needs) lives in a plain <style> tag rather than a Tailwind
+          utility class, since it's the one property here Tailwind can't
+          reliably guarantee cross-browser. Slightly less blur on small
+          screens keeps this affordable on lower-end mobile GPUs. */}
+      <style>{`
+        .cs-navbar-glass {
+          backdrop-filter: blur(18px) saturate(130%);
+          -webkit-backdrop-filter: blur(18px) saturate(130%);
+        }
+        @media (max-width: 639px) {
+          .cs-navbar-glass {
+            backdrop-filter: blur(12px) saturate(130%);
+            -webkit-backdrop-filter: blur(12px) saturate(130%);
+          }
+        }
+      `}</style>
+
       {/* Container matches the hero grid so the logo lines up with the headline */}
       <div className="mx-auto flex h-[var(--navbar-h)] max-w-[1220px] items-center justify-between px-5 sm:px-8">
         {/* Left: Logo + Brand */}

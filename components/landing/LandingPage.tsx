@@ -1,25 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import { motion, useReducedMotion } from "motion/react";
 import { EASE } from "./chrome";
 import DigitalSection from "./DigitalSection";
 import ProductsSection from "./ProductsSection";
+import QuestionSection from "./QuestionSection";
 
 const ASSET = "/convosatya-landing-assets";
-
-/* Shared fade-up used by the hero headline */
-const rise = {
-  hidden: { opacity: 0, y: 26, filter: "blur(8px)" },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.9, delay: 0.1 * i, ease: EASE },
-  }),
-};
 
 /* ---------------------------------------------------------------------------
  * Page
@@ -40,7 +28,8 @@ export default function LandingPage() {
       {/* Dark interlude: the question */}
       <QuestionSection />
 
-      {/* Soft-white chapter: thesis + products */}
+      {/* Soft-white chapter: shared product showcase (heading now lives
+          inside ProductsSection, alongside the product it introduces) */}
       <div className="relative z-10 rounded-[2rem] bg-[#FAF7F1] text-[#1C1B22] shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] sm:rounded-[3rem]">
         <ProductsSection reduce={reduce} />
       </div>
@@ -57,330 +46,267 @@ export default function LandingPage() {
 
 function HeroSection({ reduce }: { reduce: boolean | null }) {
   return (
-    <section className="relative flex flex-col overflow-hidden bg-[#090E0D] text-white sm:min-h-[100svh]">
+    <section className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#07090A] text-white">
       <style>{`
         @keyframes heroScrollCue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
         .hero-scroll-cue-arrow { animation: heroScrollCue 2s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) { .hero-scroll-cue-arrow { animation: none; } }
       `}</style>
 
-      {/* Site navbar */}
-      <Navbar />
+      {/* Background video — back-most visual layer. Establishes first: a
+          slow fade + very slight scale-settle, no filter animation so the
+          existing brightness/contrast/saturation treatment stays constant. */}
+      <motion.video
+        autoPlay
+        muted
+        playsInline
+        preload="metadata"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        style={{
+          filter: "brightness(1.15) contrast(1.12) saturate(1.15)",
+          transformOrigin: "center center",
+        }}
+        onEnded={(event) => {
+          // Native `loop` can stall at the restart in some browsers (it
+          // fires `pause` at the loop point and never resumes). Driving
+          // the restart manually — seek to 0, then explicitly play once
+          // the seek lands — works around that without React state or a
+          // second video layer.
+          const video = event.currentTarget;
 
-      {/* Teal beam falling from the top edge, like scam.ai's top-down blue
-          highlight — a single committed hue, no competing second color. */}
+          const resumePlayback = () => {
+            const playPromise = video.play();
+            if (playPromise) {
+              playPromise.catch(() => {
+                // The browser may block playback if the page is no longer active.
+              });
+            }
+          };
+
+          video.addEventListener("seeked", resumePlayback, {
+            once: true,
+          });
+
+          video.currentTime = 0;
+        }}
+        initial={
+          reduce
+            ? false
+            : {
+                opacity: 0,
+                scale: 1.04,
+              }
+        }
+        animate={{
+          opacity: 1,
+          scale: 1,
+        }}
+        transition={{
+          opacity: {
+            duration: 1.4,
+            delay: 0,
+            ease: EASE,
+          },
+          scale: {
+            duration: 1.6,
+            delay: 0,
+            ease: EASE,
+          },
+        }}
+      >
+        <source src={`${ASSET}/hero-video.mp4`} type="video/mp4" />
+      </motion.video>
+
+      {/* Readability overlays — above the video, below the content */}
+      <div aria-hidden="true" className="absolute inset-0 bg-black/18" />
       <div
-        aria-hidden
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/20"
+      />
+
+      {/* Restrained atmospheric glow — above the video, below the content */}
+      <div
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 70% 55% at 50% 0%, rgba(20,184,166,0.35), transparent 60%)",
+            "radial-gradient(ellipse at 50% 68%, rgba(72, 158, 255, 0.18) 0%, rgba(35, 105, 255, 0.07) 32%, transparent 60%)",
+          mixBlendMode: "screen",
         }}
       />
 
-      {/* Contained hero content — single centered column. min-h (not h) so
-          the copy can grow on narrow desktop widths instead of clipping.
-          max-w-5xl (not 3xl) so "Make digital conversations" actually fits
-          on one line at the large desktop headline size instead of
-          wrapping again and breaking the intended two-line layout. */}
-      <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-5 pb-4 pt-[calc(var(--navbar-h)+clamp(32px,8vw,56px)+env(safe-area-inset-top,0px))] text-center sm:px-8 sm:pb-4 sm:pt-24 md:justify-center md:pb-3 md:pt-24">
-        <h1 className="text-balance text-[clamp(2.1rem,0.5rem+9.2vw,2.8rem)] font-semibold leading-[1.05] tracking-tight text-white sm:text-[3.6rem] lg:text-[4.25rem]">
-          {/* Phone: three balanced lines */}
-          <span className="sm:hidden">
-            <motion.span
-              variants={rise}
-              custom={1}
-              initial={reduce ? false : "hidden"}
-              animate="show"
-              className="block"
-            >
-              Make digital
-            </motion.span>
-            <motion.span
-              variants={rise}
-              custom={2}
-              initial={reduce ? false : "hidden"}
-              animate="show"
-              className="block"
-            >
-              conversations <span className="text-teal-400">safer</span>
-            </motion.span>
-            <motion.span
-              variants={rise}
-              custom={3}
-              initial={reduce ? false : "hidden"}
-              animate="show"
-              className="block"
-            >
-              and <span className="text-purple-200">more meaningful</span>.
-            </motion.span>
-          </span>
-
-          {/* Desktop: two balanced lines */}
-          <span className="hidden sm:block">
-            <motion.span
-              variants={rise}
-              custom={1}
-              initial={reduce ? false : "hidden"}
-              animate="show"
-              className="block"
-            >
-              Make digital conversations
-            </motion.span>
-            <motion.span
-              variants={rise}
-              custom={2}
-              initial={reduce ? false : "hidden"}
-              animate="show"
-              className="block"
-            >
-              <span className="text-teal-400">safer</span> and{" "}
-              <span className="text-purple-200">more meaningful</span>.
-            </motion.span>
-          </span>
-        </h1>
-
-        <motion.div
-          variants={rise}
-          custom={3}
-          initial={reduce ? false : "hidden"}
-          animate="show"
-          className="mt-8 sm:mt-10"
-        >
-          <a
-            href="#products"
-            className="inline-flex items-center rounded-full bg-white px-6 py-3 text-[14px] font-semibold tracking-tight text-stone-900 no-underline shadow-[0_14px_30px_-12px_rgba(0,0,0,0.45)] transition-colors duration-200 hover:bg-teal-400"
-          >
-            Explore FAUST and OSM
-          </a>
-        </motion.div>
-
-        {/* Trust row */}
-        <motion.div
-          variants={rise}
-          custom={4}
-          initial={reduce ? false : "hidden"}
-          animate="show"
-          className="mt-5 sm:mt-[28px]"
-        >
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone-400">
-            Member of
-          </p>
-          <div className="mt-3 flex items-center justify-center gap-3">
-            <Image
-              src="/nvidia.png"
-              alt="NVIDIA Inception Program"
-              width={501}
-              height={217}
-              className="h-[42px] w-auto"
-            />
-            <span aria-hidden className="h-5 w-px bg-stone-300" />
-            {/* Same two-clipped-copies treatment as the footer's AWS mark:
-                white "aws" wordmark on top, original orange smile below,
-                so it reads clearly on this dark background too. */}
-            <span
-              role="img"
-              aria-label="AWS Activate"
-              className="relative inline-block h-6 w-10"
-            >
-              <Image
-                src={`${ASSET}/aws.png`}
-                alt=""
-                aria-hidden
-                fill
-                sizes="40px"
-                className="object-contain brightness-0 invert"
-                style={{ clipPath: "inset(0 0 41% 0)" }}
-              />
-              <Image
-                src={`${ASSET}/aws.png`}
-                alt=""
-                aria-hidden
-                fill
-                sizes="40px"
-                className="object-contain"
-                style={{ clipPath: "inset(59% 0 0 0)" }}
-              />
-            </span>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Scroll cue — bottom center, nudges toward the next section */}
-      <a
-        href="#shift"
-        aria-label="Scroll to the next section"
-        className="hero-scroll-cue absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center justify-center text-white/50 no-underline sm:bottom-8"
+      {/* Site navbar — above the video + overlays. Opacity-only wrapper so
+          Navbar's own fixed positioning/functionality is untouched. */}
+      <motion.div
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{
+          duration: 0.7,
+          delay: 0.15,
+          ease: EASE,
+        }}
       >
-        <svg
-          className="hero-scroll-cue-arrow"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+        <Navbar />
+      </motion.div>
+
+      {/* Hero content — above the video + overlays. Centered as one group
+          (headline + CTA) within the space between the fixed navbar and
+          the bottom scroll cue: pt clears the navbar, pb clears the arrow. */}
+      <div className="relative z-20 flex w-full flex-1 flex-col items-center justify-center px-5 pt-[calc(var(--navbar-h)+env(safe-area-inset-top,0px))] pb-[10vh] text-center sm:px-8 md:pb-[24vh]">
+        <motion.h1
+          className="mx-auto w-full max-w-2xl text-balance text-[clamp(1.9rem,0.3rem+8vw,2.6rem)] font-semibold leading-[1.05] tracking-tight text-white sm:text-[2.75rem] sm:leading-[1.15] md:max-w-3xl lg:max-w-[46rem] lg:text-[3.1rem] xl:max-w-[58rem] xl:text-[3.75rem] xl:leading-[1.1] xl:tracking-[-0.015em]"
+          initial={
+            reduce
+              ? false
+              : {
+                  opacity: 0,
+                  y: 20,
+                  filter: "blur(6px)",
+                }
+          }
+          animate={{
+            opacity: 1,
+            y: 0,
+            filter: "blur(0px)",
+          }}
+          transition={{
+            duration: 0.9,
+            delay: 0.35,
+            ease: EASE,
+          }}
         >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </a>
-    </section>
-  );
-}
+          {/* Phone: four balanced lines — static spans, the whole
+              headline animates together as one unit above. Font size
+              stays on the fluid clamp() below so this holds its exact
+              breaks and scales with viewport width instead of wrapping
+              differently across phone sizes. */}
+          <span className="sm:hidden">
+            <span className="block">Make digital</span>
+            <span className="block">conversations</span>
+            <span className="block">
+              <span className="text-teal-400">safer</span> and
+            </span>
+            <span className="block">
+              more <span className="text-purple-200">meaningful</span>.
+            </span>
+          </span>
 
-/* ---------------------------------------------------------------------------
- * The question. A short, compact bridge into FAUST and OSM.
- *
- * Both lines start hidden. Listeners live on `window` from the start (no
- * "cursor must be over the section" requirement) but only act once the
- * section's own current position — checked fresh with getBoundingClientRect
- * on every single wheel/touch event, not a cached flag from an async
- * IntersectionObserver callback — shows it's reached the trigger band.
- * Checking live on every event (rather than trusting a flag that IO only
- * updates after the fact) is what stops a fast/large gesture from skipping
- * the whole section: even a big scroll fires a burst of wheel events, and
- * as soon as any one of them sees the section has entered the band, that
- * event is consumed and reveals the first line — the rest of that same
- * gesture is dropped, so the page can't fly past it.
- *
- * First qualifying gesture reveals line one and is consumed. Next
- * qualifying gesture (after a short cooldown) reveals line two and is
- * consumed. Every gesture after that passes through untouched and the
- * listeners are removed for good — scrolling back up never replays it.
- *
- * prefers-reduced-motion: both lines shown immediately, nothing attached.
- * ------------------------------------------------------------------------- */
-function QuestionSection() {
-  const reduce = useReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
-  const [phase, setPhase] = useState(0); // 0 hidden, 1 first shown, 2 both shown
+          {/* Desktop: two deliberate lines, wide enough at lg/xl to hold
+              this exact break instead of auto-wrapping mid-phrase. */}
+          <span className="hidden sm:block">
+            <span className="block">Make digital conversations</span>
+            <span className="block">
+              <span className="text-teal-400">safer</span> and more{" "}
+              <span className="text-purple-200">meaningful</span>.
+            </span>
+          </span>
+        </motion.h1>
 
-  useEffect(() => {
-    if (reduce) return;
+        <div className="flex w-full max-w-[820px] flex-col items-center text-center">
+          <motion.p
+            className="mx-auto mt-3 max-w-[820px] text-center text-lg font-normal leading-relaxed text-white/70 sm:mt-4 md:text-xl"
+            initial={
+              reduce
+                ? false
+                : {
+                    opacity: 0,
+                    y: 16,
+                  }
+            }
+            animate={{
+              opacity: 1,
+              y: 0,
+            }}
+            transition={{
+              duration: 0.8,
+              delay: 0.65,
+              ease: EASE,
+            }}
+          >
+            Human-centered AI that helps people stay safe and connect better.
+          </motion.p>
 
-    const el = sectionRef.current;
-    if (!el) return;
-
-    let completed = false;
-    let cooldown = false;
-    let touchStartY: number | null = null;
-    let touchConsumed = false;
-
-    // Generous, early band: active from the moment the section starts
-    // entering the bottom of the screen until it's nearly scrolled off
-    // the top — "central part of the viewport" as the target, but wide
-    // and early enough that a fast scroll can't clear it in one jump.
-    const inTriggerBand = () => {
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      return rect.top < vh * 0.8 && rect.bottom > vh * 0.05;
-    };
-
-    const advance = () => {
-      if (completed || cooldown) return;
-      setPhase((p) => {
-        const next = Math.min(p + 1, 2);
-        if (next === 2) {
-          completed = true; // the next gesture, of either kind, is free
-          window.removeEventListener("wheel", onWheel);
-          window.removeEventListener("touchstart", onTouchStart);
-          window.removeEventListener("touchmove", onTouchMove);
-          window.removeEventListener("touchend", onTouchEnd);
-        }
-        return next;
-      });
-      cooldown = true;
-      window.setTimeout(() => {
-        cooldown = false;
-      }, 550);
-    };
-
-    function onWheel(e: WheelEvent) {
-      if (completed) return;
-      if (e.deltaY <= 6) return; // ignore scroll-up and tiny trackpad jitter
-      if (!inTriggerBand()) return;
-      e.preventDefault();
-      advance();
-    }
-
-    function onTouchStart(e: TouchEvent) {
-      touchStartY = e.touches[0]?.clientY ?? null;
-      touchConsumed = false;
-    }
-
-    function onTouchMove(e: TouchEvent) {
-      if (completed || touchStartY == null) return;
-      // Already used this continuous touch to advance — keep consuming its
-      // remaining moves so the same swipe can't also trigger a scroll.
-      if (touchConsumed) {
-        if (inTriggerBand()) e.preventDefault();
-        return;
-      }
-      const delta = touchStartY - (e.touches[0]?.clientY ?? touchStartY);
-      if (delta > 14 && inTriggerBand()) {
-        touchConsumed = true;
-        e.preventDefault();
-        advance();
-      }
-    }
-
-    function onTouchEnd() {
-      touchStartY = null;
-      touchConsumed = false;
-    }
-
-    window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-
-    return () => {
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
-    };
-  }, [reduce]);
-
-  // Reduced motion shows both lines immediately regardless of phase, since
-  // the effect above returns early and never intercepts or advances it.
-  const showFirst = reduce || phase >= 1;
-  const showSecond = reduce || phase >= 2;
-
-  return (
-    <section
-      ref={sectionRef}
-      className="relative flex items-center justify-center bg-[#090E0D] px-6 py-10 sm:py-16 lg:min-h-[320px] lg:py-0"
-    >
-      <div className="text-balance text-center">
-        <motion.p
-          initial={reduce ? false : { opacity: 0, y: 14 }}
-          animate={showFirst ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-          transition={{ duration: 0.5, ease: EASE }}
-          className="mx-auto max-w-2xl text-lg font-medium leading-[1.35] tracking-tight text-white/90 sm:text-[2.25rem] lg:max-w-5xl lg:whitespace-nowrap lg:text-[2rem]"
-        >
-          But how many of these conversations are{" "}
-          <span className="text-teal-400">safe</span>?
-        </motion.p>
-        <motion.p
-          initial={reduce ? false : { opacity: 0, y: 14 }}
-          animate={showSecond ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-          transition={{ duration: 0.5, ease: EASE }}
-          className="mx-auto mt-2 max-w-2xl text-lg font-medium leading-[1.35] tracking-tight text-white/90 sm:mt-3 sm:text-[2.25rem]"
-        >
-          And how many are actually{" "}
-          <span className="text-purple-200">meaningful</span>?
-        </motion.p>
+          <motion.div
+            initial={
+              reduce
+                ? false
+                : {
+                    opacity: 0,
+                    y: 14,
+                  }
+            }
+            animate={{
+              opacity: 1,
+              y: 0,
+            }}
+            transition={{
+              duration: 0.8,
+              delay: 0.9,
+              ease: EASE,
+            }}
+            className="mt-5 sm:mt-6"
+          >
+            <a
+              href="#products"
+              className="group inline-flex items-center gap-2 rounded-full border border-white/55 bg-[#050B14]/60 px-8 py-3.5 text-sm font-medium text-white no-underline backdrop-blur-md transition-all duration-300 shadow-[0_0_30px_rgba(68,156,255,0.18),inset_0_1px_0_rgba(255,255,255,0.18)] hover:border-white/70 hover:bg-white/12 hover:shadow-[0_0_38px_rgba(68,156,255,0.28),inset_0_1px_0_rgba(255,255,255,0.25)] hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70"
+            >
+              Explore FAUST and OSM
+              <span
+                aria-hidden="true"
+                className="inline-block transition-transform duration-300 group-hover:translate-x-1"
+              >
+                →
+              </span>
+            </a>
+          </motion.div>
+        </div>
       </div>
+
+      {/* Scroll cue — bottom center, nudges toward the next section. A
+          44x44 hit area around the small visible arrow, reusing the
+          existing "#shift" id already on Section 2's outermost wrapper.
+          Appears last: an opacity-only wrapper around the anchor, since
+          the anchor's own CSS bob animation already drives its transform
+          and shouldn't be fought by a Motion transform on the same element. */}
+      <motion.div
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{
+          duration: 0.6,
+          delay: 1.3,
+          ease: EASE,
+        }}
+      >
+        <a
+          href="#shift"
+          aria-label="Scroll to the next section"
+          className="hero-scroll-cue absolute bottom-5 left-1/2 z-30 inline-flex h-11 w-11 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full text-white/55 no-underline transition-all duration-300 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:bottom-7"
+        >
+          <svg
+            className="hero-scroll-cue-arrow"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </a>
+      </motion.div>
     </section>
   );
 }
 
 /* ---------------------------------------------------------------------------
- * Shared fade-up used by TeamIntroSection below.
+ * Shared stagger used by TeamIntroSection (the "Two products. One belief."
+ * heading + supporting sentence now live inside ProductsSection itself,
+ * alongside the product they introduce).
  * ------------------------------------------------------------------------- */
 const thesisRise = {
   hidden: { opacity: 0, y: 14 },
@@ -408,7 +334,7 @@ function TeamIntroSection({ reduce }: { reduce: boolean | null }) {
           viewport={{ once: true, margin: "-100px" }}
           className="text-balance text-3xl font-semibold leading-[1.15] tracking-[-0.02em] text-white sm:text-5xl"
         >
-          Built through six months of research.
+          Built through years of research.
         </motion.h2>
 
         <motion.p
